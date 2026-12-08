@@ -5,6 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="description" content="Lotes en preventa en San Juan del Sur, Nicaragua. Certeza jurídica, financiamiento directo a 12, 24 o 36 meses y reserva con $250 USD.">
 <link rel="canonical" href="https://mareas-del-sur.vercel.app/">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <title id="pageTitle">Mareas del Sur — Lotes en Preventa en San Juan del Sur</title>
 
     <!-- METADATOS OPEN GRAPH CON TU ARCHIVO LOCAL PREVIEW.JPG -->
@@ -40,7 +43,7 @@
     --verde-wa: #1B7A4E;
     --verde-wa-hover: #15623E;
   }
-  * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, sans-serif; }
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Plus Jakarta Sans', 'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, sans-serif; }
   body { background: var(--crema); color: var(--texto); overflow-x: hidden; -webkit-font-smoothing: antialiased; }
 
   .ico { width: 15px; height: 15px; display: inline-block; vertical-align: -2px; flex-shrink: 0; }
@@ -70,7 +73,7 @@
   }
   .brand-wrap { display: flex; align-items: center; gap: 12px; }
   .brand-logo-svg { width: 42px; height: 42px; flex-shrink: 0; }
-  .brand h1 { font-size: 16.5px; letter-spacing: 0.7px; font-weight: 900; color: var(--azul); line-height: 1.15; }
+  .brand h1 { font-family: 'Cormorant Garamond', Georgia, serif; font-size: 21px; letter-spacing: 0.8px; font-weight: 700; color: var(--azul); line-height: 1.08; }
   .brand h1 span { color: var(--dorado-texto); font-weight: 700; font-size: 13px; letter-spacing: 0.4px; }
   .brand p { font-size: 11.3px; color: var(--texto-sec); font-weight: 500; margin-top: 2px; }
   .brand-contact { font-size: 11px; color: var(--texto-sec); margin-top: 2px; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
@@ -145,6 +148,12 @@
   .lote:focus { outline: none; }
   .lote:focus-visible .shape { stroke: #B8963E; stroke-width: 3; }
   .hp-field { position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0; }
+  .admin-only { display: none !important; }
+  body.admin-mode .admin-only { display: inline-flex !important; }
+  body.admin-mode .public-only { display: none !important; }
+  .admin-stats-bar { display: none; background: var(--azul); color: #FFFFFF; padding: 6px 16px; font-size: 11.5px; font-weight: 600; justify-content: center; align-items: center; gap: 14px; flex-wrap: wrap; border-bottom: 2px solid var(--dorado); }
+  body.admin-mode .admin-stats-bar { display: flex; }
+  .admin-stats-bar b { color: var(--dorado); }
   .inv-warn { display: none; background: #FEF2F2; color: #991B1B; border-bottom: 1px solid #FECACA; padding: 6px 14px; font-size: 11.5px; font-weight: 600; text-align: center; }
 
   /* COLORES REFINADOS DEL MAPA (SIN TOCAR GEOMETRÍA) */
@@ -231,7 +240,7 @@
     background: var(--azul); color: #FFFFFF; padding: 13px 16px;
     display: flex; justify-content: space-between; align-items: center;
   }
-  .card-head h2 { font-size: 19px; font-weight: 800; letter-spacing: 0.4px; }
+  .card-head h2 { font-family: 'Cormorant Garamond', Georgia, serif; font-size: 23px; font-weight: 700; letter-spacing: 0.5px; }
   .status-pill {
     padding: 4px 11px; border-radius: 999px; font-size: 10.5px; font-weight: 800; color: #FFFFFF; letter-spacing: 0.3px;
   }
@@ -335,7 +344,7 @@
   }
   .guide-logo-wrap { display: inline-flex; align-items: center; justify-content: center; margin-bottom: 10px; }
   .guide-header-banner h3 {
-    font-size: 15.5px; font-weight: 800; letter-spacing: 0.6px; color: #FFFFFF; margin-bottom: 4px; text-transform: uppercase; line-height: 1.35;
+    font-family: 'Cormorant Garamond', Georgia, serif; font-size: 20px; font-weight: 800; letter-spacing: 0.6px; color: #FFFFFF; margin-bottom: 4px; text-transform: uppercase; line-height: 1.35;
   }
   .guide-header-banner p {
     font-size: 11.5px; color: var(--dorado); font-weight: 700; letter-spacing: 0.8px; margin-bottom: 12px;
@@ -455,6 +464,128 @@
   .paula-send:hover { background: var(--azul-oscuro); }
   .paula-send:disabled { opacity: 0.5; cursor: not-allowed; }
 
+
+  /* ESTADO ACTIVO EN FILTROS Y LEYENDA */
+  .btn-outline.active-filter {
+    background: var(--azul); color: #FFFFFF; border-color: var(--azul);
+  }
+  .btn-outline.active-filter:hover {
+    background: var(--azul-oscuro); color: #FFFFFF; border-color: var(--azul-oscuro);
+  }
+  .leg-item {
+    padding: 3px 7px; border-radius: 999px; transition: background 0.15s ease, color 0.15s ease;
+  }
+  .leg-item.active-filter {
+    background: var(--dorado-suave); color: var(--azul); box-shadow: inset 0 0 0 1px var(--dorado);
+  }
+
+  /* BARRA DE AVANCE DE VENTAS (PRUEBA SOCIAL) */
+  .progress-pill {
+    display: inline-flex; align-items: center; gap: 8px; background: var(--crema);
+    border: 1px solid var(--borde); padding: 4px 10px; border-radius: 999px;
+    font-size: 11px; font-weight: 700; color: var(--azul);
+  }
+  .progress-track {
+    width: 58px; height: 6px; border-radius: 999px; background: #E5E0D5; overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%; background: var(--dorado); border-radius: 999px; transition: width 0.4s ease;
+  }
+
+  /* PULSO SUTIL EN LOTE SELECCIONADO */
+  @keyframes lotePulse {
+    0%, 100% { filter: drop-shadow(0 0 2px rgba(212, 190, 122, 0.7)); }
+    50% { filter: drop-shadow(0 0 6px rgba(15, 61, 83, 0.45)); }
+  }
+  .lote.selected .shape {
+    stroke: #B8963E; stroke-width: 3.2; animation: lotePulse 2.2s ease-in-out infinite;
+  }
+
+  /* TOOLTIP FLOTANTE EN ESCRITORIO */
+  .map-tooltip {
+    position: fixed; z-index: 980; pointer-events: none; display: none;
+    background: var(--blanco); color: var(--texto); border: 1px solid var(--borde);
+    border-top: 3px solid var(--azul); border-radius: 10px; padding: 9px 12px;
+    box-shadow: 0 10px 26px rgba(15, 61, 83, 0.18); min-width: 175px; font-size: 11.5px;
+  }
+  .map-tooltip-head {
+    display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 5px;
+  }
+  .map-tooltip-head b { font-size: 13px; color: var(--azul); }
+  .map-tooltip-pill {
+    font-size: 9.5px; font-weight: 800; color: #FFFFFF; padding: 2px 7px; border-radius: 999px;
+  }
+  .map-tooltip-meta { color: var(--texto-sec); line-height: 1.45; font-size: 11px; }
+  .map-tooltip-cta {
+    margin-top: 5px; padding-top: 4px; border-top: 1px dashed var(--borde);
+    font-size: 10.5px; font-weight: 700; color: var(--dorado-texto);
+  }
+
+  /* BOTTOM SHEET EN MÓVIL */
+  .sheet-backdrop {
+    display: none; position: fixed; inset: 0; background: rgba(11, 45, 62, 0.48);
+    backdrop-filter: blur(2px); z-index: 490;
+  }
+  .sheet-backdrop.open { display: block; }
+  .sheet-handle-bar {
+    display: none; align-items: center; justify-content: space-between;
+    padding-bottom: 10px; margin-bottom: 10px; border-bottom: 1px solid var(--borde);
+  }
+  .sheet-drag-pill {
+    width: 40px; height: 4px; border-radius: 999px; background: #CBD5DF; margin: 0 auto;
+  }
+  .sheet-close-btn {
+    background: var(--blanco); border: 1px solid var(--borde); color: var(--azul);
+    border-radius: 999px; padding: 4px 10px; font-size: 11.5px; font-weight: 700; cursor: pointer;
+  }
+  .mobile-panel-fab {
+    display: none; position: fixed; bottom: 16px; right: 16px; z-index: 480;
+    background: var(--azul); color: #FFFFFF; border: 1.5px solid var(--dorado);
+    border-radius: 999px; padding: 10px 16px; font-size: 12.5px; font-weight: 700;
+    box-shadow: 0 8px 22px rgba(15, 61, 83, 0.28); cursor: pointer; align-items: center; gap: 7px;
+  }
+
+  @media (max-width: 960px) {
+    .map-wrapper { min-height: 68vh; }
+    .side-panel {
+      position: fixed; left: 0; right: 0; bottom: 0; z-index: 500;
+      max-height: 84vh; border-left: none; border-top: 2px solid var(--dorado);
+      border-radius: 18px 18px 0 0; box-shadow: 0 -14px 36px rgba(11, 45, 62, 0.26);
+      transform: translateY(105%); transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+      padding-bottom: 24px !important;
+    }
+    .side-panel.sheet-open { transform: translateY(0); }
+    .sheet-handle-bar { display: flex; }
+    .mobile-panel-fab { display: inline-flex; }
+    .map-tooltip { display: none !important; }
+  }
+
+  /* RESUMEN DE COTIZACIÓN SOLO PARA PDF / IMPRESIÓN */
+  .print-quote-summary { display: none; }
+  @media print {
+    .print-quote-summary.has-lot {
+      display: block !important; background: #FFFFFF; border: 1.5px solid var(--borde);
+      border-top: 4px solid var(--azul); border-radius: 10px; padding: 14px 18px;
+      margin: 0 0 14px 0; color: var(--texto); page-break-inside: avoid;
+    }
+    .print-quote-summary h3 {
+      font-family: 'Cormorant Garamond', Georgia, serif; font-size: 20px; color: var(--azul); margin-bottom: 6px;
+    }
+    .print-quote-grid {
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin: 8px 0; font-size: 11.5px;
+    }
+    .print-quote-grid div {
+      background: var(--crema); border: 1px solid var(--borde); border-radius: 6px; padding: 6px 8px;
+    }
+    .print-quote-grid small { display: block; font-size: 9.5px; color: var(--texto-sec); }
+    .print-quote-grid b { color: var(--azul); font-size: 12px; }
+    .print-quote-plan {
+      margin-top: 8px; padding-top: 8px; border-top: 1px dashed var(--borde);
+      font-size: 11.5px; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 10px;
+    }
+    .sheet-backdrop, .mobile-panel-fab, .map-tooltip, .inv-warn { display: none !important; }
+  }
+
   @media print {
     .promo-top-bar, header .toolbar, .side-panel, .legend-bar button, .interactive-hint-bar, .modal-overlay, .paula-fab, .paula-window { display: none !important; }
     .layout { display: block; height: auto; }
@@ -516,7 +647,7 @@
     <button class="btn btn-outline" id="btnLang" onclick="toggleIdioma()">EN / ES</button>
     <button class="btn btn-outline" onclick="abrirGuia()" id="btnGuide">¿Cómo usar?</button>
     <a class="btn btn-outline" href="https://www.mareasdelsur.com" target="_blank" id="btnWeb">Web Oficial</a>
-    <button class="btn btn-outline" onclick="filtrar('todos')" id="btnAll">Todos (125)</button>
+    <button class="btn btn-outline active-filter" onclick="filtrar('todos')" id="btnAll">Todos</button>
     <button class="btn btn-outline" onclick="filtrar('Disponible')" id="btnAvail">Disponibles</button>
     <button class="btn btn-sand" onclick="window.print()" id="btnPdf">
       <svg class="ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
@@ -527,24 +658,22 @@
 
 <div class="layout">
   <div class="map-wrapper">
-    <div class="interactive-hint-bar">
-      <span class="hint-badge" id="hintBadge">PASO 1</span>
-      <span id="hintText">Tocá cualquier lote en el mapa (o escribí su número) para cotizarlo.</span>
-    </div>
-
     <div class="inv-warn" id="invWarn">Inventario no actualizado: verificá la disponibilidad con tu asesor. / Inventory not refreshed: confirm availability with your advisor.</div>
+
+    <div class="admin-stats-bar" id="adminStatsBar"></div>
 
     <div class="legend-bar">
       <div class="leg-group">
-        <div class="leg-item" onclick="filtrar('Disponible')"><span class="box-color" style="background:#FAF8F5"></span> <span id="leg1">Lote Disponible</span></div>
-        <div class="leg-item" onclick="filtrar('Vendido M.S.')"><span class="box-color" style="background:#E6D6A8"></span> <span id="leg2">Vendidos M. S.</span></div>
-        <div class="leg-item" onclick="filtrar('Reservado S/P')"><span class="box-color" style="background:#9BC1D1"></span> <span id="leg3">Reservado S/P</span></div>
-        <div class="leg-item" onclick="filtrar('Vendido')"><span class="box-color" style="background:#1E495E"></span> <span id="leg4">Vendidos</span></div>
+        <div class="leg-item" data-filter="Disponible" onclick="filtrar('Disponible')"><span class="box-color" style="background:#FAF8F5"></span> <span id="leg1">Lote Disponible</span></div>
+        <div class="leg-item public-only" data-filter="No disponible" onclick="filtrar('No disponible')"><span class="box-color" style="background:#1E495E"></span> <span id="leg4">No Disponible</span></div>
+        <div class="leg-item admin-only" data-filter="Vendido M.S." onclick="filtrar('Vendido M.S.')"><span class="box-color" style="background:#E6D6A8"></span> <span id="leg2">Vendidos M. S.</span></div>
+        <div class="leg-item admin-only" data-filter="Reservado S/P" onclick="filtrar('Reservado S/P')"><span class="box-color" style="background:#9BC1D1"></span> <span id="leg3">Reservado S/P</span></div>
+        <div class="leg-item admin-only" data-filter="Vendido" onclick="filtrar('Vendido')"><span class="box-color" style="background:#1E495E"></span> <span id="leg4Adm">Vendidos</span></div>
         <div class="leg-item"><span class="box-color" style="background:#3B434A"></span> <span id="leg5">Adoquinada</span></div>
         <div class="leg-item"><span class="box-color" style="background:#ECEAE4"></span> <span id="leg6">Compactada</span></div>
         <div class="leg-item"><span class="box-color" style="background:#74966A"></span> <span id="leg7">Área Verde</span></div>
       </div>
-      <div style="display:flex; gap:5px; align-items:center;">
+      <div style="display:flex; gap:7px; align-items:center; flex-wrap:wrap;">
         <button class="zoom-btn" onclick="cambiarZoom(1.2)" title="Acercar">
           <svg class="ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/><line x1="11" y1="8" x2="11" y2="14"/><line x1="8" y1="11" x2="14" y2="11"/></svg>
         </button>
@@ -555,7 +684,8 @@
       </div>
     </div>
 
-    <div class="canvas-scroll">
+    <div id="printQuoteSummary" class="print-quote-summary"></div>
+    <div class="canvas-scroll" id="canvasScroll">
       <svg id="mapaSvg" viewBox="0 0 1080 1070" xmlns="http://www.w3.org/2000/svg">
         <defs>
           <pattern id="adoquinGris" width="8" height="8" patternUnits="userSpaceOnUse">
@@ -586,7 +716,13 @@
     </div>
   </div>
 
-  <div class="side-panel">
+  <div class="sheet-backdrop" id="sheetBackdrop" onclick="cerrarSheetMovil()"></div>
+  <div class="side-panel" id="sidePanel">
+    <div class="sheet-handle-bar">
+      <div style="width:62px;"></div>
+      <div class="sheet-drag-pill"></div>
+      <button type="button" class="sheet-close-btn" id="btnCloseSheet" onclick="cerrarSheetMovil()">Cerrar ✕</button>
+    </div>
     <div>
       <div class="search-wrap">
         <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
@@ -647,6 +783,12 @@
     </div>
   </div>
 </div>
+
+<div id="mapTooltip" class="map-tooltip" role="tooltip"></div>
+<button type="button" id="mobilePanelFab" class="mobile-panel-fab" onclick="abrirSheetMovil()">
+  <svg class="ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+  <span id="mobileFabText">Buscar / Cotizar</span>
+</button>
 
 <!-- BURBUJA Y VENTANA DE CHAT DE PAULA -->
 <button id="paulaFab" class="paula-fab" onclick="togglePaulaChat()" title="Preguntale a Paula">
@@ -795,7 +937,7 @@ const textos = {
     btnLang: "English",
     btnGuide: "¿Cómo usar?",
     btnWeb: "Web Oficial",
-    btnAll: "Todos (125)",
+    btnAll: "Todos",
     btnAvail: "Disponibles",
     btnPdf: "Descargar PDF",
     hintBadge: "PASO 1",
@@ -803,7 +945,7 @@ const textos = {
     leg1: "Lote Disponible",
     leg2: "Vendidos M. S.",
     leg3: "Reservado S/P",
-    leg4: "Vendidos",
+    leg4: "No Disponible",
     leg5: "Adoquinada",
     leg6: "Compactada",
     leg7: "Área Verde",
@@ -841,7 +983,7 @@ const textos = {
     btnLang: "Español",
     btnGuide: "How to use?",
     btnWeb: "Official Web",
-    btnAll: "All (125)",
+    btnAll: "All",
     btnAvail: "Available",
     btnPdf: "Download PDF",
     hintBadge: "STEP 1",
@@ -849,7 +991,7 @@ const textos = {
     leg1: "Available Lot",
     leg2: "Sold M. S.",
     leg3: "Reserved S/P",
-    leg4: "Sold",
+    leg4: "Unavailable",
     leg5: "Cobblestone",
     leg6: "Compacted",
     leg7: "Green Area",
@@ -901,12 +1043,15 @@ function actualizarTextosInterfaz() {
   document.getElementById('btnAll').innerText = t('btnAll');
   document.getElementById('btnAvail').innerText = t('btnAvail');
   document.getElementById('btnPdf').querySelector('span').innerText = t('btnPdf');
-  document.getElementById('hintBadge').innerText = t('hintBadge');
-  document.getElementById('hintText').innerText = t('hintText');
+  const hb = document.getElementById('hintBadge'); if (hb) hb.innerText = t('hintBadge');
+  const ht = document.getElementById('hintText'); if (ht) ht.innerText = t('hintText');
+  const mft = document.getElementById('mobileFabText'); if (mft) mft.innerText = idiomaActual==='es' ? 'Buscar / Cotizar' : 'Search / Quote';
+  const bcs = document.getElementById('btnCloseSheet'); if (bcs) bcs.innerText = idiomaActual==='es' ? 'Cerrar ✕' : 'Close ✕';
+  actualizarContadores();
 
   document.getElementById('leg1').innerText = t('leg1');
-  document.getElementById('leg2').innerText = t('leg2');
-  document.getElementById('leg3').innerText = t('leg3');
+  const l2 = document.getElementById('leg2'); if (l2) l2.innerText = t('leg2');
+  const l3 = document.getElementById('leg3'); if (l3) l3.innerText = t('leg3');
   document.getElementById('leg4').innerText = t('leg4');
   document.getElementById('leg5').innerText = t('leg5');
   document.getElementById('leg6').innerText = t('leg6');
@@ -946,9 +1091,11 @@ let ASESORES = {
 };
 let asesorActual = ASESORES["oficinacentral"];
 
-let vendMS = [1,2,3,10,11,12,13,14,15,17,25,26,27,28,29,30,42,45,46,49,59,60,70,71,83,84,94,95,96,105,106,113,116,125,123];
-let resSP = [23,115,18,41,38,72];
-let vendidosCerrados = [24,73,93,92,74,75,22,124,21,39];
+let noDisponibles = [];
+let esAdmin = false;
+let adminVendMS = [];
+let adminResSP = [];
+let adminVendidos = [];
 
 // Envío confiable de leads: respuesta real, reintento y cola local
 function leerColaLeads() { try { return JSON.parse(localStorage.getItem('mds_leads_pendientes') || '[]'); } catch (e) { return []; } }
@@ -1077,16 +1224,23 @@ function sampleCurve(fnX, y1, y2, steps=10) {
 }
 
 function obtenerEstatusClave(id) {
-  if(vendidosCerrados.includes(id)) return "Vendido";
-  if(resSP.includes(id)) return "Reservado S/P";
-  if(vendMS.includes(id)) return "Vendido M.S.";
-  return "Disponible";
+  if (esAdmin) {
+    if (adminVendidos.includes(id)) return "Vendido";
+    if (adminResSP.includes(id)) return "Reservado S/P";
+    if (adminVendMS.includes(id)) return "Vendido M.S.";
+    return "Disponible";
+  }
+  return noDisponibles.includes(id) ? "No disponible" : "Disponible";
 }
 
 function obtenerEstatus(id) {
   const est = obtenerEstatusClave(id);
   if (idiomaActual === 'es') return est;
-  return est === "Vendido" ? "Sold" : (est === "Reservado S/P" ? "Reserved S/P" : (est === "Vendido M.S." ? "Sold M.S." : "Available"));
+  if (est === "Vendido") return "Sold";
+  if (est === "Reservado S/P") return "Reserved S/P";
+  if (est === "Vendido M.S.") return "Sold M.S.";
+  if (est === "No disponible") return "Unavailable";
+  return "Available";
 }
 
 function registrarLote(id, pts, cTop, cBot, cLeft, cRight, customPath="") {
@@ -1266,7 +1420,8 @@ function renderizarMapa() {
   contenedor.innerHTML = "";
   lotes.forEach(l => {
     l.est = obtenerEstatus(l.id);
-    const c = l.est === "Reservado S/P" || l.est === "Reserved S/P" ? "c-res" : ((l.est === "Vendido M.S." || l.est === "Sold M.S.") ? "c-vend" : ((l.est === "Vendido" || l.est === "Sold") ? "c-cerrado" : "c-disp"));
+    const ek = obtenerEstatusClave(l.id);
+    const c = ek === "Reservado S/P" ? "c-res" : (ek === "Vendido M.S." ? "c-vend" : ((ek === "Vendido" || ek === "No disponible") ? "c-cerrado" : "c-disp"));
     const g = document.createElementNS("http://www.w3.org/2000/svg", "g");
     g.setAttribute("class", "lote" + (l.id == loteActualId ? " selected" : ""));
     g.setAttribute("id", "lot-" + l.id);
@@ -1276,6 +1431,9 @@ function renderizarMapa() {
     g.setAttribute("role", "button");
     g.setAttribute("aria-label", (idiomaActual==='es' ? "Lote " : "Lot ") + l.id + ", " + l.m2 + " m², " + l.est);
     g.onclick = () => seleccionar(l.id, true);
+    g.onmouseenter = (ev) => mostrarTooltipLote(ev, l);
+    g.onmousemove = (ev) => moverTooltipLote(ev);
+    g.onmouseleave = () => ocultarTooltipLote();
     g.onkeydown = (ev) => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); seleccionar(l.id, true); } };
 
     const ptsStr = l.pts.map(p => p.join(",")).join(" ");
@@ -1289,6 +1447,7 @@ function renderizarMapa() {
     `;
     contenedor.appendChild(g);
   });
+  actualizarContadores();
 }
 
 function actualizarStepper() {
@@ -1340,7 +1499,8 @@ function seleccionar(id, hacerScroll=false) {
   const el = document.getElementById('lot-' + id);
   if(el) el.classList.add('selected');
 
-  const colorPill = l.est === "Disponible" || l.est === "Available" ? "#1B7A4E" : (l.est === "Reservado S/P" || l.est === "Reserved S/P" ? "#4F839B" : (l.est === "Vendido" || l.est === "Sold" ? "#1E495E" : "#9E8340"));
+  const ekSel = obtenerEstatusClave(l.id);
+  const colorPill = ekSel === "Disponible" ? "#1B7A4E" : (ekSel === "Reservado S/P" ? "#4F839B" : (ekSel === "Vendido M.S." ? "#9E8340" : "#1E495E"));
 
   let seccionCotizador = "";
   if (l.est === "Disponible" || l.est === "Available") {
@@ -1482,17 +1642,21 @@ function seleccionar(id, hacerScroll=false) {
 
   actualizarStepper();
 
-  if ((l.est === "Disponible" || l.est === "Available") && usuarioDesbloqueado) {
-    calcularCuota(l.id);
+  if (obtenerEstatusClave(l.id) === "Disponible" && usuarioDesbloqueado) {
+    if (obtenerPreciosLote(l.id)) {
+      calcularCuota(l.id);
+    } else {
+      cargarPrecioLoteIndividual(l.id);
+    }
   }
 
   document.getElementById('admLoteLbl').innerText = "Lote " + l.id;
-  document.getElementById('admSelect').value = l.est.includes("Vendido M.S.") || l.est.includes("Sold M.S.") ? "Vendido M.S." : (l.est.includes("Reservado") || l.est.includes("Reserved") ? "Reservado S/P" : (l.est.includes("Vendido") || l.est.includes("Sold") ? "Vendido" : "Disponible"));
+  const ekAdm = obtenerEstatusClave(l.id);
+  document.getElementById('admSelect').value = ["Disponible","Reservado S/P","Vendido M.S.","Vendido"].includes(ekAdm) ? ekAdm : "Disponible";
 
-  if (hacerScroll && window.innerWidth < 960) {
-    setTimeout(() => {
-      document.getElementById('detalleLote').scrollIntoView({ behavior: 'smooth', block: 'start' });
-    }, 150);
+  actualizarResumenImpresion();
+  if (hacerScroll && window.innerWidth <= 960) {
+    abrirSheetMovil();
   }
 }
 
@@ -1503,6 +1667,7 @@ function seleccionarPlan(plan, id) {
     if (b) b.classList.toggle('active', p === plan);
   });
   calcularCuota(id);
+  actualizarResumenImpresion();
 }
 
 function toggleCamposCita() {
@@ -1557,8 +1722,8 @@ function desbloquearYRegistrar(id) {
     fechaCita: "",
     horaCita: ""
   }).then(res => {
-    if (!res || !res.precios) throw new Error('sin_precios');
-    tablaPrecios = res.precios;
+    if (!res || !res.precio) throw new Error('sin_precios');
+    tablaPrecios[res.lote || id] = res.precio;
     nombreClientePersistente = nom;
     telefonoClientePersistente = telLimpio;
     ciudadClientePersistente = ciu;
@@ -1580,6 +1745,44 @@ function desbloquearYRegistrar(id) {
 function editarDatos() {
   usuarioDesbloqueado = false;
   seleccionar(loteActualId, false);
+}
+
+function cargarPrecioLoteIndividual(id) {
+  const resDiv = document.getElementById('calcResults');
+  if (resDiv) {
+    resDiv.innerHTML = `<div style="justify-content:center; color:var(--texto-sec); font-weight:600;">${idiomaActual==='es'?'Consultando plan del lote...':'Loading lot plan...'}</div>`;
+  }
+  fetch(GOOGLE_SHEETS_URL, {
+    method: "POST",
+    headers: { "Content-Type": "text/plain;charset=utf-8" },
+    body: JSON.stringify({
+      action: "get_lot_price",
+      lote: id,
+      telefono: telefonoClientePersistente
+    })
+  }).then(r => r.json()).then(res => {
+    if (res && res.status === 'success' && res.precio) {
+      tablaPrecios[id] = res.precio;
+      if (loteActualId == id) {
+        calcularCuota(id);
+        actualizarResumenImpresion();
+      }
+    } else if (res && res.error === 'limite_consultas') {
+      if (resDiv && loteActualId == id) {
+        resDiv.innerHTML = `<div style="color:var(--azul); font-weight:600; line-height:1.45;">${idiomaActual==='es'
+          ? 'Para revisar más opciones a detalle, tocá el botón verde de WhatsApp y un asesor te enviará los planes personalizados al instante.'
+          : 'To review more lot options in detail, tap the green WhatsApp button and an advisor will send you tailored plans right away.'}</div>`;
+      }
+    } else {
+      if (resDiv && loteActualId == id) {
+        resDiv.innerHTML = `<div style="color:var(--texto-sec);">${idiomaActual==='es'?'No pudimos cargar el plan. Tocá WhatsApp para consultarlo directo.':'Could not load plan. Tap WhatsApp to inquire directly.'}</div>`;
+      }
+    }
+  }).catch(() => {
+    if (resDiv && loteActualId == id) {
+      resDiv.innerHTML = `<div style="color:var(--texto-sec);">${idiomaActual==='es'?'Sin conexión temporal. Tocá WhatsApp para consultar este lote.':'Temporary connection issue. Tap WhatsApp to inquire.'}</div>`;
+    }
+  });
 }
 
 function calcularCuota(id) {
@@ -1616,16 +1819,20 @@ function calcularCuota(id) {
 
 function enviarCotizacionWhatsApp(id) {
   const l = lotes.find(x => x.id == id);
+  if (!l) return;
   const plan = planSeleccionado || "m36";
-  const calc = l ? calcularPlan(l, plan) : null;
-  if (!l || !calc) return;
+  const calc = calcularPlan(l, plan);
 
   const checkCita = document.getElementById('checkAgendarVisita');
   const fechaCita = document.getElementById('citaFecha') ? document.getElementById('citaFecha').value : "";
   const horaCita = document.getElementById('citaHora') ? document.getElementById('citaHora').value : "";
 
   let detallePlan = "";
-  if (calc.contado) {
+  if (!calc) {
+    detallePlan = idiomaActual === 'es' ?
+      `*Modalidad de interés:* ${plan === 'contado' ? 'Pago de Contado' : 'Financiamiento (' + plan.replace('m','') + ' meses)'}\n` :
+      `*Preferred Plan:* ${plan === 'contado' ? 'Cash Payment' : 'Financing (' + plan.replace('m','') + ' months)'}\n`;
+  } else if (calc.contado) {
     detallePlan = idiomaActual === 'es' ?
       `*Modalidad:* Pago de Contado\n*Precio de Contado:* $${calc.total.toLocaleString()} USD\n` :
       `*Plan:* Cash Payment\n*Cash Price:* $${calc.total.toLocaleString()} USD\n`;
@@ -1832,9 +2039,9 @@ function cargarDatosDesdeNube() {
       if (!data || data.error) throw new Error('inventario');
       if (data.asesores) { ASESORES = Object.assign(ASESORES, data.asesores); inicializarAsesor(); }
       if (data.inventario) {
-        vendMS = data.inventario.vendMS || [];
-        resSP = data.inventario.resSP || [];
-        vendidosCerrados = data.inventario.vendidosCerrados || [];
+        noDisponibles = Array.isArray(data.inventario.noDisponibles)
+          ? data.inventario.noDisponibles
+          : [...(data.inventario.vendMS || []), ...(data.inventario.resSP || []), ...(data.inventario.vendidosCerrados || [])];
         renderizarMapa();
       }
       if (warn) warn.style.display = 'none';
@@ -1859,12 +2066,14 @@ function cambiarEstatusAdminNube() {
     body: JSON.stringify({ action: "update_status", lote: id, estado: nuevoEst, token: adminToken })
   }).then(r => r.json()).then(res => {
     if (!res || res.status !== 'success') throw new Error((res && res.status) || 'error');
-    vendMS = vendMS.filter(x => x !== id);
-    resSP = resSP.filter(x => x !== id);
-    vendidosCerrados = vendidosCerrados.filter(x => x !== id);
-    if (nuevoEst === "Vendido M.S.") vendMS.push(id);
-    if (nuevoEst === "Reservado S/P") resSP.push(id);
-    if (nuevoEst === "Vendido") vendidosCerrados.push(id);
+    noDisponibles = noDisponibles.filter(x => x !== id);
+    adminVendMS = adminVendMS.filter(x => x !== id);
+    adminResSP = adminResSP.filter(x => x !== id);
+    adminVendidos = adminVendidos.filter(x => x !== id);
+    if (nuevoEst !== "Disponible") noDisponibles.push(id);
+    if (nuevoEst === "Vendido M.S.") adminVendMS.push(id);
+    if (nuevoEst === "Reservado S/P") adminResSP.push(id);
+    if (nuevoEst === "Vendido") adminVendidos.push(id);
     renderizarMapa();
     seleccionar(id, false);
     btn.innerText = "Guardado en la nube ✓"; btn.disabled = false;
@@ -1888,7 +2097,18 @@ function activarAdmin() {
   }).then(r => r.json()).then(res => {
     if (res && res.status === 'success') {
       adminToken = pin;
+      esAdmin = true;
+      if (res.inventarioAdmin) {
+        adminVendMS = res.inventarioAdmin.vendMS || [];
+        adminResSP = res.inventarioAdmin.resSP || [];
+        adminVendidos = res.inventarioAdmin.vendidosCerrados || [];
+        noDisponibles = Array.from(new Set([...adminVendMS, ...adminResSP, ...adminVendidos]));
+      }
+      document.body.classList.add('admin-mode');
       document.getElementById('adminBox').style.display = "block";
+      filtroActual = 'todos';
+      renderizarMapa();
+      if (loteActualId) seleccionar(loteActualId, false);
     } else if (res && res.error === 'locked') {
       alert(idiomaActual==='es' ? "Demasiados intentos. Probá más tarde." : "Too many attempts. Try later.");
     } else {
@@ -1897,11 +2117,173 @@ function activarAdmin() {
   }).catch(() => alert(idiomaActual==='es' ? "No se pudo verificar el PIN." : "Could not verify PIN."));
 }
 function filtrar(tipo) {
+  filtroActual = (filtroActual === tipo && tipo !== 'todos') ? 'todos' : tipo;
   document.querySelectorAll('.lote').forEach(el => {
     const estKey = el.getAttribute('data-est-key') || '';
-    el.style.opacity = (tipo === 'todos' || estKey === tipo) ? '1' : '0.18';
+    el.style.opacity = (filtroActual === 'todos' || estKey === filtroActual) ? '1' : '0.18';
+  });
+  actualizarEstadoFiltrosUI();
+}
+
+let filtroActual = 'todos';
+
+function abrirSheetMovil() {
+  const sp = document.getElementById('sidePanel');
+  const bd = document.getElementById('sheetBackdrop');
+  if (sp) sp.classList.add('sheet-open');
+  if (bd) bd.classList.add('open');
+}
+
+function cerrarSheetMovil() {
+  const sp = document.getElementById('sidePanel');
+  const bd = document.getElementById('sheetBackdrop');
+  if (sp) sp.classList.remove('sheet-open');
+  if (bd) bd.classList.remove('open');
+}
+
+function actualizarContadores() {
+  const btnAll = document.getElementById('btnAll');
+  const btnAvail = document.getElementById('btnAvail');
+  const statsBar = document.getElementById('adminStatsBar');
+
+  if (esAdmin) {
+    const total = 125;
+    const nMS = adminVendMS.length;
+    const nSP = adminResSP.length;
+    const nVend = adminVendidos.length;
+    const ocupados = new Set([...adminVendMS, ...adminResSP, ...adminVendidos]).size;
+    const disp = Math.max(0, total - ocupados);
+    const pctCol = ((ocupados / total) * 100).toFixed(1);
+    const pctDisp = ((disp / total) * 100).toFixed(1);
+
+    if (btnAll) btnAll.innerText = (idiomaActual === 'es' ? 'Todos' : 'All') + ` (${total})`;
+    if (btnAvail) btnAvail.innerText = (idiomaActual === 'es' ? 'Disponibles' : 'Available') + ` (${disp})`;
+    if (statsBar) {
+      statsBar.innerHTML = `
+        <span>VISTA ADMIN:</span>
+        <span>Disponibles: <b>${disp} (${pctDisp}%)</b></span>
+        <span>Vendidos M.S.: <b>${nMS}</b></span>
+        <span>Reservado S/P: <b>${nSP}</b></span>
+        <span>Vendidos: <b>${nVend}</b></span>
+        <span>Total colocado: <b>${ocupados}/${total} (${pctCol}%)</b></span>
+      `;
+    }
+  } else {
+    if (btnAll) btnAll.innerText = idiomaActual === 'es' ? 'Todos' : 'All';
+    if (btnAvail) btnAvail.innerText = idiomaActual === 'es' ? 'Disponibles' : 'Available';
+    if (statsBar) statsBar.innerHTML = '';
+  }
+  actualizarEstadoFiltrosUI();
+}
+
+function actualizarEstadoFiltrosUI() {
+  const btnAll = document.getElementById('btnAll');
+  const btnAvail = document.getElementById('btnAvail');
+  if (btnAll) btnAll.classList.toggle('active-filter', filtroActual === 'todos');
+  if (btnAvail) btnAvail.classList.toggle('active-filter', filtroActual === 'Disponible');
+  document.querySelectorAll('.leg-item[data-filter]').forEach(el => {
+    el.classList.toggle('active-filter', el.getAttribute('data-filter') === filtroActual);
   });
 }
+
+function mostrarTooltipLote(ev, l) {
+  if (window.innerWidth <= 960) return;
+  const tt = document.getElementById('mapTooltip');
+  if (!tt) return;
+  const estKey = obtenerEstatusClave(l.id);
+  const colorPill = estKey === "Disponible" ? "#1B7A4E" : (estKey === "Reservado S/P" ? "#4F839B" : (estKey === "Vendido M.S." ? "#9E8340" : "#1E495E"));
+  const cta = estKey === "Disponible"
+    ? (idiomaActual === 'es' ? 'Tocá para cotizar este lote →' : 'Click to quote this lot →')
+    : (idiomaActual === 'es' ? 'Ver detalles del lote' : 'View lot details');
+
+  tt.innerHTML = `
+    <div class="map-tooltip-head">
+      <b>${idiomaActual === 'es' ? 'LOTE' : 'LOT'} ${l.id}</b>
+      <span class="map-tooltip-pill" style="background:${colorPill}">${esc(l.est.toUpperCase())}</span>
+    </div>
+    <div class="map-tooltip-meta">
+      <b>${l.m2} m²</b> (${l.vrs2} vrs²) · ${l.rawDim}m<br>
+      ${esc(l.via)}
+    </div>
+    <div class="map-tooltip-cta">${cta}</div>
+  `;
+  tt.style.display = 'block';
+  moverTooltipLote(ev);
+}
+
+function moverTooltipLote(ev) {
+  const tt = document.getElementById('mapTooltip');
+  if (!tt || tt.style.display !== 'block') return;
+  const pad = 14;
+  let x = ev.clientX + pad;
+  let y = ev.clientY + pad;
+  const rect = tt.getBoundingClientRect();
+  if (x + rect.width > window.innerWidth - 10) x = ev.clientX - rect.width - pad;
+  if (y + rect.height > window.innerHeight - 10) y = ev.clientY - rect.height - pad;
+  tt.style.left = Math.max(8, x) + 'px';
+  tt.style.top = Math.max(8, y) + 'px';
+}
+
+function ocultarTooltipLote() {
+  const tt = document.getElementById('mapTooltip');
+  if (tt) tt.style.display = 'none';
+}
+
+function actualizarResumenImpresion() {
+  const box = document.getElementById('printQuoteSummary');
+  if (!box) return;
+  const l = lotes.find(x => x.id == loteActualId);
+  if (!l) { box.className = 'print-quote-summary'; box.innerHTML = ''; return; }
+
+  let planHtml = '';
+  if (usuarioDesbloqueado && obtenerEstatusClave(l.id) === 'Disponible') {
+    const calc = calcularPlan(l, planSeleccionado);
+    if (calc) {
+      if (calc.contado) {
+        planHtml = `<div class="print-quote-plan"><span><b>${idiomaActual==='es'?'Plan Seleccionado:':'Selected Plan:'}</b> ${idiomaActual==='es'?'Contado Directo':'Direct Cash'}</span><span><b>${idiomaActual==='es'?'Precio:':'Price:'}</b> $${calc.total.toLocaleString()} USD</span><span><b>${idiomaActual==='es'?'Reserva:':'Reservation:'}</b> $250 USD</span></div>`;
+      } else {
+        planHtml = `<div class="print-quote-plan"><span><b>${idiomaActual==='es'?'Plan Seleccionado:':'Selected Plan:'}</b> ${calc.meses} ${idiomaActual==='es'?'Meses':'Months'}</span><span><b>${idiomaActual==='es'?'Cuota Mensual:':'Monthly:'}</b> $${calc.cuota.toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2})} USD</span><span><b>${idiomaActual==='es'?'Prima (15%):':'Down (15%):'}</b> $${calc.prima.toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2})} USD</span><span><b>${idiomaActual==='es'?'Reserva:':'Reservation:'}</b> $250 USD</span></div>`;
+      }
+    }
+  }
+
+  box.className = 'print-quote-summary has-lot';
+  box.innerHTML = `
+    <h3>MAREAS DEL SUR — ${idiomaActual==='es'?'Cotización Lote':'Lot Quote'} ${l.id} (${esc(l.est)})</h3>
+    <div class="print-quote-grid">
+      <div><small>${idiomaActual==='es'?'Área (m²)':'Area (m²)'}</small><b>${l.m2}.00 m²</b></div>
+      <div><small>${idiomaActual==='es'?'Área (vrs²)':'Area (vrs²)'}</small><b>${l.vrs2} vrs²</b></div>
+      <div><small>${idiomaActual==='es'?'Dimensiones':'Dimensions'}</small><b>${l.rawDim} m</b></div>
+      <div><small>${idiomaActual==='es'?'Acceso':'Access'}</small><b>${esc(l.via)}</b></div>
+    </div>
+    ${planHtml}
+  `;
+}
+
+// Zoom táctil con pellizco (pinch-to-zoom) en móvil
+(function initPinchZoom() {
+  const cont = document.getElementById('canvasScroll');
+  if (!cont) return;
+  let distInicial = 0, zoomInicial = 1;
+  function dist(t1, t2) {
+    return Math.hypot(t2.clientX - t1.clientX, t2.clientY - t1.clientY);
+  }
+  cont.addEventListener('touchstart', (e) => {
+    if (e.touches.length === 2) {
+      distInicial = dist(e.touches[0], e.touches[1]);
+      zoomInicial = z;
+    }
+  }, { passive: true });
+  cont.addEventListener('touchmove', (e) => {
+    if (e.touches.length === 2 && distInicial > 0) {
+      const escala = dist(e.touches[0], e.touches[1]) / distInicial;
+      z = Math.min(Math.max(zoomInicial * escala, 0.8), 2.8);
+      aplicarZoom();
+    }
+  }, { passive: true });
+  cont.addEventListener('touchend', () => { distInicial = 0; }, { passive: true });
+})();
+
 let z = 1;
 function aplicarZoom() {
   const svg = document.getElementById('mapaSvg');
