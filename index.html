@@ -3,6 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="Lotes en preventa en San Juan del Sur, Nicaragua. Certeza jurídica, financiamiento directo a 12, 24 o 36 meses y reserva con $250 USD.">
+<link rel="canonical" href="https://mareas-del-sur.vercel.app/">
 <title id="pageTitle">Mareas del Sur — Lotes en Preventa en San Juan del Sur</title>
 
     <!-- METADATOS OPEN GRAPH CON TU ARCHIVO LOCAL PREVIEW.JPG -->
@@ -133,13 +135,17 @@
   .zoom-btn:hover { background: var(--azul); color: #fff; border-color: var(--azul); }
 
   .canvas-scroll {
-    flex: 1; overflow: auto; padding: 14px; display: flex; justify-content: center; align-items: flex-start;
+    flex: 1; overflow: auto; padding: 14px; display: block; -webkit-overflow-scrolling: touch;
   }
   svg#mapaSvg {
     width: 100%; max-width: 1160px; height: auto; background: #FFFFFF;
     border-radius: 14px; border: 1.5px solid #D6CFC2;
-    box-shadow: 0 10px 28px rgba(15,61,83,0.09); transform-origin: top center; transition: transform 0.15s ease;
+    box-shadow: 0 10px 28px rgba(15,61,83,0.09); display: block; margin: 0 auto;
   }
+  .lote:focus { outline: none; }
+  .lote:focus-visible .shape { stroke: #B8963E; stroke-width: 3; }
+  .hp-field { position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0; }
+  .inv-warn { display: none; background: #FEF2F2; color: #991B1B; border-bottom: 1px solid #FECACA; padding: 6px 14px; font-size: 11.5px; font-weight: 600; text-align: center; }
 
   /* COLORES REFINADOS DEL MAPA (SIN TOCAR GEOMETRÍA) */
   .lote { cursor: pointer; transition: opacity 0.2s; }
@@ -526,6 +532,8 @@
       <span id="hintText">Tocá cualquier lote en el mapa (o escribí su número) para cotizarlo.</span>
     </div>
 
+    <div class="inv-warn" id="invWarn">Inventario no actualizado: verificá la disponibilidad con tu asesor. / Inventory not refreshed: confirm availability with your advisor.</div>
+
     <div class="legend-bar">
       <div class="leg-group">
         <div class="leg-item" onclick="filtrar('Disponible')"><span class="box-color" style="background:#FAF8F5"></span> <span id="leg1">Lote Disponible</span></div>
@@ -682,7 +690,7 @@
 </div>
 
 <!-- MODAL GUÍA RÁPIDA -->
-<div class="modal-overlay open" id="guideModal">
+<div class="modal-overlay" id="guideModal" role="dialog" aria-modal="true">
   <div class="guide-card">
     <div class="guide-header-banner">
       <div class="guide-logo-wrap">
@@ -763,7 +771,18 @@ const ICO_CALC = `<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="curre
 const ICO_CAL = `<svg class="ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>`;
 const ICO_CHECK = `<svg class="ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><polyline points="20 6 9 17 4 12"/></svg>`;
 
-let idiomaActual = 'es';
+function esc(v) {
+  return String(v === null || v === undefined ? '' : v).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+
+function track(evento, params) {
+  try {
+    if (typeof gtag === 'function') gtag('event', evento, params || {});
+    if (typeof fbq === 'function') fbq('trackCustom', evento, params || {});
+  } catch (e) {}
+}
+
+let idiomaActual = (navigator.language || 'es').toLowerCase().startsWith('en') ? 'en' : 'es';
 let planSeleccionado = 'm36';
 
 const textos = {
@@ -931,6 +950,50 @@ let vendMS = [1,2,3,10,11,12,13,14,15,17,25,26,27,28,29,30,42,45,46,49,59,60,70,
 let resSP = [23,115,18,41,38,72];
 let vendidosCerrados = [24,73,93,92,74,75,22,124,21,39];
 
+// Envío confiable de leads: respuesta real, reintento y cola local
+function leerColaLeads() { try { return JSON.parse(localStorage.getItem('mds_leads_pendientes') || '[]'); } catch (e) { return []; } }
+function guardarColaLeads(q) { try { localStorage.setItem('mds_leads_pendientes', JSON.stringify(q.slice(-20))); } catch (e) {} }
+
+function postLead(payload) {
+  return fetch(GOOGLE_SHEETS_URL, {
+    method: "POST",
+    headers: { "Content-Type": "text/plain;charset=utf-8" },
+    body: JSON.stringify(payload)
+  }).then(r => r.json()).then(res => {
+    if (!res || res.status !== 'success') throw new Error((res && res.error) || 'fail');
+    return res;
+  });
+}
+
+function enviarLead(payload) {
+  if (!GOOGLE_SHEETS_URL) return Promise.resolve();
+  return postLead(payload).catch(err => {
+    if (['datos_invalidos', 'demasiadas_solicitudes'].includes(err.message)) return;
+    const q = leerColaLeads(); q.push(payload); guardarColaLeads(q);
+  });
+}
+
+function reintentarLeadsPendientes() {
+  const q = leerColaLeads();
+  if (!q.length || !GOOGLE_SHEETS_URL) return;
+  guardarColaLeads([]);
+  q.forEach(p => enviarLead(p));
+}
+
+function obtenerPreciosLote(id) {
+  return tablaPrecios && tablaPrecios[id] ? tablaPrecios[id] : null;
+}
+
+function calcularPlan(l, plan) {
+  const precios = obtenerPreciosLote(l.id);
+  if (!precios) return null;
+  if (plan === 'contado') return { contado: true, total: precios.contado };
+  const meses = parseInt(plan.replace('m', ''), 10);
+  const total = precios[plan];
+  const prima = total * 0.15;
+  return { contado: false, meses, total, prima, cuota: (total - prima) / meses };
+}
+
 let nombreClientePersistente = "";
 let telefonoClientePersistente = "";
 let ciudadClientePersistente = "";
@@ -962,71 +1025,8 @@ function inicializarAsesor() {
 }
 
 // ==================== GEOMETRÍA Y DATOS (SIN MODIFICAR) ====================
-const tablaPrecios = {
-  1: { contado: 17987, m12: 19380, m24: 20727, m36: 22131 }, 2: { contado: 17987, m12: 19380, m24: 20727, m36: 22131 },
-  3: { contado: 18619, m12: 20061, m24: 21455, m36: 22909 }, 4: { contado: 18619, m12: 20061, m24: 21455, m36: 22909 },
-  5: { contado: 19366, m12: 20865, m24: 22315, m36: 23827 }, 6: { contado: 19940, m12: 21484, m24: 22977, m36: 24534 },
-  7: { contado: 19193, m12: 20680, m24: 22117, m36: 23615 }, 8: { contado: 19768, m12: 21299, m24: 22779, m36: 24322 },
-  9: { contado: 20744, m12: 22351, m24: 23904, m36: 25524 }, 10: { contado: 21549, m12: 23217, m24: 24831, m36: 26513 },
-  11: { contado: 21721, m12: 23403, m24: 25029, m36: 26725 }, 12: { contado: 22968, m12: 24746, m24: 26466, m36: 28259 },
-  13: { contado: 21577, m12: 23248, m24: 24864, m36: 26549 }, 14: { contado: 23094, m12: 24882, m24: 26611, m36: 28415 },
-  15: { contado: 18102, m12: 19504, m24: 20859, m36: 22272 }, 16: { contado: 16896, m12: 18204, m24: 19469, m36: 20788 },
-  17: { contado: 18102, m12: 19504, m24: 20859, m36: 22272 }, 18: { contado: 18217, m12: 19628, m24: 20991, m36: 22414 },
-  19: { contado: 19078, m12: 20556, m24: 21984, m36: 23474 }, 20: { contado: 19940, m12: 21484, m24: 22977, m36: 24534 },
-  21: { contado: 18274, m12: 19689, m24: 21058, m36: 22485 }, 22: { contado: 19136, m12: 20618, m24: 22050, m36: 23545 },
-  23: { contado: 19998, m12: 21546, m24: 23043, m36: 24605 }, 24: { contado: 20859, m12: 22475, m24: 24036, m36: 25665 },
-  25: { contado: 19366, m12: 20865, m24: 22315, m36: 23827 }, 26: { contado: 19653, m12: 21175, m24: 22646, m36: 24181 },
-  27: { contado: 20515, m12: 22103, m24: 23639, m36: 25241 }, 28: { contado: 21376, m12: 23032, m24: 24632, m36: 26301 },
-  29: { contado: 22238, m12: 23960, m24: 25625, m36: 27361 }, 30: { contado: 18353, m12: 19774, m24: 21148, m36: 22581 },
-  31: { contado: 18353, m12: 19774, m24: 21148, m36: 22581 }, 32: { contado: 18353, m12: 19774, m24: 21148, m36: 22581 },
-  33: { contado: 18353, m12: 19774, m24: 21148, m36: 22581 }, 34: { contado: 18353, m12: 19774, m24: 21148, m36: 22581 },
-  35: { contado: 15366, m12: 16556, m24: 17706, m36: 18906 }, 36: { contado: 15366, m12: 16556, m24: 17706, m36: 18906 },
-  37: { contado: 15366, m12: 16556, m24: 17706, m36: 18906 }, 38: { contado: 15366, m12: 16556, m24: 17706, m36: 18906 },
-  39: { contado: 12838, m12: 13832, m24: 14793, m36: 15796 }, 40: { contado: 12838, m12: 13832, m24: 14793, m36: 15796 },
-  41: { contado: 12838, m12: 13832, m24: 14793, m36: 15796 }, 42: { contado: 18291, m12: 19708, m24: 21077, m36: 22506 },
-  43: { contado: 17413, m12: 18761, m24: 20065, m36: 21424 }, 44: { contado: 17413, m12: 18761, m24: 20065, m36: 21424 },
-  45: { contado: 18418, m12: 19844, m24: 21223, m36: 22661 }, 46: { contado: 18102, m12: 19504, m24: 20859, m36: 22272 },
-  47: { contado: 16896, m12: 18204, m24: 19469, m36: 20788 }, 48: { contado: 16608, m12: 17895, m24: 19138, m36: 20435 },
-  49: { contado: 17217, m12: 18551, m24: 19840, m36: 21184 }, 50: { contado: 13987, m12: 15070, m24: 16117, m36: 17210 },
-  51: { contado: 13987, m12: 15070, m24: 16117, m36: 17210 }, 52: { contado: 13987, m12: 15070, m24: 16117, m36: 17210 },
-  53: { contado: 13987, m12: 15070, m24: 16117, m36: 17210 }, 54: { contado: 13987, m12: 15070, m24: 16117, m36: 17210 },
-  55: { contado: 13987, m12: 15070, m24: 16117, m36: 17210 }, 56: { contado: 13987, m12: 15070, m24: 16117, m36: 17210 },
-  57: { contado: 13987, m12: 15070, m24: 16117, m36: 17210 }, 58: { contado: 13987, m12: 15070, m24: 16117, m36: 17210 },
-  59: { contado: 14987, m12: 16147, m24: 17269, m36: 18439 }, 60: { contado: 15366, m12: 16556, m24: 17706, m36: 18906 },
-  61: { contado: 13987, m12: 15070, m24: 16117, m36: 17210 }, 62: { contado: 13987, m12: 15070, m24: 16117, m36: 17210 },
-  63: { contado: 13987, m12: 15070, m24: 16117, m36: 17210 }, 64: { contado: 13987, m12: 15070, m24: 16117, m36: 17210 },
-  65: { contado: 13987, m12: 15070, m24: 16117, m36: 17210 }, 66: { contado: 13987, m12: 15070, m24: 16117, m36: 17210 },
-  67: { contado: 13987, m12: 15070, m24: 16117, m36: 17210 }, 68: { contado: 13987, m12: 15070, m24: 16117, m36: 17210 },
-  69: { contado: 13987, m12: 15070, m24: 16117, m36: 17210 }, 70: { contado: 21388, m12: 23044, m24: 24645, m36: 26315 },
-  71: { contado: 22020, m12: 23725, m24: 25373, m36: 27093 }, 72: { contado: 21778, m12: 23465, m24: 25095, m36: 26796 },
-  73: { contado: 13987, m12: 15070, m24: 16117, m36: 17210 }, 74: { contado: 13987, m12: 15070, m24: 16117, m36: 17210 },
-  75: { contado: 13987, m12: 15070, m24: 16117, m36: 17210 }, 76: { contado: 13987, m12: 15070, m24: 16117, m36: 17210 },
-  77: { contado: 13987, m12: 15070, m24: 16117, m36: 17210 }, 78: { contado: 13987, m12: 15070, m24: 16117, m36: 17210 },
-  79: { contado: 13987, m12: 15070, m24: 16117, m36: 17210 }, 80: { contado: 13987, m12: 15070, m24: 16117, m36: 17210 },
-  81: { contado: 13987, m12: 15070, m24: 16117, m36: 17210 }, 82: { contado: 13987, m12: 15070, m24: 16117, m36: 17210 },
-  83: { contado: 15366, m12: 16556, m24: 17706, m36: 18906 }, 84: { contado: 15366, m12: 16556, m24: 17706, m36: 18906 },
-  85: { contado: 13987, m12: 15070, m24: 16117, m36: 17210 }, 86: { contado: 13987, m12: 15070, m24: 16117, m36: 17210 },
-  87: { contado: 13987, m12: 15070, m24: 16117, m36: 17210 }, 88: { contado: 13987, m12: 15070, m24: 16117, m36: 17210 },
-  89: { contado: 13987, m12: 15070, m24: 16117, m36: 17210 }, 90: { contado: 13987, m12: 15070, m24: 16117, m36: 17210 },
-  91: { contado: 13987, m12: 15070, m24: 16117, m36: 17210 }, 92: { contado: 13987, m12: 15070, m24: 16117, m36: 17210 },
-  93: { contado: 23617, m12: 25446, m24: 27214, m36: 29058 }, 94: { contado: 22588, m12: 24338, m24: 26029, m36: 27793 },
-  95: { contado: 18291, m12: 19708, m24: 21077, m36: 22506 }, 96: { contado: 15069, m12: 16236, m24: 17364, m36: 18541 },
-  97: { contado: 16034, m12: 17276, m24: 18476, m36: 19728 }, 98: { contado: 20400, m12: 21980, m24: 23507, m36: 25100 },
-  99: { contado: 11689, m12: 12594, m24: 13470, m36: 14382 }, 100: { contado: 13987, m12: 15070, m24: 16117, m36: 17210 },
-  101: { contado: 13987, m12: 15070, m24: 16117, m36: 17210 }, 102: { contado: 13987, m12: 15070, m24: 16117, m36: 17210 },
-  103: { contado: 13987, m12: 15070, m24: 16117, m36: 17210 }, 104: { contado: 13987, m12: 15070, m24: 16117, m36: 17210 },
-  105: { contado: 15050, m12: 16215, m24: 17342, m36: 18517 }, 106: { contado: 14987, m12: 16147, m24: 17269, m36: 18439 },
-  107: { contado: 13987, m12: 15070, m24: 16117, m36: 17210 }, 108: { contado: 13987, m12: 15070, m24: 16117, m36: 17210 },
-  109: { contado: 13987, m12: 15070, m24: 16117, m36: 17210 }, 110: { contado: 13987, m12: 15070, m24: 16117, m36: 17210 },
-  111: { contado: 13987, m12: 15070, m24: 16117, m36: 17210 }, 112: { contado: 11689, m12: 12594, m24: 13470, m36: 14382 },
-  113: { contado: 17533, m12: 18891, m24: 20204, m36: 21573 }, 114: { contado: 16436, m12: 17709, m24: 18939, m36: 20223 },
-  115: { contado: 15115, m12: 16285, m24: 17417, m36: 18597 }, 116: { contado: 17786, m12: 19163, m24: 20495, m36: 21884 },
-  117: { contado: 13987, m12: 15070, m24: 16117, m36: 17210 }, 118: { contado: 13987, m12: 15070, m24: 16117, m36: 17210 },
-  119: { contado: 13987, m12: 15070, m24: 16117, m36: 17210 }, 120: { contado: 13987, m12: 15070, m24: 16117, m36: 17210 },
-  121: { contado: 13987, m12: 15070, m24: 16117, m36: 17210 }, 122: { contado: 13987, m12: 15070, m24: 16117, m36: 17210 },
-  123: { contado: 13987, m12: 15070, m24: 16117, m36: 17210 }, 124: { contado: 13987, m12: 15070, m24: 16117, m36: 17210 },
-  125: { contado: 15366, m12: 16556, m24: 17706, m36: 18906 }
-};
+// Precios entregados exclusivamente por el servidor al registrar el lead
+let tablaPrecios = {};
 
 const areas = {
   1:240,2:240,3:251,4:251,5:264,6:274,7:261,8:271,9:288,10:302,11:305,12:297,
@@ -1076,11 +1076,17 @@ function sampleCurve(fnX, y1, y2, steps=10) {
   return pts;
 }
 
+function obtenerEstatusClave(id) {
+  if(vendidosCerrados.includes(id)) return "Vendido";
+  if(resSP.includes(id)) return "Reservado S/P";
+  if(vendMS.includes(id)) return "Vendido M.S.";
+  return "Disponible";
+}
+
 function obtenerEstatus(id) {
-  if(vendidosCerrados.includes(id)) return idiomaActual==='es' ? "Vendido" : "Sold";
-  if(resSP.includes(id)) return idiomaActual==='es' ? "Reservado S/P" : "Reserved S/P";
-  if(vendMS.includes(id)) return idiomaActual==='es' ? "Vendido M.S." : "Sold M.S.";
-  return idiomaActual==='es' ? "Disponible" : "Available";
+  const est = obtenerEstatusClave(id);
+  if (idiomaActual === 'es') return est;
+  return est === "Vendido" ? "Sold" : (est === "Reservado S/P" ? "Reserved S/P" : (est === "Vendido M.S." ? "Sold M.S." : "Available"));
 }
 
 function registrarLote(id, pts, cTop, cBot, cLeft, cRight, customPath="") {
@@ -1090,7 +1096,6 @@ function registrarLote(id, pts, cTop, cBot, cLeft, cRight, customPath="") {
   const rawDim = dims[id] || "12.1x20.1";
   const [d1, d2] = rawDim.split('x');
   const via = adoq.includes(id) ? (idiomaActual==='es'?"Calle Principal Adoquinada":"Main Cobblestone Street") : (idiomaActual==='es'?"Calle Interna Compactada (10m)":"Compacted Internal Road (10m)");
-  const pData = tablaPrecios[id] || { contado: 13987, m12: 15070, m24: 16117, m36: 17210 };
   
   let sx = 0, sy = 0;
   pts.forEach(p => { sx += p[0]; sy += p[1]; });
@@ -1100,7 +1105,7 @@ function registrarLote(id, pts, cTop, cBot, cLeft, cRight, customPath="") {
     id, pts, customPath, cx: sx / pts.length, cy: sy / pts.length,
     m2, vrs2, est, rawDim,
     frente: (esHorizontal ? d2 : d1) + " m", fondo: (esHorizontal ? d1 : d2) + " m",
-    via, cTop, cBot, cLeft, cRight, precios: pData
+    via, cTop, cBot, cLeft, cRight
   });
 }
 
@@ -1266,7 +1271,12 @@ function renderizarMapa() {
     g.setAttribute("class", "lote" + (l.id == loteActualId ? " selected" : ""));
     g.setAttribute("id", "lot-" + l.id);
     g.setAttribute("data-est", l.est);
+    g.setAttribute("data-est-key", obtenerEstatusClave(l.id));
+    g.setAttribute("tabindex", "0");
+    g.setAttribute("role", "button");
+    g.setAttribute("aria-label", (idiomaActual==='es' ? "Lote " : "Lot ") + l.id + ", " + l.m2 + " m², " + l.est);
     g.onclick = () => seleccionar(l.id, true);
+    g.onkeydown = (ev) => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); seleccionar(l.id, true); } };
 
     const ptsStr = l.pts.map(p => p.join(",")).join(" ");
     const shapeHTML = l.customPath ? `<path class="shape ${c}" d="${l.customPath}"/>` : `<polygon class="shape ${c}" points="${ptsStr}"/>`;
@@ -1343,16 +1353,17 @@ function seleccionar(id, hacerScroll=false) {
           </p>
           <div class="calc-field">
             <label for="clientName"><b>${idiomaActual==='es'?'1. Nombre y Apellido:':'1. Full Name:'}</b> <span style="color:#B91C1C;">*</span></label>
-            <input type="text" id="clientName" value="${nombreClientePersistente}" placeholder="${idiomaActual==='es'?'Ej. Carlos Mendoza':'E.g. Carlos Mendoza'}">
+            <input type="text" id="clientName" value="${esc(nombreClientePersistente)}" placeholder="${idiomaActual==='es'?'Ej. Carlos Mendoza':'E.g. Carlos Mendoza'}">
           </div>
           <div class="calc-field">
             <label for="clientPhone"><b>${idiomaActual==='es'?'2. Teléfono / WhatsApp:':'2. Phone / WhatsApp:'}</b> <span style="color:#B91C1C;">*</span></label>
-            <input type="tel" id="clientPhone" value="${telefonoClientePersistente}" placeholder="Ej. 8888-8888">
+            <input type="tel" id="clientPhone" value="${esc(telefonoClientePersistente)}" placeholder="Ej. 8888-8888">
           </div>
           <div class="calc-field">
             <label for="clientCity"><b>${idiomaActual==='es'?'3. Ciudad o País:':'3. City or Country:'}</b> <span style="color:#B91C1C;">*</span></label>
-            <input type="text" id="clientCity" value="${ciudadClientePersistente}" placeholder="${idiomaActual==='es'?'Ej. Managua, Miami...':'E.g. Miami, Managua...'}">
+            <input type="text" id="clientCity" value="${esc(ciudadClientePersistente)}" placeholder="${idiomaActual==='es'?'Ej. Managua, Miami...':'E.g. Miami, Managua...'}">
           </div>
+          <input type="text" id="clientWeb" class="hp-field" tabindex="-1" autocomplete="off" aria-hidden="true">
           <div class="error-text" id="datosError" style="margin-bottom:8px;">${idiomaActual==='es'?'Completá tu nombre, WhatsApp (mínimo 8 dígitos) y ciudad.':'Please complete your name, WhatsApp (min 8 digits) and city.'}</div>
           <button class="btn btn-sand" id="btnDesbloquear" style="width:100%; padding:11px; font-size:13px; justify-content:center; font-weight:800;" onclick="desbloquearYRegistrar(${l.id})">
             ${idiomaActual==='es'?'Ver Plan de Pagos y Precios':'View Payment Plan & Pricing'}
@@ -1364,7 +1375,7 @@ function seleccionar(id, hacerScroll=false) {
       seccionCotizador = `
         <div class="calc-box">
           <div style="background:#FFFFFF; border:1px solid #E5E0D5; padding:7px 10px; border-radius:8px; font-size:11.2px; color:#0F3D53; display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
-            <span style="display:inline-flex; align-items:center; gap:5px;">${ICO_USER} <b>${nombreClientePersistente}</b> (${telefonoClientePersistente})</span>
+            <span style="display:inline-flex; align-items:center; gap:5px;">${ICO_USER} <b>${esc(nombreClientePersistente)}</b> (${esc(telefonoClientePersistente)})</span>
             <a href="javascript:void(0)" onclick="editarDatos()" style="color:#7C652B; font-weight:700; text-decoration:none;">${idiomaActual==='es'?'Editar':'Edit'}</a>
           </div>
 
@@ -1506,6 +1517,9 @@ function desbloquearYRegistrar(id) {
   const inputCiu = document.getElementById('clientCity');
   const errorText = document.getElementById('datosError');
   const btn = document.getElementById('btnDesbloquear');
+  const trampa = document.getElementById('clientWeb');
+
+  if (trampa && trampa.value) return;
 
   const nom = inputNom ? inputNom.value.trim() : "";
   const telRaw = inputTel ? inputTel.value.trim() : "";
@@ -1517,39 +1531,50 @@ function desbloquearYRegistrar(id) {
   if (digitos.length < 8) { if (inputTel) inputTel.classList.add('input-error'); valido = false; } else if (inputTel) inputTel.classList.remove('input-error');
   if (ciu.length < 2) { if (inputCiu) inputCiu.classList.add('input-error'); valido = false; } else if (inputCiu) inputCiu.classList.remove('input-error');
 
-  if (!valido) { if (errorText) errorText.style.display = 'block'; return; }
+  if (!valido) {
+    if (errorText) {
+      errorText.innerText = idiomaActual==='es'
+        ? 'Completá tu nombre, WhatsApp (mínimo 8 dígitos) y ciudad.'
+        : 'Please complete your name, WhatsApp (min 8 digits) and city.';
+      errorText.style.display = 'block';
+    }
+    return;
+  }
   if (errorText) errorText.style.display = 'none';
 
   const telLimpio = telRaw.replace(/^[+=]/, '').trim();
-  nombreClientePersistente = nom;
-  telefonoClientePersistente = telLimpio;
-  ciudadClientePersistente = ciu;
-  usuarioDesbloqueado = true;
+  const textoBtnOriginal = btn ? btn.innerText : "";
+  if (btn) { btn.innerText = idiomaActual==='es' ? "Cargando precios..." : "Loading prices..."; btn.disabled = true; }
 
-  if (btn) { btn.innerText = idiomaActual==='es' ? "Cargando plan..." : "Loading plan..."; btn.disabled = true; }
-
-  const l = lotes.find(x => x.id == id);
-  if (GOOGLE_SHEETS_URL) {
-    fetch(GOOGLE_SHEETS_URL, {
-      method: "POST",
-      mode: "no-cors",
-      headers: { "Content-Type": "text/plain;charset=utf-8" },
-      body: JSON.stringify({
-        nombre: nom,
-        telefono: telLimpio,
-        ciudad: ciu,
-        lote: id,
-        asesor: asesorActual ? asesorActual.nombre : 'Oficina Central',
-        modalidad: "Desbloqueó Cotizador ("+idiomaActual.toUpperCase()+")",
-        cuota: "Precio Contado: $" + (l ? l.precios.contado.toLocaleString() : "") + " USD",
-        fechaCita: "",
-        horaCita: ""
-      })
-    });
-  }
-
-  activarPaulaUI();
-  seleccionar(id, false);
+  postLead({
+    nombre: nom,
+    telefono: telLimpio,
+    ciudad: ciu,
+    lote: id,
+    plan: "contado",
+    asesor: asesorActual ? asesorActual.nombre : 'Oficina Central',
+    modalidad: "Desbloqueó Cotizador (" + idiomaActual.toUpperCase() + ")",
+    fechaCita: "",
+    horaCita: ""
+  }).then(res => {
+    if (!res || !res.precios) throw new Error('sin_precios');
+    tablaPrecios = res.precios;
+    nombreClientePersistente = nom;
+    telefonoClientePersistente = telLimpio;
+    ciudadClientePersistente = ciu;
+    usuarioDesbloqueado = true;
+    track('lead_desbloqueo', { lote: id });
+    activarPaulaUI();
+    seleccionar(id, false);
+  }).catch(err => {
+    if (btn) { btn.innerText = textoBtnOriginal; btn.disabled = false; }
+    if (errorText) {
+      errorText.innerText = (err && err.message === 'demasiadas_solicitudes')
+        ? (idiomaActual==='es' ? 'Demasiadas consultas seguidas. Intentá en unos minutos.' : 'Too many requests. Please try again in a few minutes.')
+        : (idiomaActual==='es' ? 'No pudimos conectar con el servidor para cargar los precios. Revisá tu conexión e intentá de nuevo.' : 'Could not connect to load prices. Check your connection and try again.');
+      errorText.style.display = 'block';
+    }
+  });
 }
 
 function editarDatos() {
@@ -1562,28 +1587,28 @@ function calcularCuota(id) {
   const resDiv = document.getElementById('calcResults');
   if (!resDiv || !l) return;
 
-  if (planSeleccionado === 'contado') {
+  const calc = calcularPlan(l, planSeleccionado);
+  if (!calc) {
+    resDiv.innerHTML = `<div><span>${idiomaActual==='es'?'Precios no disponibles. Recargá e intentá de nuevo.':'Prices unavailable. Reload and try again.'}</span></div>`;
+    return;
+  }
+
+  if (calc.contado) {
     resDiv.innerHTML = `
       <div><span>${idiomaActual==='es'?'Modalidad:':'Plan:'}</span> <b>${idiomaActual==='es'?'Pago Directo de Contado':'Direct Cash Payment'}</b></div>
-      <div><span>${idiomaActual==='es'?'Precio de Contado:':'Cash Price:'}</span> <b style="color:var(--azul); font-size:15.5px;">$${l.precios.contado.toLocaleString()} USD</b></div>
+      <div><span>${idiomaActual==='es'?'Precio de Contado:':'Cash Price:'}</span> <b style="color:var(--azul); font-size:15.5px;">$${calc.total.toLocaleString()} USD</b></div>
       <div style="border-top:1px dashed #E5E0D5; padding-top:6px; margin-top:4px;">
         <span>${idiomaActual==='es'?'Reserva para congelar lote:':'Reservation to lock lot:'}</span>
         <b style="color:#7C652B;">$250 USD (${idiomaActual==='es'?'abona al precio':'applies to price'})</b>
       </div>
     `;
   } else {
-    let precioTotal = l.precios[planSeleccionado];
-    let meses = parseInt(planSeleccionado.replace('m',''));
-    const prima15 = precioTotal * 0.15;
-    const saldo = precioTotal - prima15;
-    const cuota = saldo / meses;
-
     resDiv.innerHTML = `
       <div style="padding-bottom:7px; border-bottom:1px dashed #E5E0D5; margin-bottom:7px;">
-        <span style="font-weight:700; color:var(--azul);">${idiomaActual==='es'?'Cuota Mensual ('+meses+'m):':'Monthly Payment ('+meses+'m):'}</span>
-        <b style="color:var(--azul); font-size:16.5px; font-weight:900;">$${cuota.toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2})} / ${idiomaActual==='es'?'mes':'mo'}</b>
+        <span style="font-weight:700; color:var(--azul);">${idiomaActual==='es'?'Cuota Mensual ('+calc.meses+'m):':'Monthly Payment ('+calc.meses+'m):'}</span>
+        <b style="color:var(--azul); font-size:16.5px; font-weight:900;">$${calc.cuota.toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2})} / ${idiomaActual==='es'?'mes':'mo'}</b>
       </div>
-      <div><span>${idiomaActual==='es'?'Prima Estándar (15%):':'Standard Down Payment (15%):'}</span> <b style="color:var(--azul);">$${prima15.toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2})} USD</b></div>
+      <div><span>${idiomaActual==='es'?'Prima Estándar (15%):':'Standard Down Payment (15%):'}</span> <b style="color:var(--azul);">$${calc.prima.toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2})} USD</b></div>
       <div><span>${idiomaActual==='es'?'Reserva para congelar lote:':'Reservation to lock lot:'}</span> <b style="color:#7C652B;">$250 USD (${idiomaActual==='es'?'abona a tu prima':'applies to down'})</b></div>
     `;
   }
@@ -1592,25 +1617,22 @@ function calcularCuota(id) {
 function enviarCotizacionWhatsApp(id) {
   const l = lotes.find(x => x.id == id);
   const plan = planSeleccionado || "m36";
+  const calc = l ? calcularPlan(l, plan) : null;
+  if (!l || !calc) return;
+
   const checkCita = document.getElementById('checkAgendarVisita');
   const fechaCita = document.getElementById('citaFecha') ? document.getElementById('citaFecha').value : "";
   const horaCita = document.getElementById('citaHora') ? document.getElementById('citaHora').value : "";
 
   let detallePlan = "";
-  let precioOCuota = "";
-
-  if (plan === 'contado') {
-    detallePlan = idiomaActual === 'es' ? 
-      `*Modalidad:* Pago de Contado\n*Precio de Contado:* $${l.precios.contado.toLocaleString()} USD\n` :
-      `*Plan:* Cash Payment\n*Cash Price:* $${l.precios.contado.toLocaleString()} USD\n`;
-    precioOCuota = "Contado $" + l.precios.contado.toLocaleString();
-  } else {
-    let meses = parseInt(plan.replace('m', ''));
-    const cuota = (l.precios[plan] * 0.85) / meses;
+  if (calc.contado) {
     detallePlan = idiomaActual === 'es' ?
-      `*Modalidad:* Financiamiento a ${meses} Meses\n*Cuota Estimada:* $${cuota.toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2})}/mes\n*Prima Estándar:* 15%\n` :
-      `*Plan:* ${meses}-Month Financing\n*Estimated Payment:* $${cuota.toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2})}/mo\n*Standard Down Payment:* 15%\n`;
-    precioOCuota = "$" + cuota.toFixed(2) + "/mes (" + meses + "m)";
+      `*Modalidad:* Pago de Contado\n*Precio de Contado:* $${calc.total.toLocaleString()} USD\n` :
+      `*Plan:* Cash Payment\n*Cash Price:* $${calc.total.toLocaleString()} USD\n`;
+  } else {
+    detallePlan = idiomaActual === 'es' ?
+      `*Modalidad:* Financiamiento a ${calc.meses} Meses\n*Cuota Estimada:* $${calc.cuota.toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2})}/mes\n*Prima Estándar:* 15%\n` :
+      `*Plan:* ${calc.meses}-Month Financing\n*Estimated Payment:* $${calc.cuota.toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2})}/mo\n*Standard Down Payment:* 15%\n`;
   }
 
   let textoCitaMensaje = "";
@@ -1620,24 +1642,18 @@ function enviarCotizacionWhatsApp(id) {
       `\n*Site Visit Request:* ${fechaCita} at ${horaCita}\n`;
   }
 
-  if (GOOGLE_SHEETS_URL) {
-    fetch(GOOGLE_SHEETS_URL, {
-      method: "POST",
-      mode: "no-cors",
-      headers: { "Content-Type": "text/plain;charset=utf-8" },
-      body: JSON.stringify({
-        nombre: nombreClientePersistente,
-        telefono: telefonoClientePersistente,
-        ciudad: ciudadClientePersistente,
-        lote: id,
-        asesor: asesorActual ? asesorActual.nombre : 'Oficina Central',
-        modalidad: "WhatsApp (" + plan + ")",
-        cuota: precioOCuota,
-        fechaCita: (checkCita && checkCita.checked) ? fechaCita : "",
-        horaCita: (checkCita && checkCita.checked) ? horaCita : ""
-      })
-    });
-  }
+  enviarLead({
+    nombre: nombreClientePersistente,
+    telefono: telefonoClientePersistente,
+    ciudad: ciudadClientePersistente,
+    lote: id,
+    plan: plan,
+    asesor: asesorActual ? asesorActual.nombre : 'Oficina Central',
+    modalidad: "WhatsApp (" + plan + ")",
+    fechaCita: (checkCita && checkCita.checked) ? fechaCita : "",
+    horaCita: (checkCita && checkCita.checked) ? horaCita : ""
+  });
+  track('click_whatsapp', { lote: id, plan: plan });
 
   let mensaje = idiomaActual === 'es' ?
     `Hola, mi nombre es *${nombreClientePersistente}* de *${ciudadClientePersistente}*. Estuve revisando los lotes en Mareas del Sur (https://mareas-del-sur.vercel.app/):\n\n` +
@@ -1694,7 +1710,14 @@ function renderQuickReplies() {
   const chips = idiomaActual === 'es'
     ? ["¿Cómo es el financiamiento?", "¿Cuándo entregan agua y luz?", "¿Dónde están ubicados?", "Tengo menos del 15% de prima"]
     : ["How does financing work?", "When are utilities delivered?", "Where are you located?", "Lower down payment?"];
-  box.innerHTML = chips.map(c => `<button class="quick-chip" onclick="enviarMensajePaula('${c}')">${c}</button>`).join('');
+  box.innerHTML = '';
+  chips.forEach(c => {
+    const b = document.createElement('button');
+    b.className = 'quick-chip';
+    b.textContent = c;
+    b.onclick = () => enviarMensajePaula(c);
+    box.appendChild(b);
+  });
 }
 
 function agregarBurbujaPaula(texto, tipo) {
@@ -1762,9 +1785,6 @@ function enviarMensajePaula(textoChip) {
   const typingEl = agregarBurbujaPaula(idiomaActual === 'es' ? "Paula está escribiendo..." : "Paula is typing...", 'bot');
   sendBtn.disabled = true;
 
-  const loteObj = lotes.find(x => x.id == loteActualId);
-  const dispIds = lotes.filter(x => x.est === "Disponible" || x.est === "Available").map(x => x.id);
-
   const controller = new AbortController();
   const timeoutId = setTimeout(() => controller.abort(), 15000);
 
@@ -1776,10 +1796,9 @@ function enviarMensajePaula(textoChip) {
       action: "chat_paula",
       mensaje: msg,
       idioma: idiomaActual,
-      historial: paulaHistorial,
-      cliente: { nombre: nombreClientePersistente, ciudad: ciudadClientePersistente },
-      loteActual: loteObj ? { id: loteObj.id, m2: loteObj.m2, est: loteObj.est, via: loteObj.via, precios: loteObj.precios } : null,
-      disponiblesResumen: dispIds.length + " lotes disponibles (ej. " + dispIds.slice(0, 12).join(", ") + "...)"
+      historial: paulaHistorial.slice(-4),
+      cliente: { nombre: nombreClientePersistente, ciudad: ciudadClientePersistente, telefono: telefonoClientePersistente },
+      loteId: loteActualId
     })
   })
   .then(r => r.json())
@@ -1806,68 +1825,91 @@ function enviarMensajePaula(textoChip) {
 // ==================== NUBE Y ADMIN ====================
 function cargarDatosDesdeNube() {
   if (!GOOGLE_SHEETS_URL) return;
+  const warn = document.getElementById('invWarn');
   fetch(GOOGLE_SHEETS_URL)
     .then(response => response.json())
     .then(data => {
-      if(data.asesores) { ASESORES = Object.assign(ASESORES, data.asesores); inicializarAsesor(); }
-      if(data.inventario) {
+      if (!data || data.error) throw new Error('inventario');
+      if (data.asesores) { ASESORES = Object.assign(ASESORES, data.asesores); inicializarAsesor(); }
+      if (data.inventario) {
         vendMS = data.inventario.vendMS || [];
         resSP = data.inventario.resSP || [];
         vendidosCerrados = data.inventario.vendidosCerrados || [];
         renderizarMapa();
       }
-    }).catch(() => {});
+      if (warn) warn.style.display = 'none';
+      reintentarLeadsPendientes();
+    }).catch(() => { if (warn) warn.style.display = 'block'; });
 }
+
+let adminToken = "";
 
 function cambiarEstatusAdminNube() {
   const id = loteActualId;
   const nuevoEst = document.getElementById('admSelect').value;
-  if(!id) return;
-  
-  vendMS = vendMS.filter(x => x !== id);
-  resSP = resSP.filter(x => x !== id);
-  vendidosCerrados = vendidosCerrados.filter(x => x !== id);
-
-  if(nuevoEst === "Vendido M.S.") vendMS.push(id);
-  if(nuevoEst === "Reservado S/P") resSP.push(id);
-  if(nuevoEst === "Vendido") vendidosCerrados.push(id);
-
-  renderizarMapa();
-  seleccionar(id, false);
+  if (!id || !adminToken) return;
 
   const btn = document.getElementById('btnGuardarAdmin');
   const originalText = btn.innerText;
   btn.innerText = "Guardando..."; btn.disabled = true;
 
-  if (GOOGLE_SHEETS_URL) {
-    fetch(GOOGLE_SHEETS_URL, {
-      method: "POST",
-      mode: "no-cors",
-      headers: { "Content-Type": "text/plain;charset=utf-8" },
-      body: JSON.stringify({ action: "update_status", lote: id, estado: nuevoEst })
-    }).then(() => {
-      setTimeout(() => { btn.innerText = "Guardado en la nube ✓"; btn.disabled = false; setTimeout(() => { btn.innerText = originalText; }, 3000); }, 1000);
-    }).catch(() => {
-      setTimeout(() => { btn.innerText = "Error al guardar"; btn.disabled = false; setTimeout(() => { btn.innerText = originalText; }, 3000); }, 1000);
-    });
-  }
+  fetch(GOOGLE_SHEETS_URL, {
+    method: "POST",
+    headers: { "Content-Type": "text/plain;charset=utf-8" },
+    body: JSON.stringify({ action: "update_status", lote: id, estado: nuevoEst, token: adminToken })
+  }).then(r => r.json()).then(res => {
+    if (!res || res.status !== 'success') throw new Error((res && res.status) || 'error');
+    vendMS = vendMS.filter(x => x !== id);
+    resSP = resSP.filter(x => x !== id);
+    vendidosCerrados = vendidosCerrados.filter(x => x !== id);
+    if (nuevoEst === "Vendido M.S.") vendMS.push(id);
+    if (nuevoEst === "Reservado S/P") resSP.push(id);
+    if (nuevoEst === "Vendido") vendidosCerrados.push(id);
+    renderizarMapa();
+    seleccionar(id, false);
+    btn.innerText = "Guardado en la nube ✓"; btn.disabled = false;
+    setTimeout(() => { btn.innerText = originalText; }, 3000);
+  }).catch(() => {
+    btn.innerText = "Error al guardar (PIN o red)"; btn.disabled = false;
+    setTimeout(() => { btn.innerText = originalText; }, 3500);
+  });
 }
 
 function abrirGuia() { document.getElementById('guideModal').classList.add('open'); }
-function cerrarGuia() { document.getElementById('guideModal').classList.remove('open'); }
+try { if (!localStorage.getItem('mds_guia_vista')) abrirGuia(); } catch (e) { abrirGuia(); }
+function cerrarGuia() { document.getElementById('guideModal').classList.remove('open'); try { localStorage.setItem('mds_guia_vista', '1'); } catch (e) {} }
 function activarAdmin() {
   const pin = prompt(idiomaActual==='es' ? "Ingresa el PIN de Administrador:" : "Enter Admin PIN:");
-  if(pin === "2026") document.getElementById('adminBox').style.display = "block";
-  else if(pin !== null) alert(idiomaActual==='es' ? "PIN incorrecto." : "Incorrect PIN.");
+  if (pin === null) return;
+  fetch(GOOGLE_SHEETS_URL, {
+    method: "POST",
+    headers: { "Content-Type": "text/plain;charset=utf-8" },
+    body: JSON.stringify({ action: "check_admin", token: pin })
+  }).then(r => r.json()).then(res => {
+    if (res && res.status === 'success') {
+      adminToken = pin;
+      document.getElementById('adminBox').style.display = "block";
+    } else if (res && res.error === 'locked') {
+      alert(idiomaActual==='es' ? "Demasiados intentos. Probá más tarde." : "Too many attempts. Try later.");
+    } else {
+      alert(idiomaActual==='es' ? "PIN incorrecto." : "Incorrect PIN.");
+    }
+  }).catch(() => alert(idiomaActual==='es' ? "No se pudo verificar el PIN." : "Could not verify PIN."));
 }
 function filtrar(tipo) {
   document.querySelectorAll('.lote').forEach(el => {
-    el.style.opacity = (tipo === 'todos' || el.getAttribute('data-est').includes(tipo)) ? '1' : '0.18';
+    const estKey = el.getAttribute('data-est-key') || '';
+    el.style.opacity = (tipo === 'todos' || estKey === tipo) ? '1' : '0.18';
   });
 }
 let z = 1;
-function cambiarZoom(f) { z = Math.min(Math.max(z * f, 0.7), 2.8); document.getElementById('mapaSvg').style.transform = `scale(${z})`; }
-function resetZoom() { z = 1; document.getElementById('mapaSvg').style.transform = `scale(1)`; }
+function aplicarZoom() {
+  const svg = document.getElementById('mapaSvg');
+  svg.style.width = (z * 100) + '%';
+  svg.style.maxWidth = z > 1 ? 'none' : '1160px';
+}
+function cambiarZoom(f) { z = Math.min(Math.max(z * f, 0.7), 2.8); aplicarZoom(); }
+function resetZoom() { z = 1; aplicarZoom(); }
 
 // ==================== INICIALIZACIÓN ====================
 try {
