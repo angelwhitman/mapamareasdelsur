@@ -8,6 +8,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
 <title id="pageTitle">Mareas del Sur — Lotes en Preventa en San Juan del Sur</title>
 
     <!-- METADATOS OPEN GRAPH CON TU ARCHIVO LOCAL PREVIEW.JPG -->
@@ -109,7 +111,7 @@
   }
 
   .map-wrapper {
-    position: relative; overflow: auto; background: #EFECE6; display: flex; flex-direction: column;
+    position: relative; overflow: hidden; background: #EFECE6; display: flex; flex-direction: column;
   }
   .interactive-hint-bar {
     background: var(--dorado-suave); color: var(--azul); padding: 7px 16px; font-size: 12px; font-weight: 600;
@@ -138,7 +140,10 @@
   .zoom-btn:hover { background: var(--azul); color: #fff; border-color: var(--azul); }
 
   .canvas-scroll {
-    flex: 1; overflow: auto; padding: 14px; display: block; -webkit-overflow-scrolling: touch;
+    flex: 1; overflow: auto; padding: 18px; display: block; -webkit-overflow-scrolling: touch;
+    background-color: #EFECE6;
+    background-image: radial-gradient(rgba(15, 61, 83, 0.09) 1px, transparent 1px);
+    background-size: 18px 18px;
   }
   svg#mapaSvg {
     width: 100%; max-width: 1160px; height: auto; background: #FFFFFF;
@@ -560,6 +565,158 @@
     .map-tooltip { display: none !important; }
   }
 
+
+  /* CONTROLES DE ZOOM FLOTANTES TIPO GOOGLE MAPS */
+  .map-zoom-dock {
+    position: absolute; bottom: 18px; right: 18px; z-index: 35;
+    display: flex; flex-direction: column; gap: 4px;
+    background: var(--blanco); border: 1px solid var(--borde);
+    border-radius: 12px; padding: 5px;
+    box-shadow: 0 8px 22px rgba(15, 61, 83, 0.14);
+  }
+  .map-zoom-dock .zoom-btn {
+    width: 34px; height: 32px; padding: 0; border-radius: 8px;
+    justify-content: center; font-size: 10.5px; background: var(--crema);
+  }
+  @media (max-width: 960px) {
+    .map-zoom-dock { bottom: 68px; right: 14px; }
+  }
+
+  /* ANIMACIÓN SUAVE DE TARJETA DE LOTE */
+  @keyframes cardReveal {
+    0% { opacity: 0; transform: translateY(5px); }
+    100% { opacity: 1; transform: translateY(0); }
+  }
+  .card-lote { animation: cardReveal 0.18s ease-out; }
+
+  /* BOTÓN COMPARTIR LOTE EN HEADER DE TARJETA */
+  .card-head-actions { display: flex; align-items: center; gap: 7px; }
+  .btn-share-lot {
+    background: rgba(255, 255, 255, 0.12); color: #FAF8F5;
+    border: 1px solid rgba(212, 190, 122, 0.55); border-radius: 999px;
+    padding: 4px 9px; font-size: 10.5px; font-weight: 700; cursor: pointer;
+    display: inline-flex; align-items: center; gap: 4px; transition: all 0.15s ease;
+  }
+  .btn-share-lot:hover { background: var(--dorado); color: var(--azul-oscuro); border-color: var(--dorado); }
+
+  /* INSIGNIAS DE VALOR DEL LOTE */
+  .lot-badges-row { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; }
+  .lot-badge-premium {
+    background: var(--dorado-suave); color: var(--azul); border: 1px solid var(--dorado);
+    padding: 3px 9px; border-radius: 999px; font-size: 10.2px; font-weight: 800;
+    display: inline-flex; align-items: center; gap: 4px; letter-spacing: 0.2px;
+  }
+
+  .pop-badge-cash {
+    background: var(--azul-suave); color: #FFFFFF;
+  }
+  .plan-btn.active .pop-badge-cash {
+    background: var(--dorado); color: var(--azul-oscuro);
+  }
+
+
+  /* SWITCH VISTA SATÉLITE / PLANO */
+  .view-switch {
+    display: inline-flex; background: var(--crema); border: 1px solid #CBD5DF;
+    border-radius: 999px; padding: 2px; gap: 2px;
+  }
+  .view-switch-btn {
+    border: none; background: transparent; color: var(--azul); font-size: 11px;
+    font-weight: 700; padding: 4px 11px; border-radius: 999px; cursor: pointer;
+    display: inline-flex; align-items: center; gap: 5px; transition: all 0.15s ease;
+  }
+  .view-switch-btn.active {
+    background: var(--azul); color: #FFFFFF; box-shadow: 0 2px 6px rgba(15, 61, 83, 0.2);
+  }
+
+  /* CONTENEDOR DE MAPA SATELITAL LEAFLET */
+  .sat-map-container {
+    position: relative; flex: 1; width: 100%; min-height: 460px; display: block; background: #0B2D3E;
+  }
+  #leafletMap {
+    width: 100%; height: 100%; min-height: 460px; z-index: 1;
+  }
+  .sat-controls-dock {
+    position: absolute; bottom: 18px; left: 16px; z-index: 400;
+    display: flex; gap: 8px; flex-wrap: wrap; align-items: center;
+  }
+  .sat-center-btn {
+    background: var(--blanco); color: var(--azul); border: 1.5px solid var(--dorado);
+    border-radius: 999px; padding: 7px 13px; font-size: 11.5px; font-weight: 800;
+    cursor: pointer; box-shadow: 0 6px 18px rgba(11, 45, 62, 0.25);
+    display: inline-flex; align-items: center; gap: 6px; transition: all 0.15s ease;
+  }
+  .sat-center-btn:hover, .sat-center-btn.active {
+    background: var(--azul); color: #FFFFFF; border-color: var(--azul);
+  }
+
+  /* CONTROLES LEAFLET CON ESTILO MAREAS DEL SUR */
+  .leaflet-bar {
+    border: 1px solid var(--borde) !important; border-radius: 11px !important;
+    overflow: hidden; box-shadow: 0 6px 18px rgba(15, 61, 83, 0.18) !important;
+  }
+  .leaflet-bar a {
+    background: var(--blanco) !important; color: var(--azul) !important;
+    border-bottom: 1px solid var(--borde) !important; font-weight: 800 !important;
+    width: 34px !important; height: 34px !important; line-height: 34px !important;
+  }
+  .leaflet-bar a:hover { background: var(--dorado-suave) !important; color: var(--azul-oscuro) !important; }
+  .leaflet-control-layers {
+    border: 1px solid var(--borde) !important; border-radius: 11px !important;
+    box-shadow: 0 6px 18px rgba(15, 61, 83, 0.18) !important;
+    font-family: 'Plus Jakarta Sans', sans-serif !important; font-size: 11.5px !important;
+    color: var(--azul) !important;
+  }
+  .leaflet-control-layers-expanded { padding: 8px 12px !important; background: var(--blanco) !important; }
+
+  .sat-lot-label {
+    background: transparent !important; border: none !important; box-shadow: none !important;
+    display: flex !important; align-items: center; justify-content: center;
+    font-size: 9.8px; font-weight: 800; color: #0F3D53; pointer-events: none;
+    text-shadow: 0 0 4px rgba(255,255,255,0.98), 0 0 2px rgba(255,255,255,0.98);
+    padding: 0 !important; line-height: 1;
+  }
+  .sat-project-pin {
+    background: var(--azul); color: #FFFFFF; border: 2px solid var(--dorado);
+    border-radius: 999px; padding: 5px 13px; font-size: 11.5px; font-weight: 800;
+    white-space: nowrap; box-shadow: 0 8px 22px rgba(11, 45, 62, 0.45);
+    display: inline-flex; align-items: center; gap: 6px; letter-spacing: 0.4px;
+    cursor: pointer;
+  }
+  .sat-project-pin span { color: var(--dorado); }
+  .sat-pin-hidden .sat-project-pin { display: none !important; }
+  .sat-acceso-hidden .sat-acceso-pin { display: none !important; }
+  .poi-pin-local {
+    background: var(--blanco); color: var(--azul); border: 1.4px solid var(--dorado);
+    border-radius: 999px; padding: 3px 9px; font-size: 10px; font-weight: 800;
+    white-space: nowrap; box-shadow: 0 4px 12px rgba(11, 45, 62, 0.28);
+    display: inline-flex; align-items: center; gap: 4px;
+  }
+  .poi-pin-local span { color: var(--dorado-texto); font-weight: 900; }
+  .sat-locales-hidden .sat-local-pin { display: none !important; }
+  .sat-lot-label.dark-lot {
+    color: #FFFFFF; text-shadow: 0 1px 3px rgba(11,45,62,0.95);
+  }
+  .sat-labels-hidden .sat-lot-label { display: none !important; }
+
+  .leaflet-tooltip.mds-sat-tip {
+    background: var(--blanco); color: var(--texto); border: 1px solid var(--borde);
+    border-top: 3px solid var(--azul); border-radius: 9px; padding: 7px 10px;
+    box-shadow: 0 8px 22px rgba(15, 61, 83, 0.2); font-size: 11.5px;
+  }
+  .poi-pin {
+    background: var(--azul); color: #FFFFFF; border: 1.5px solid var(--dorado);
+    border-radius: 999px; padding: 3px 9px; font-size: 10.5px; font-weight: 800;
+    white-space: nowrap; box-shadow: 0 4px 12px rgba(11, 45, 62, 0.35);
+    display: inline-flex; align-items: center; gap: 4px;
+  }
+  .poi-pin span { color: var(--dorado); }
+
+  @media (max-width: 960px) {
+    .sat-map-container, #leafletMap { min-height: 66vh; height: 66vh; }
+    .sat-controls-dock { bottom: 68px; left: 14px; }
+  }
+
   /* RESUMEN DE COTIZACIÓN SOLO PARA PDF / IMPRESIÓN */
   .print-quote-summary { display: none; }
   @media print {
@@ -583,7 +740,8 @@
       margin-top: 8px; padding-top: 8px; border-top: 1px dashed var(--borde);
       font-size: 11.5px; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 10px;
     }
-    .sheet-backdrop, .mobile-panel-fab, .map-tooltip, .inv-warn { display: none !important; }
+    .sheet-backdrop, .mobile-panel-fab, .map-tooltip, .inv-warn, .map-zoom-dock, .sat-map-container, .view-switch { display: none !important; }
+    #canvasScroll { display: block !important; }
   }
 
   @media print {
@@ -673,19 +831,33 @@
         <div class="leg-item"><span class="box-color" style="background:#ECEAE4"></span> <span id="leg6">Compactada</span></div>
         <div class="leg-item"><span class="box-color" style="background:#74966A"></span> <span id="leg7">Área Verde</span></div>
       </div>
-      <div style="display:flex; gap:7px; align-items:center; flex-wrap:wrap;">
-        <button class="zoom-btn" onclick="cambiarZoom(1.2)" title="Acercar">
-          <svg class="ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/><line x1="11" y1="8" x2="11" y2="14"/><line x1="8" y1="11" x2="14" y2="11"/></svg>
+      <div class="view-switch" role="group" aria-label="Modo de mapa">
+        <button type="button" class="view-switch-btn active" id="btnViewSat" onclick="cambiarVistaMapa('sat')">
+          <svg class="ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+          <span id="lblViewSat">Satélite</span>
         </button>
-        <button class="zoom-btn" onclick="cambiarZoom(0.85)" title="Alejar">
-          <svg class="ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/><line x1="8" y1="11" x2="14" y2="11"/></svg>
+        <button type="button" class="view-switch-btn" id="btnViewPlano" onclick="cambiarVistaMapa('plano')">
+          <svg class="ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6"/><line x1="8" y1="2" x2="8" y2="18"/><line x1="16" y1="6" x2="16" y2="22"/></svg>
+          <span id="lblViewPlano">Plano</span>
         </button>
-        <button class="zoom-btn" onclick="resetZoom()">100%</button>
       </div>
     </div>
 
     <div id="printQuoteSummary" class="print-quote-summary"></div>
-    <div class="canvas-scroll" id="canvasScroll">
+    <div id="satMapContainer" class="sat-map-container">
+      <div id="leafletMap"></div>
+      <div class="sat-controls-dock">
+        <button type="button" class="sat-center-btn" id="btnCenterSat" onclick="centrarMapaSatelite()">
+          <svg class="ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="3"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg>
+          <span id="lblCenterSat">Centrar en Mareas del Sur</span>
+        </button>
+        <button type="button" class="sat-center-btn" id="btnSatOpacity" onclick="toggleTransparenciaSat()">
+          <svg class="ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+          <span id="lblSatOpacity">Modo Sólido</span>
+        </button>
+      </div>
+    </div>
+    <div class="canvas-scroll" id="canvasScroll" style="display:none;">
       <svg id="mapaSvg" viewBox="0 0 1080 1070" xmlns="http://www.w3.org/2000/svg">
         <defs>
           <pattern id="adoquinGris" width="8" height="8" patternUnits="userSpaceOnUse">
@@ -713,6 +885,15 @@
         <g id="capaLotes"></g>
         <g id="capaRotulosViales"></g>
       </svg>
+    </div>
+    <div class="map-zoom-dock" id="svgZoomDock" style="display:none;" aria-label="Controles de zoom">
+      <button class="zoom-btn" onclick="cambiarZoom(1.2)" title="Acercar">
+        <svg class="ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+      </button>
+      <button class="zoom-btn" onclick="cambiarZoom(0.85)" title="Alejar">
+        <svg class="ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="5" y1="12" x2="19" y2="12"/></svg>
+      </button>
+      <button class="zoom-btn" onclick="resetZoom()" title="Restablecer zoom">100%</button>
     </div>
   </div>
 
@@ -1027,6 +1208,8 @@ function t(key) { return textos[idiomaActual][key] || key; }
 function toggleIdioma() {
   idiomaActual = idiomaActual === 'es' ? 'en' : 'es';
   actualizarTextosInterfaz();
+  construirGeometriaBase();
+  renderizarMapa();
   if (loteActualId) seleccionar(loteActualId, false);
 }
 function toggleIdiomaModal() { toggleIdioma(); }
@@ -1047,6 +1230,10 @@ function actualizarTextosInterfaz() {
   const ht = document.getElementById('hintText'); if (ht) ht.innerText = t('hintText');
   const mft = document.getElementById('mobileFabText'); if (mft) mft.innerText = idiomaActual==='es' ? 'Buscar / Cotizar' : 'Search / Quote';
   const bcs = document.getElementById('btnCloseSheet'); if (bcs) bcs.innerText = idiomaActual==='es' ? 'Cerrar ✕' : 'Close ✕';
+  const lvs = document.getElementById('lblViewSat'); if (lvs) lvs.innerText = idiomaActual==='es' ? 'Satélite' : 'Satellite';
+  const lvp = document.getElementById('lblViewPlano'); if (lvp) lvp.innerText = idiomaActual==='es' ? 'Plano' : 'Plan';
+  const lcs = document.getElementById('lblCenterSat'); if (lcs) lcs.innerText = idiomaActual==='es' ? 'Centrar en Mareas del Sur' : 'Center on Mareas del Sur';
+  actualizarLabelTransparencia();
   actualizarContadores();
 
   document.getElementById('leg1').innerText = t('leg1');
@@ -1312,6 +1499,27 @@ function construirGeometriaBase() {
     </g>
     <path d="M 10,85 L 42,102 L 182,954 L 235,1042 L 960,1035 L 960,1055 L 212,1062 L 152,962 L 18,125 L 10,120 Z" stroke="#334E5E" stroke-width="1.2" fill="#F9F7F3"/>
     <text x="15" y="72" font-size="7.5" font-weight="900" fill="#0F3D53">${idiomaActual==='es'?'← HACIA SAN JUAN DEL SUR':'← TOWARDS SAN JUAN DEL SUR'}</text>
+    <!-- Rosa de los vientos arquitectónica -->
+    <g transform="translate(88, 225)" opacity="0.92">
+      <circle cx="0" cy="0" r="30" fill="#FAF8F5" stroke="#D4BE7A" stroke-width="1.4"/>
+      <circle cx="0" cy="0" r="24" fill="none" stroke="#E5E0D5" stroke-width="0.9" stroke-dasharray="2,2"/>
+      <polygon points="0,-20 5,-2 0,-6 -5,-2" fill="#0F3D53"/>
+      <polygon points="0,20 5,2 0,6 -5,2" fill="#D4BE7A"/>
+      <polygon points="-16,0 -2,-3 -5,0 -2,3" fill="#CBD5DF"/>
+      <polygon points="16,0 2,-3 5,0 2,3" fill="#CBD5DF"/>
+      <circle cx="0" cy="0" r="2.6" fill="#0F3D53"/>
+      <text x="0" y="-34" text-anchor="middle" font-size="10" font-weight="800" fill="#0F3D53" letter-spacing="1">N</text>
+    </g>
+    <!-- Referencia discreta de distancias -->
+    <g transform="translate(22, 295)">
+      <rect x="0" y="0" width="132" height="58" rx="8" fill="#FAF8F5" stroke="#E5E0D5" stroke-width="1"/>
+      <rect x="0" y="0" width="132" height="16" rx="8" fill="#0F3D53"/>
+      <rect x="0" y="10" width="132" height="6" fill="#0F3D53"/>
+      <text x="66" y="11" text-anchor="middle" font-size="6.4" font-weight="800" fill="#D4BE7A" letter-spacing="0.8">${idiomaActual==='es'?'UBICACIÓN CLAVE':'KEY LOCATION'}</text>
+      <text x="10" y="29" font-size="6.4" font-weight="700" fill="#1A3A4A">• ${idiomaActual==='es'?'700m Carretera Costanera':'700m Coastal Highway'}</text>
+      <text x="10" y="40" font-size="6.4" font-weight="700" fill="#1A3A4A">• ${idiomaActual==='es'?'3 min Playa Remanso':'3 min Remanso Beach'}</text>
+      <text x="10" y="51" font-size="6.4" font-weight="700" fill="#1A3A4A">• ${idiomaActual==='es'?'7 min San Juan del Sur':'7 min San Juan del Sur'}</text>
+    </g>
   `;
 
   document.getElementById('capaRotulosViales').innerHTML = `
@@ -1448,6 +1656,7 @@ function renderizarMapa() {
     contenedor.appendChild(g);
   });
   actualizarContadores();
+  actualizarEstilosSatelite();
 }
 
 function actualizarStepper() {
@@ -1471,6 +1680,45 @@ function actualizarStepper() {
   } else {
     node2.className = loteActualId ? "step-node active" : "step-node"; circ2.innerText = "2";
     node3.className = "step-node"; circ3.innerText = "3";
+  }
+}
+
+
+const lotesJuntoAreaVerde = [1,2,13,14,30,42,43,44,45,59,60,70,71,83,84,94,95,105,106,125];
+
+function obtenerInsigniasLoteHTML(l) {
+  const badges = [];
+  if (adoq.includes(l.id)) {
+    badges.push(idiomaActual === 'es' ? '✦ Frente a Calle Adoquinada' : '✦ Main Cobblestone Street');
+  }
+  if (l.m2 >= 270) {
+    badges.push(idiomaActual === 'es' ? `✦ Terreno Amplio (${l.m2} m²)` : `✦ Spacious Lot (${l.m2} m²)`);
+  }
+  if (lotesJuntoAreaVerde.includes(l.id)) {
+    badges.push(idiomaActual === 'es' ? '✦ Cerca de Área Verde' : '✦ Near Green Area');
+  }
+  if (!badges.length) return '';
+  return `<div class="lot-badges-row">${badges.map(b => `<span class="lot-badge-premium">${b}</span>`).join('')}</div>`;
+}
+
+function compartirLote(id) {
+  const url = new URL(window.location.href);
+  url.searchParams.set('lote', id);
+  const asesorGuardado = localStorage.getItem('asesor_mds');
+  if (asesorGuardado && asesorGuardado !== 'oficinacentral') {
+    url.searchParams.set('asesor', asesorGuardado);
+  }
+  const enlace = url.toString();
+  const btn = document.getElementById('btnShareLot');
+  const setLabel = (txt) => { if (btn && btn.querySelector('span')) btn.querySelector('span').innerText = txt; };
+
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(enlace).then(() => {
+      setLabel(idiomaActual === 'es' ? 'Copiado ✓' : 'Copied ✓');
+      setTimeout(() => setLabel(idiomaActual === 'es' ? 'Compartir' : 'Share'), 2200);
+    }).catch(() => prompt(idiomaActual === 'es' ? 'Copiá este enlace:' : 'Copy this link:', enlace));
+  } else {
+    prompt(idiomaActual === 'es' ? 'Copiá este enlace:' : 'Copy this link:', enlace);
   }
 }
 
@@ -1556,6 +1804,7 @@ function seleccionar(id, hacerScroll=false) {
               <small>${idiomaActual==='es'?'1 Año':'1 Yr'}</small>
             </button>
             <button type="button" class="plan-btn ${planSeleccionado==='contado'?'active':''}" id="btnPlan-contado" onclick="seleccionarPlan('contado', ${l.id})">
+              <span class="pop-badge pop-badge-cash">${idiomaActual==='es'?'Mejor precio':'Best price'}</span>
               <b>${idiomaActual==='es'?'Contado':'Cash'}</b>
               <small>${idiomaActual==='es'?'Directo':'Direct'}</small>
             </button>
@@ -1611,10 +1860,17 @@ function seleccionar(id, hacerScroll=false) {
   document.getElementById('detalleLote').innerHTML = `
     <div class="card-lote">
       <div class="card-head">
-        <h2>LOTE ${l.id}</h2>
-        <span class="status-pill" style="background:${colorPill}">${l.est.toUpperCase()}</span>
+        <h2>${idiomaActual==='es'?'LOTE':'LOT'} ${l.id}</h2>
+        <div class="card-head-actions">
+          <button type="button" class="btn-share-lot" id="btnShareLot" onclick="compartirLote(${l.id})" title="${idiomaActual==='es'?'Copiar enlace de este lote':'Copy link to this lot'}">
+            <svg class="ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
+            <span>${idiomaActual==='es'?'Compartir':'Share'}</span>
+          </button>
+          <span class="status-pill" style="background:${colorPill}">${l.est.toUpperCase()}</span>
+        </div>
       </div>
       <div class="card-body">
+        ${obtenerInsigniasLoteHTML(l)}
         <div class="stats-grid">
           <div class="stat"><small>${idiomaActual==='es'?'Área de tu Lote (m²)':'Lot Area (sq meters)'}</small><b>${l.m2}.00 m²</b></div>
           <div class="stat"><small>${idiomaActual==='es'?'Área de tu Lote (vrs²)':'Lot Area (sq varas)'}</small><b>${l.vrs2} vrs²</b></div>
@@ -1655,6 +1911,8 @@ function seleccionar(id, hacerScroll=false) {
   document.getElementById('admSelect').value = ["Disponible","Reservado S/P","Vendido M.S.","Vendido"].includes(ekAdm) ? ekAdm : "Disponible";
 
   actualizarResumenImpresion();
+  actualizarEstilosSatelite();
+  if (satMap && satLotLayers[l.id] && !hacerScroll && vistaMapa === 'sat') { satMap.panTo(satLotLayers[l.id].getBounds().getCenter(), { animate: true }); }
   if (hacerScroll && window.innerWidth <= 960) {
     abrirSheetMovil();
   }
@@ -2123,6 +2381,7 @@ function filtrar(tipo) {
     el.style.opacity = (filtroActual === 'todos' || estKey === filtroActual) ? '1' : '0.18';
   });
   actualizarEstadoFiltrosUI();
+  actualizarEstilosSatelite();
 }
 
 let filtroActual = 'todos';
@@ -2293,6 +2552,338 @@ function aplicarZoom() {
 function cambiarZoom(f) { z = Math.min(Math.max(z * f, 0.7), 2.8); aplicarZoom(); }
 function resetZoom() { z = 1; aplicarZoom(); }
 
+
+// ==================== MAPA SATELITAL INTERACTIVO (LEAFLET + KML) ====================
+const KML_DATA = {"lots":{"1":[[11.24196,-85.83505],[11.24195,-85.83486],[11.24208,-85.83486],[11.24206,-85.83512]],"2":[[11.24195,-85.83486],[11.24194,-85.83476],[11.24209,-85.83476],[11.24208,-85.83486]],"3":[[11.24194,-85.83476],[11.24193,-85.83466],[11.2421,-85.83466],[11.24209,-85.83476]],"4":[[11.24193,-85.83466],[11.24193,-85.83456],[11.24211,-85.83456],[11.2421,-85.83466]],"5":[[11.24193,-85.83456],[11.24192,-85.83446],[11.24212,-85.83446],[11.24211,-85.83456]],"6":[[11.24192,-85.83446],[11.24192,-85.83436],[11.24213,-85.83436],[11.24212,-85.83446]],"7":[[11.24192,-85.83436],[11.24192,-85.83426],[11.24214,-85.83426],[11.24213,-85.83436]],"8":[[11.24192,-85.83426],[11.24192,-85.83416],[11.24215,-85.83416],[11.24214,-85.83426]],"9":[[11.24192,-85.83416],[11.24192,-85.83406],[11.24216,-85.83406],[11.24215,-85.83416]],"10":[[11.24192,-85.83406],[11.24193,-85.83398],[11.24217,-85.83398],[11.24216,-85.83406]],"11":[[11.24193,-85.83398],[11.24195,-85.8339],[11.24218,-85.8339],[11.24217,-85.83398]],"12":[[11.24195,-85.8339],[11.24197,-85.83382],[11.24219,-85.83382],[11.24218,-85.8339]],"13":[[11.24239,-85.83374],[11.24239,-85.83355],[11.24253,-85.83355],[11.24253,-85.83374]],"14":[[11.24253,-85.83374],[11.24253,-85.83354],[11.24267,-85.83354],[11.24267,-85.83374]],"15":[[11.24253,-85.83396],[11.24253,-85.83384],[11.24267,-85.83384],[11.24267,-85.83396]],"16":[[11.2424,-85.83396],[11.2424,-85.83385],[11.24253,-85.83385],[11.24253,-85.83396]],"17":[[11.24227,-85.83396],[11.24228,-85.83385],[11.2424,-85.83385],[11.2424,-85.83396]],"18":[[11.24226,-85.83404],[11.24227,-85.83396],[11.24242,-85.83396],[11.24242,-85.83404]],"19":[[11.24225,-85.83413],[11.24226,-85.83404],[11.24242,-85.83404],[11.24242,-85.83413]],"20":[[11.24224,-85.83423],[11.24225,-85.83413],[11.24242,-85.83413],[11.24242,-85.83423]],"21":[[11.24223,-85.83433],[11.24224,-85.83423],[11.24242,-85.83423],[11.24242,-85.83433]],"22":[[11.24222,-85.83443],[11.24223,-85.83433],[11.24242,-85.83433],[11.24242,-85.83443]],"23":[[11.24221,-85.83453],[11.24222,-85.83443],[11.24242,-85.83443],[11.24242,-85.83453]],"24":[[11.2422,-85.83463],[11.24221,-85.83453],[11.24242,-85.83453],[11.24242,-85.83463]],"25":[[11.24219,-85.83474],[11.2422,-85.83463],[11.24242,-85.83463],[11.24242,-85.83474]],"26":[[11.24218,-85.83485],[11.24219,-85.83474],[11.24242,-85.83474],[11.24242,-85.83485]],"27":[[11.24217,-85.83496],[11.24218,-85.83485],[11.24242,-85.83485],[11.24242,-85.83496]],"28":[[11.24216,-85.83507],[11.24217,-85.83496],[11.24242,-85.83496],[11.24242,-85.83507]],"29":[[11.24215,-85.83526],[11.24216,-85.83507],[11.24242,-85.83507],[11.24242,-85.83526]],"30":[[11.24242,-85.83526],[11.24242,-85.83507],[11.24267,-85.83507],[11.24267,-85.8353]],"31":[[11.24242,-85.83507],[11.24242,-85.83496],[11.24267,-85.83496],[11.24267,-85.83507]],"32":[[11.24242,-85.83496],[11.24242,-85.83485],[11.24267,-85.83485],[11.24267,-85.83496]],"33":[[11.24242,-85.83485],[11.24242,-85.83474],[11.24267,-85.83474],[11.24267,-85.83485]],"34":[[11.24242,-85.83474],[11.24242,-85.83463],[11.24267,-85.83463],[11.24267,-85.83474]],"35":[[11.24242,-85.83463],[11.24242,-85.83453],[11.24267,-85.83453],[11.24267,-85.83463]],"36":[[11.24242,-85.83453],[11.24242,-85.83443],[11.24267,-85.83443],[11.24267,-85.83453]],"37":[[11.24242,-85.83443],[11.24242,-85.83433],[11.24267,-85.83433],[11.24267,-85.83443]],"38":[[11.24242,-85.83433],[11.24242,-85.83423],[11.24267,-85.83423],[11.24267,-85.83433]],"39":[[11.24242,-85.83423],[11.24242,-85.83413],[11.24267,-85.83413],[11.24267,-85.83423]],"40":[[11.24242,-85.83413],[11.24242,-85.83404],[11.24267,-85.83404],[11.24267,-85.83413]],"41":[[11.24242,-85.83404],[11.24242,-85.83396],[11.24267,-85.83396],[11.24267,-85.83404]],"42":[[11.24276,-85.83373],[11.24276,-85.83352],[11.24286,-85.83352],[11.24286,-85.83373]],"43":[[11.24286,-85.83373],[11.24286,-85.8335],[11.24296,-85.8335],[11.24296,-85.83373]],"44":[[11.24296,-85.83373],[11.24296,-85.83348],[11.24306,-85.83348],[11.24306,-85.83373]],"45":[[11.24306,-85.83373],[11.24306,-85.83347],[11.24317,-85.83347],[11.24317,-85.83373]],"46":[[11.24306,-85.83402],[11.24306,-85.83384],[11.24317,-85.83384],[11.24317,-85.83402]],"47":[[11.24296,-85.83402],[11.24296,-85.83384],[11.24306,-85.83384],[11.24306,-85.83402]],"48":[[11.24286,-85.83402],[11.24286,-85.83384],[11.24296,-85.83384],[11.24296,-85.83402]],"49":[[11.24276,-85.83402],[11.24276,-85.83384],[11.24286,-85.83384],[11.24286,-85.83402]],"50":[[11.24276,-85.83414],[11.24276,-85.83402],[11.24296,-85.83402],[11.24296,-85.83414]],"51":[[11.24276,-85.83426],[11.24276,-85.83414],[11.24296,-85.83414],[11.24296,-85.83426]],"52":[[11.24276,-85.83437],[11.24276,-85.83426],[11.24296,-85.83426],[11.24296,-85.83437]],"53":[[11.24276,-85.83448],[11.24276,-85.83437],[11.24296,-85.83437],[11.24296,-85.83448]],"54":[[11.24276,-85.83459],[11.24276,-85.83448],[11.24296,-85.83448],[11.24296,-85.83459]],"55":[[11.24276,-85.8347],[11.24276,-85.83459],[11.24296,-85.83459],[11.24296,-85.8347]],"56":[[11.24276,-85.83481],[11.24276,-85.8347],[11.24296,-85.8347],[11.24296,-85.83481]],"57":[[11.24276,-85.83492],[11.24276,-85.83481],[11.24296,-85.83481],[11.24296,-85.83492]],"58":[[11.24276,-85.83503],[11.24276,-85.83492],[11.24296,-85.83492],[11.24296,-85.83503]],"59":[[11.24276,-85.8353],[11.24276,-85.83503],[11.24296,-85.83503],[11.24296,-85.83524]],"60":[[11.24296,-85.83524],[11.24296,-85.83503],[11.24317,-85.83503],[11.24317,-85.83528]],"61":[[11.24296,-85.83503],[11.24296,-85.83492],[11.24317,-85.83492],[11.24317,-85.83503]],"62":[[11.24296,-85.83492],[11.24296,-85.83481],[11.24317,-85.83481],[11.24317,-85.83492]],"63":[[11.24296,-85.83481],[11.24296,-85.8347],[11.24317,-85.8347],[11.24317,-85.83481]],"64":[[11.24296,-85.8347],[11.24296,-85.83459],[11.24317,-85.83459],[11.24317,-85.8347]],"65":[[11.24296,-85.83459],[11.24296,-85.83448],[11.24317,-85.83448],[11.24317,-85.83459]],"66":[[11.24296,-85.83448],[11.24296,-85.83437],[11.24317,-85.83437],[11.24317,-85.83448]],"67":[[11.24296,-85.83437],[11.24296,-85.83426],[11.24317,-85.83426],[11.24317,-85.83437]],"68":[[11.24296,-85.83426],[11.24296,-85.83414],[11.24317,-85.83414],[11.24317,-85.83426]],"69":[[11.24296,-85.83414],[11.24296,-85.83402],[11.24317,-85.83402],[11.24317,-85.83414]],"70":[[11.24326,-85.83372],[11.24326,-85.83346],[11.24339,-85.83348],[11.24339,-85.83372]],"71":[[11.24339,-85.83372],[11.24339,-85.83348],[11.24352,-85.83353],[11.24351,-85.83379],[11.24345,-85.83374]],"72":[[11.24326,-85.83399],[11.24326,-85.83383],[11.24339,-85.83384],[11.24346,-85.83388],[11.24346,-85.83399]],"73":[[11.24326,-85.8341],[11.24326,-85.83399],[11.24346,-85.83399],[11.24346,-85.8341]],"74":[[11.24326,-85.8342],[11.24326,-85.8341],[11.24346,-85.8341],[11.24346,-85.8342]],"75":[[11.24326,-85.8343],[11.24326,-85.8342],[11.24346,-85.8342],[11.24346,-85.8343]],"76":[[11.24326,-85.8344],[11.24326,-85.8343],[11.24346,-85.8343],[11.24346,-85.8344]],"77":[[11.24326,-85.8345],[11.24326,-85.8344],[11.24346,-85.8344],[11.24346,-85.8345]],"78":[[11.24326,-85.8346],[11.24326,-85.8345],[11.24346,-85.8345],[11.24346,-85.8346]],"79":[[11.24326,-85.8347],[11.24326,-85.8346],[11.24346,-85.8346],[11.24346,-85.8347]],"80":[[11.24326,-85.8348],[11.24326,-85.8347],[11.24346,-85.8347],[11.24346,-85.8348]],"81":[[11.24326,-85.8349],[11.24326,-85.8348],[11.24346,-85.8348],[11.24346,-85.8349]],"82":[[11.24326,-85.83501],[11.24326,-85.8349],[11.24346,-85.8349],[11.24346,-85.83501]],"83":[[11.24326,-85.83523],[11.24326,-85.83501],[11.24346,-85.83501],[11.24346,-85.83519]],"84":[[11.24346,-85.83519],[11.24346,-85.83501],[11.24367,-85.83501],[11.24367,-85.83518]],"85":[[11.24346,-85.83501],[11.24346,-85.8349],[11.24367,-85.8349],[11.24367,-85.83501]],"86":[[11.24346,-85.8349],[11.24346,-85.8348],[11.24367,-85.8348],[11.24367,-85.8349]],"87":[[11.24346,-85.8348],[11.24346,-85.8347],[11.24367,-85.8347],[11.24367,-85.8348]],"88":[[11.24346,-85.8347],[11.24346,-85.8346],[11.24367,-85.8346],[11.24367,-85.8347]],"89":[[11.24346,-85.8346],[11.24346,-85.8345],[11.24367,-85.8345],[11.24367,-85.8346]],"90":[[11.24346,-85.8345],[11.24346,-85.8344],[11.24367,-85.8344],[11.24367,-85.8345]],"91":[[11.24346,-85.8344],[11.24346,-85.8343],[11.24367,-85.8343],[11.24367,-85.8344]],"92":[[11.24346,-85.8343],[11.24346,-85.8342],[11.24367,-85.8342],[11.24367,-85.8343]],"93":[[11.24346,-85.8342],[11.24346,-85.83388],[11.24352,-85.83395],[11.24365,-85.83409],[11.24367,-85.8342]],"94":[[11.24388,-85.83386],[11.24388,-85.83362],[11.244,-85.83366],[11.244,-85.83388]],"95":[[11.244,-85.83388],[11.244,-85.83366],[11.24411,-85.8337],[11.24411,-85.8339]],"96":[[11.24402,-85.83418],[11.24402,-85.83399],[11.24411,-85.83401],[11.24411,-85.83418]],"97":[[11.24393,-85.83418],[11.24393,-85.83397],[11.24402,-85.83399],[11.24402,-85.83418]],"98":[[11.24376,-85.83418],[11.24376,-85.8341],[11.24393,-85.83397],[11.24393,-85.83418]],"99":[[11.24376,-85.83428],[11.24376,-85.83418],[11.24393,-85.83418],[11.24393,-85.83428]],"100":[[11.24376,-85.83439],[11.24376,-85.83428],[11.24393,-85.83428],[11.24393,-85.83439]],"101":[[11.24376,-85.8345],[11.24376,-85.83439],[11.24393,-85.83439],[11.24393,-85.8345]],"102":[[11.24376,-85.83461],[11.24376,-85.8345],[11.24393,-85.8345],[11.24393,-85.83461]],"103":[[11.24376,-85.83472],[11.24376,-85.83461],[11.24393,-85.83461],[11.24393,-85.83472]],"104":[[11.24376,-85.83483],[11.24376,-85.83472],[11.24393,-85.83472],[11.24393,-85.83483]],"105":[[11.24376,-85.835],[11.24376,-85.83483],[11.24393,-85.83483],[11.24393,-85.835]],"106":[[11.24393,-85.835],[11.24393,-85.83483],[11.24411,-85.83483],[11.24411,-85.835]],"107":[[11.24393,-85.83483],[11.24393,-85.83472],[11.24411,-85.83472],[11.24411,-85.83483]],"108":[[11.24393,-85.83472],[11.24393,-85.83461],[11.24411,-85.83461],[11.24411,-85.83472]],"109":[[11.24393,-85.83461],[11.24393,-85.8345],[11.24411,-85.8345],[11.24411,-85.83461]],"110":[[11.24393,-85.8345],[11.24393,-85.83439],[11.24411,-85.83439],[11.24411,-85.8345]],"111":[[11.24393,-85.83439],[11.24393,-85.83428],[11.24411,-85.83428],[11.24411,-85.83439]],"112":[[11.24393,-85.83428],[11.24393,-85.83418],[11.24411,-85.83418],[11.24411,-85.83428]],"113":[[11.24411,-85.8339],[11.24411,-85.8337],[11.2442,-85.83373],[11.2442,-85.83391]],"114":[[11.2442,-85.83391],[11.2442,-85.83373],[11.24429,-85.83376],[11.2443,-85.83392]],"115":[[11.24425,-85.83414],[11.24425,-85.83402],[11.2443,-85.83403],[11.2443,-85.83414]],"116":[[11.24419,-85.83414],[11.24419,-85.83401],[11.24425,-85.83402],[11.24425,-85.83414]],"117":[[11.24419,-85.83425],[11.24419,-85.83414],[11.2443,-85.83414],[11.2443,-85.83425]],"118":[[11.24419,-85.83436],[11.24419,-85.83425],[11.2443,-85.83425],[11.2443,-85.83436]],"119":[[11.24419,-85.83448],[11.24419,-85.83436],[11.2443,-85.83436],[11.2443,-85.83448]],"120":[[11.24419,-85.8346],[11.24419,-85.83448],[11.2443,-85.83448],[11.24431,-85.8346]],"121":[[11.24419,-85.83472],[11.24419,-85.8346],[11.24431,-85.8346],[11.24431,-85.83472]],"122":[[11.24419,-85.83484],[11.24419,-85.83472],[11.24431,-85.83472],[11.24431,-85.83484]],"123":[[11.24419,-85.83496],[11.24419,-85.83484],[11.24431,-85.83484],[11.24432,-85.83496]],"124":[[11.24419,-85.83508],[11.24419,-85.83496],[11.24432,-85.83496],[11.24432,-85.83508]],"125":[[11.24419,-85.83525],[11.24419,-85.83508],[11.24432,-85.83508],[11.24432,-85.83525]]},"infra":[{"name":"Calle Principal Adoquinada","kind":"adoq","coords":[[11.24201,-85.83558],[11.24205,-85.83526],[11.24218,-85.83384],[11.2422,-85.83374],[11.24338,-85.83372],[11.24345,-85.83374],[11.24351,-85.83379],[11.24357,-85.83386],[11.24362,-85.83393],[11.24367,-85.83398],[11.24372,-85.834],[11.24378,-85.83399],[11.24384,-85.83394],[11.24388,-85.83386],[11.244,-85.83388],[11.2443,-85.83392],[11.2443,-85.83403],[11.244,-85.83399],[11.24388,-85.83397],[11.24382,-85.83405],[11.24376,-85.8341],[11.2437,-85.83411],[11.24365,-85.83409],[11.24358,-85.83402],[11.24352,-85.83395],[11.24346,-85.83388],[11.24339,-85.83384],[11.24228,-85.83385],[11.24215,-85.83526],[11.24211,-85.83556]]},{"name":"Calle Compactada Sur (Fase 2A)","kind":"comp","coords":[[11.24267,-85.8353],[11.24267,-85.83384],[11.24276,-85.83384],[11.24276,-85.8353]]},{"name":"Calle Compactada Central (Fase 2A)","kind":"comp","coords":[[11.24317,-85.83528],[11.24317,-85.83383],[11.24326,-85.83383],[11.24326,-85.83528]]},{"name":"Calles Compactadas y Retorno (Fase 2B)","kind":"comp","coords":[[11.24367,-85.83518],[11.24367,-85.83409],[11.24376,-85.8341],[11.24376,-85.835],[11.24411,-85.835],[11.24411,-85.83399],[11.24419,-85.83401],[11.24419,-85.83525],[11.24411,-85.83518],[11.24411,-85.83509],[11.24376,-85.83509],[11.24376,-85.83518]]},{"name":"Acceso Este 1 (A Fase 3)","kind":"comp","coords":[[11.24219,-85.83374],[11.24219,-85.83356],[11.24228,-85.83356],[11.24228,-85.83374]]},{"name":"Acceso Este 2 (A Fase 3)","kind":"comp","coords":[[11.24267,-85.83374],[11.24267,-85.83352],[11.24276,-85.83352],[11.24276,-85.83374]]},{"name":"Acceso Este 3 (A Fase 3)","kind":"comp","coords":[[11.24317,-85.83373],[11.24317,-85.83347],[11.24326,-85.83347],[11.24326,-85.83373]]},{"name":"Área Verde Quebrada (1,309 m²)","kind":"green","coords":[[11.24215,-85.83526],[11.24219,-85.83539],[11.24253,-85.83537],[11.24278,-85.83546],[11.24295,-85.83532],[11.24325,-85.83542],[11.24358,-85.83531],[11.24367,-85.83518],[11.24346,-85.83519],[11.24326,-85.83523],[11.24317,-85.83528],[11.24296,-85.83524],[11.24276,-85.8353],[11.24267,-85.8353],[11.24242,-85.83526]]},{"name":"Área Verde Retorno (311 m²)","kind":"green","coords":[[11.24376,-85.83509],[11.2438,-85.83518],[11.24395,-85.8352],[11.24406,-85.83518],[11.24411,-85.83509]]},{"name":"Área Verde Noroeste (788 m²)","kind":"green","coords":[[11.24419,-85.83525],[11.24415,-85.83538],[11.24435,-85.83558],[11.24432,-85.83525]]},{"name":"Parque Central Norte (594 m²)","kind":"green","coords":[[11.24378,-85.83399],[11.24384,-85.83394],[11.24388,-85.83386],[11.24388,-85.83362],[11.24378,-85.83359]]},{"name":"Parque Central Sur (1,135 m²)","kind":"green","coords":[[11.24351,-85.83379],[11.24352,-85.83353],[11.24378,-85.83359],[11.24378,-85.83399],[11.24372,-85.834],[11.24367,-85.83398],[11.24362,-85.83393],[11.24357,-85.83386]]},{"name":"Área Verde Este (307 m²)","kind":"green","coords":[[11.24228,-85.83374],[11.24228,-85.83355],[11.24239,-85.83355],[11.24239,-85.83374]]},{"name":"Área Verde Sur-Este (538 m²)","kind":"green","coords":[[11.24197,-85.83382],[11.242,-85.83358],[11.24219,-85.83356],[11.24219,-85.83382]]}]};
+let vistaMapa = 'sat';
+let satMap = null;
+let satLotLayers = {};
+let satLotLabels = {};
+let satInfraLayers = [];
+let satProjectBounds = null;
+let satTranslucido = true;
+
+function actualizarLabelTransparencia() {
+  const el = document.getElementById('lblSatOpacity');
+  const btn = document.getElementById('btnSatOpacity');
+  if (el) {
+    el.innerText = satTranslucido
+      ? (idiomaActual === 'es' ? 'Modo Sólido' : 'Solid View')
+      : (idiomaActual === 'es' ? 'Ver Terreno' : 'See Terrain');
+  }
+  if (btn) btn.classList.toggle('active', !satTranslucido);
+}
+
+function toggleTransparenciaSat() {
+  satTranslucido = !satTranslucido;
+  actualizarLabelTransparencia();
+  actualizarEstilosSatelite();
+  satInfraLayers.forEach(item => {
+    const op = item.kind === 'green' ? (satTranslucido ? 0.52 : 0.72) : (item.kind === 'adoq' ? (satTranslucido ? 0.76 : 0.90) : (satTranslucido ? 0.62 : 0.84));
+    item.layer.setStyle({ fillOpacity: op });
+  });
+}
+
+function estiloPoligonoSatelite(id, isHover) {
+  const ek = obtenerEstatusClave(id);
+  const selected = (id == loteActualId);
+  const visible = (filtroActual === 'todos' || ek === filtroActual);
+  let fillColor = '#FAF8F5';
+  if (ek === 'Reservado S/P') fillColor = '#9BC1D1';
+  else if (ek === 'Vendido M.S.') fillColor = '#E6D6A8';
+  else if (ek === 'Vendido' || ek === 'No disponible') fillColor = '#1E495E';
+
+  const baseFill = satTranslucido
+    ? (ek === 'Disponible' ? 0.60 : 0.74)
+    : (ek === 'Disponible' ? 0.84 : 0.90);
+
+  return {
+    color: selected ? '#D4BE7A' : (isHover ? '#D4BE7A' : '#0F3D53'),
+    weight: selected ? 3.2 : (isHover ? 2.2 : 0.95),
+    opacity: visible ? 0.95 : 0.22,
+    fillColor: fillColor,
+    fillOpacity: visible ? (selected ? 0.92 : baseFill) : 0.12
+  };
+}
+
+function initMapaSatelite() {
+  if (typeof L === 'undefined') {
+    cambiarVistaMapa('plano');
+    return;
+  }
+  if (satMap) return;
+
+  const googleSatClean = L.tileLayer('https://{s}.google.com/vt/lyrs=s&x={x}&y={y}&z={z}', {
+    subdomains: ['mt0', 'mt1', 'mt2', 'mt3'],
+    attribution: '&copy; Google Maps',
+    maxZoom: 21,
+    maxNativeZoom: 19
+  });
+
+  const googleHybrid = L.tileLayer('https://{s}.google.com/vt/lyrs=y&x={x}&y={y}&z={z}', {
+    subdomains: ['mt0', 'mt1', 'mt2', 'mt3'],
+    attribution: '&copy; Google Maps',
+    maxZoom: 21,
+    maxNativeZoom: 19
+  });
+
+  const esriSat = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
+    attribution: 'Tiles &copy; Esri &mdash; Maxar, Earthstar Geographics',
+    maxZoom: 21,
+    maxNativeZoom: 17
+  });
+
+  const osmStreets = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    attribution: '&copy; OpenStreetMap contributors',
+    maxZoom: 21,
+    maxNativeZoom: 18
+  });
+
+  satMap = L.map('leafletMap', {
+    center: [11.243135, -85.834520],
+    zoom: 18,
+    maxZoom: 21,
+    minZoom: 11,
+    layers: [googleSatClean]
+  });
+
+  L.control.layers({
+    'Satélite Limpio': googleSatClean,
+    'Satélite + Calles': googleHybrid,
+    'Satélite Esri': esriSat,
+    'Mapa de Calles': osmStreets
+  }, null, { position: 'topright' }).addTo(satMap);
+
+  KML_DATA.infra.forEach(item => {
+    const st = item.kind === 'green'
+      ? { color: '#3E5C38', weight: 1, fillColor: '#5D8254', fillOpacity: 0.52 }
+      : (item.kind === 'adoq'
+        ? { color: '#263138', weight: 1, fillColor: '#3B434A', fillOpacity: 0.76 }
+        : { color: '#526772', weight: 0.8, fillColor: '#ECEAE4', fillOpacity: 0.62 });
+    const poly = L.polygon(item.coords, st).addTo(satMap);
+    satInfraLayers.push({ kind: item.kind, layer: poly });
+    if (item.name) poly.bindTooltip(item.name, { sticky: true, className: 'mds-sat-tip' });
+  });
+
+  const boundsPts = [];
+  Object.keys(KML_DATA.lots).forEach(k => {
+    const id = parseInt(k, 10);
+    const coords = KML_DATA.lots[k];
+    coords.forEach(c => boundsPts.push(c));
+
+    const poly = L.polygon(coords, estiloPoligonoSatelite(id, false)).addTo(satMap);
+    satLotLayers[id] = poly;
+
+    poly.on('mouseover', () => {
+      poly.setStyle(estiloPoligonoSatelite(id, true));
+      const l = lotes.find(x => x.id === id);
+      if (l) {
+        const est = obtenerEstatus(id);
+        poly.bindTooltip(
+          `<b>${idiomaActual==='es'?'LOTE':'LOT'} ${id}</b> · ${l.m2} m²<br><span style="color:#526772;">${esc(est)} · ${l.rawDim}m</span>`,
+          { sticky: true, direction: 'top', offset: [0, -6], className: 'mds-sat-tip' }
+        ).openTooltip();
+      }
+    });
+    poly.on('mouseout', () => {
+      poly.setStyle(estiloPoligonoSatelite(id, false));
+      poly.closeTooltip();
+    });
+    poly.on('click', () => {
+      seleccionar(id, true);
+    });
+
+    const center = poly.getBounds().getCenter();
+    const lbl = L.marker(center, {
+      interactive: false,
+      icon: L.divIcon({
+        className: 'sat-lot-label',
+        html: String(id),
+        iconSize: [22, 12],
+        iconAnchor: [11, 6]
+      })
+    }).addTo(satMap);
+    satLotLabels[id] = lbl;
+  });
+
+  const addPoi = (lat, lng, label, dist, extraClass, anchor) => {
+    const suffix = dist ? ` <span>· ${dist}</span>` : '';
+    L.marker([lat, lng], {
+      interactive: false,
+      icon: L.divIcon({
+        className: extraClass || '',
+        html: `<div class="poi-pin">${label}${suffix}</div>`,
+        iconSize: [0, 0],
+        iconAnchor: anchor || [75, 12]
+      })
+    }).addTo(satMap);
+  };
+  // Trazado real de la Carretera Costanera (NIC-76)
+  const costaneraCoords = [[[11.28778,-85.89171],[11.2878,-85.89129],[11.28779,-85.89115],[11.28778,-85.89105],[11.28775,-85.89094],[11.28771,-85.89068],[11.2877,-85.89056],[11.2877,-85.89037],[11.28773,-85.89016],[11.28775,-85.89013],[11.28779,-85.89006],[11.2878,-85.89001],[11.2878,-85.88996],[11.28779,-85.88991],[11.28777,-85.88986],[11.28774,-85.88982],[11.28771,-85.88979],[11.28767,-85.88976],[11.28762,-85.88974],[11.28758,-85.88973],[11.28753,-85.88973],[11.28748,-85.88974],[11.28744,-85.88976],[11.2874,-85.88979],[11.28736,-85.88982],[11.28734,-85.88986],[11.28732,-85.88991],[11.28731,-85.88995],[11.28731,-85.89],[11.28731,-85.89004],[11.28732,-85.89007],[11.28734,-85.89011],[11.28736,-85.89014],[11.2874,-85.89018],[11.28743,-85.8902],[11.28747,-85.89022],[11.28778,-85.89171],[11.2878,-85.89185],[11.288,-85.89346],[11.28814,-85.89406],[11.28829,-85.89444],[11.28847,-85.89474],[11.28872,-85.89506],[11.28897,-85.8953],[11.28927,-85.89552],[11.28958,-85.89569],[11.28991,-85.89587],[11.29018,-85.89602],[11.29036,-85.89616],[11.29045,-85.89624],[11.29053,-85.89634],[11.2906,-85.89646],[11.29067,-85.89661],[11.29071,-85.89674],[11.29074,-85.89686],[11.29075,-85.89694],[11.29075,-85.89704],[11.29074,-85.89712],[11.29072,-85.8972],[11.2907,-85.89725],[11.29067,-85.89734],[11.29035,-85.89803],[11.29025,-85.89832],[11.2902,-85.89847],[11.29019,-85.89856],[11.29018,-85.89867],[11.29018,-85.89878],[11.29019,-85.89894],[11.29022,-85.89906],[11.29028,-85.89919],[11.29034,-85.8993],[11.29045,-85.89944],[11.29055,-85.89955],[11.29068,-85.89967],[11.29169,-85.90058],[11.29192,-85.90077],[11.29197,-85.90081],[11.29245,-85.90123],[11.29272,-85.90153],[11.29286,-85.90171],[11.29295,-85.90189],[11.29299,-85.90202],[11.29302,-85.90215],[11.29304,-85.90229],[11.29302,-85.90244],[11.29299,-85.90255],[11.29295,-85.90265],[11.29292,-85.90271],[11.29288,-85.90277],[11.29273,-85.90298],[11.29263,-85.90311],[11.2925,-85.90326],[11.2924,-85.90343],[11.29234,-85.90361],[11.29233,-85.90381],[11.29231,-85.90427],[11.29233,-85.90466],[11.29233,-85.90488],[11.2923,-85.90636],[11.29236,-85.90663],[11.29243,-85.90678],[11.29251,-85.90691],[11.29262,-85.907],[11.29277,-85.9071],[11.29306,-85.90725],[11.29322,-85.90733],[11.2941,-85.90778],[11.2943,-85.90783],[11.2947,-85.90786],[11.29705,-85.90749],[11.29767,-85.90767],[11.2979,-85.90783],[11.29809,-85.90806],[11.2983,-85.9086],[11.29856,-85.90953],[11.29879,-85.90982],[11.29894,-85.90993],[11.29925,-85.91008],[11.2996,-85.91016],[11.30026,-85.91011],[11.30406,-85.90937],[11.30612,-85.90901],[11.30841,-85.90835],[11.3095,-85.90802],[11.31009,-85.90782],[11.31048,-85.90764],[11.31092,-85.9074],[11.31122,-85.90722],[11.31151,-85.90704],[11.31182,-85.90677],[11.31203,-85.90649],[11.31228,-85.90613],[11.31294,-85.9048],[11.3132,-85.90431],[11.3135,-85.90384],[11.31376,-85.90349],[11.31408,-85.90315],[11.3144,-85.90294],[11.31462,-85.90283],[11.31492,-85.90269],[11.3151,-85.90264],[11.31538,-85.9026],[11.3156,-85.90259],[11.31584,-85.90259],[11.31607,-85.9026],[11.3163,-85.90264],[11.3167,-85.90274],[11.3169,-85.90284],[11.31694,-85.90285],[11.31696,-85.90287],[11.3173,-85.9031],[11.31759,-85.90335],[11.31781,-85.90361],[11.318,-85.90387],[11.31818,-85.90423],[11.31839,-85.90475],[11.31947,-85.90776],[11.3197,-85.90849],[11.32005,-85.91001],[11.32012,-85.91038],[11.32029,-85.9115],[11.32032,-85.91171],[11.32111,-85.91686],[11.32115,-85.91708],[11.32128,-85.91736],[11.32142,-85.9176],[11.3218,-85.91803],[11.32282,-85.91897],[11.32331,-85.91938],[11.32344,-85.91948],[11.32399,-85.91998],[11.32413,-85.92014],[11.32427,-85.92033],[11.3244,-85.92055],[11.32467,-85.92133],[11.32493,-85.92228],[11.32509,-85.92286],[11.32514,-85.92309],[11.32514,-85.9233],[11.3251,-85.92355],[11.32499,-85.92386],[11.32481,-85.92422],[11.32435,-85.92522],[11.32423,-85.92542],[11.32411,-85.92558],[11.32395,-85.92571],[11.32382,-85.92581],[11.32233,-85.92663],[11.32222,-85.92672],[11.32213,-85.92682],[11.32206,-85.92692],[11.32126,-85.92841],[11.32085,-85.92907],[11.3206,-85.9294],[11.32047,-85.92959],[11.32034,-85.92985],[11.32026,-85.93014],[11.32023,-85.93047],[11.32026,-85.93078],[11.32037,-85.93114],[11.32079,-85.93197],[11.32088,-85.93227],[11.32095,-85.93257],[11.32097,-85.9329],[11.32097,-85.93313]],[[11.28744,-85.88976],[11.28731,-85.88978],[11.28721,-85.88979],[11.28708,-85.88979],[11.28642,-85.88977],[11.28626,-85.88974],[11.28575,-85.88964],[11.28327,-85.88924],[11.28093,-85.88885],[11.27922,-85.88856],[11.27877,-85.8886],[11.2785,-85.88867],[11.27803,-85.88891],[11.27763,-85.88922],[11.2774,-85.88933],[11.27705,-85.8894],[11.27676,-85.88935],[11.27639,-85.88915],[11.27611,-85.88884],[11.27598,-85.88849],[11.27584,-85.88802],[11.27576,-85.88783],[11.27561,-85.88753],[11.27537,-85.88719],[11.27508,-85.88692],[11.27494,-85.8868],[11.27492,-85.88678],[11.27485,-85.88673],[11.27443,-85.88638],[11.27428,-85.88625],[11.27416,-85.88615],[11.27389,-85.88591],[11.27362,-85.88559],[11.27323,-85.88482],[11.27268,-85.88379],[11.27159,-85.88179],[11.27136,-85.88134],[11.27109,-85.8809],[11.2709,-85.88057],[11.27086,-85.88051],[11.2707,-85.88025],[11.27061,-85.88008],[11.27056,-85.88002],[11.27052,-85.87995],[11.2705,-85.87993],[11.27045,-85.87984],[11.27024,-85.87948],[11.27021,-85.87944],[11.27017,-85.87937],[11.27016,-85.87935],[11.27007,-85.87913],[11.27,-85.8788],[11.26998,-85.87857],[11.26998,-85.87836],[11.27006,-85.87781],[11.27008,-85.87757],[11.27007,-85.87739],[11.27006,-85.87728],[11.27006,-85.87726],[11.27004,-85.8771],[11.26999,-85.87687],[11.26987,-85.87663],[11.26985,-85.87659],[11.26969,-85.87633],[11.26967,-85.8763],[11.26962,-85.87623],[11.26956,-85.87614],[11.2693,-85.8758],[11.26901,-85.87538],[11.26888,-85.87521],[11.26859,-85.87484],[11.26808,-85.87412],[11.26743,-85.87321],[11.26738,-85.87308],[11.26734,-85.87287],[11.26734,-85.87275],[11.26734,-85.87215],[11.26731,-85.87196],[11.26726,-85.87178],[11.26721,-85.87165],[11.2665,-85.87005],[11.26586,-85.86877],[11.26484,-85.86646],[11.26462,-85.86601],[11.26436,-85.86549],[11.26426,-85.86533],[11.26419,-85.86521],[11.26411,-85.86511],[11.26402,-85.865],[11.26393,-85.86492],[11.26297,-85.86409],[11.26261,-85.86379],[11.26234,-85.86354],[11.26199,-85.86328],[11.26118,-85.8626],[11.26093,-85.86237],[11.26079,-85.86206],[11.26073,-85.86193],[11.2607,-85.86186],[11.26068,-85.86177],[11.26068,-85.8617],[11.26068,-85.86162]],[[11.26013,-85.86152],[11.26012,-85.86128],[11.2601,-85.86116],[11.26007,-85.86101],[11.25997,-85.86072],[11.25923,-85.85928],[11.25887,-85.85863],[11.25876,-85.85835],[11.25867,-85.85808],[11.25857,-85.85765],[11.25854,-85.85723],[11.25849,-85.85491],[11.25848,-85.8546],[11.25845,-85.85436],[11.25841,-85.85408],[11.25832,-85.85371],[11.25817,-85.85323],[11.25801,-85.85287],[11.25787,-85.85257],[11.25773,-85.85232],[11.25756,-85.8521],[11.2574,-85.85187],[11.25722,-85.85168],[11.25632,-85.85077],[11.25556,-85.84996],[11.25528,-85.84976],[11.2551,-85.84964],[11.25484,-85.8495],[11.2546,-85.84938],[11.25427,-85.84929],[11.25404,-85.84926],[11.25377,-85.84922],[11.25304,-85.84913],[11.25237,-85.84902],[11.25115,-85.84881],[11.25063,-85.84869],[11.25013,-85.84851],[11.24968,-85.84835],[11.24948,-85.84827],[11.24927,-85.84816],[11.24909,-85.84804],[11.24877,-85.84773],[11.24837,-85.84722],[11.2477,-85.84636],[11.24738,-85.84602],[11.24713,-85.84584],[11.24698,-85.84574],[11.24666,-85.84558],[11.24522,-85.84485],[11.24477,-85.84456],[11.2447,-85.84451],[11.24448,-85.84437],[11.24428,-85.84422],[11.24384,-85.84389],[11.2432,-85.84327],[11.24289,-85.84299],[11.24275,-85.84287],[11.24256,-85.84276],[11.24236,-85.84268],[11.24222,-85.84264],[11.24205,-85.8426],[11.24186,-85.84257],[11.24156,-85.84255],[11.24132,-85.84252],[11.2411,-85.84246],[11.2409,-85.8424],[11.24068,-85.84227],[11.24054,-85.8422],[11.24026,-85.84204],[11.2398,-85.84178],[11.2397,-85.84173],[11.23955,-85.84167],[11.23939,-85.84164],[11.23928,-85.84163],[11.2392,-85.84162],[11.23884,-85.84161],[11.23701,-85.84168],[11.23682,-85.84168],[11.23604,-85.84171],[11.23588,-85.8417],[11.23571,-85.84165],[11.23559,-85.84159],[11.23541,-85.84145],[11.23484,-85.84097],[11.23466,-85.84086],[11.23452,-85.8408],[11.23438,-85.84079],[11.23422,-85.84082],[11.23411,-85.84087],[11.23368,-85.84114],[11.23352,-85.84122],[11.23341,-85.84127],[11.23332,-85.84129],[11.23322,-85.84131],[11.23313,-85.8413],[11.23298,-85.84127],[11.23282,-85.84122],[11.23266,-85.84117],[11.23243,-85.84108],[11.23221,-85.84101],[11.23206,-85.84098],[11.23191,-85.84097],[11.23179,-85.84098],[11.23162,-85.841],[11.23151,-85.84101],[11.23137,-85.84102],[11.23117,-85.84104],[11.23051,-85.84101],[11.2303,-85.84102],[11.23017,-85.84104],[11.23002,-85.84109],[11.22979,-85.84118],[11.22964,-85.84126],[11.22887,-85.84162],[11.22841,-85.84184],[11.22746,-85.84229],[11.22723,-85.84241],[11.2271,-85.84251],[11.227,-85.84263],[11.22691,-85.84277],[11.22684,-85.84294],[11.22672,-85.84325],[11.22663,-85.84348],[11.22654,-85.84365],[11.22645,-85.84376],[11.22609,-85.84415],[11.22605,-85.84424],[11.22602,-85.8443],[11.226,-85.84438],[11.22597,-85.84447]],[[11.28734,-85.89011],[11.28717,-85.89003],[11.28642,-85.88977]],[[11.25997,-85.86072],[11.26018,-85.86102],[11.26025,-85.86109],[11.26032,-85.86115],[11.26038,-85.86119],[11.26048,-85.86124]],[[11.26059,-85.86174],[11.26054,-85.86178],[11.26049,-85.86181],[11.26041,-85.86183],[11.26034,-85.86183],[11.26028,-85.86182],[11.26021,-85.86179],[11.26017,-85.86175],[11.26013,-85.86169],[11.26013,-85.86162],[11.26013,-85.86152],[11.26015,-85.86145],[11.26018,-85.8614],[11.26021,-85.86135],[11.26024,-85.86133],[11.26027,-85.8613],[11.26032,-85.86127],[11.26037,-85.86126],[11.26042,-85.86124],[11.26048,-85.86124],[11.26053,-85.86125],[11.26058,-85.86127],[11.26063,-85.86131],[11.26068,-85.86136],[11.2607,-85.86142],[11.26071,-85.86149],[11.2607,-85.86155],[11.26068,-85.86162],[11.26064,-85.86169],[11.26059,-85.86174]],[[11.26093,-85.86237],[11.26079,-85.86227],[11.26071,-85.86218],[11.2606,-85.86199],[11.26056,-85.86192],[11.26051,-85.86188],[11.26041,-85.86183]],[[11.28773,-85.89016],[11.28769,-85.89019],[11.28765,-85.89021],[11.28761,-85.89023],[11.28756,-85.89023],[11.28751,-85.89023],[11.28747,-85.89022]],[[11.22565,-85.84435],[11.22558,-85.8444],[11.22552,-85.84443],[11.22545,-85.84445],[11.22539,-85.84447],[11.22532,-85.84447],[11.22506,-85.84445],[11.22436,-85.84442],[11.22395,-85.84436],[11.2238,-85.8443],[11.22365,-85.84421],[11.22349,-85.84406],[11.22341,-85.84396],[11.22333,-85.84378],[11.22292,-85.84272],[11.22275,-85.8424],[11.22264,-85.84226],[11.22255,-85.84218],[11.2224,-85.8421],[11.22225,-85.84205],[11.22203,-85.84201],[11.22121,-85.84197],[11.22092,-85.84194],[11.22062,-85.84192],[11.22041,-85.84187],[11.22026,-85.84179],[11.22015,-85.84169],[11.22003,-85.84156],[11.21993,-85.84141],[11.21985,-85.84116],[11.21963,-85.84054],[11.21955,-85.84038],[11.21945,-85.84027],[11.21933,-85.84015],[11.21918,-85.84006],[11.21901,-85.84],[11.21814,-85.83987],[11.21782,-85.83981],[11.21768,-85.83977],[11.21755,-85.83969],[11.21744,-85.8396],[11.21733,-85.83948],[11.21722,-85.83932],[11.21657,-85.83805],[11.2165,-85.83792],[11.21643,-85.83784],[11.21633,-85.83774],[11.21621,-85.83766],[11.21605,-85.8376],[11.21517,-85.83724],[11.21506,-85.8372],[11.21497,-85.83719],[11.21345,-85.83721],[11.21307,-85.83723],[11.21269,-85.83717],[11.21243,-85.83701],[11.21224,-85.83688],[11.21213,-85.83677],[11.21198,-85.83664],[11.21162,-85.83648],[11.21053,-85.83634],[11.20988,-85.83627],[11.20953,-85.83608],[11.2093,-85.83579],[11.20918,-85.83542],[11.20911,-85.83477],[11.20903,-85.83415],[11.20887,-85.83379],[11.20871,-85.83358],[11.20843,-85.83342],[11.20811,-85.83334],[11.20755,-85.83332],[11.2073,-85.8333],[11.2066,-85.83299],[11.20599,-85.83258],[11.20535,-85.83178],[11.2051,-85.83151],[11.20474,-85.83129],[11.20451,-85.83096],[11.20422,-85.83035],[11.2041,-85.83009],[11.20401,-85.82991],[11.20387,-85.82962],[11.20373,-85.82946],[11.20351,-85.82932],[11.20276,-85.829],[11.20102,-85.82838],[11.20074,-85.82819],[11.20034,-85.82792],[11.19984,-85.82727],[11.1994,-85.82569],[11.19904,-85.82428],[11.19902,-85.82388],[11.19905,-85.82354],[11.19921,-85.82322],[11.20014,-85.82188],[11.2002,-85.82178],[11.20023,-85.82168],[11.20027,-85.82156],[11.20029,-85.82143],[11.2003,-85.82131],[11.20029,-85.82117],[11.20026,-85.82104],[11.20022,-85.82093],[11.20016,-85.82081],[11.2001,-85.8207],[11.20002,-85.8206],[11.19962,-85.82026],[11.19882,-85.81958],[11.1984,-85.81928],[11.19819,-85.81916],[11.19716,-85.81866],[11.19702,-85.81856],[11.19694,-85.8185],[11.19687,-85.81843],[11.1968,-85.81834],[11.19673,-85.81824],[11.19666,-85.8181],[11.1966,-85.81792],[11.19657,-85.81778],[11.19656,-85.81764],[11.19652,-85.81622],[11.19651,-85.81599],[11.19648,-85.81581],[11.19645,-85.8156],[11.19639,-85.81531],[11.19632,-85.81506],[11.19624,-85.81485],[11.19582,-85.81377],[11.19565,-85.81336],[11.19548,-85.8129],[11.19533,-85.81256],[11.19525,-85.81243],[11.19521,-85.81236],[11.19517,-85.81228],[11.19516,-85.81224],[11.19495,-85.81184],[11.19492,-85.81177],[11.19488,-85.81172],[11.19484,-85.81167],[11.19479,-85.81162],[11.19475,-85.81158],[11.19468,-85.81152],[11.19459,-85.81146],[11.1945,-85.8114],[11.19432,-85.81131],[11.1939,-85.81123],[11.19288,-85.81113],[11.1924,-85.81114],[11.1916,-85.81121],[11.19108,-85.81115],[11.19097,-85.81111],[11.19055,-85.81091],[11.19043,-85.81084],[11.19021,-85.81062],[11.18986,-85.81019],[11.18957,-85.80986],[11.18932,-85.80965],[11.18917,-85.80946],[11.18904,-85.80926],[11.18896,-85.80902],[11.18893,-85.80887],[11.18892,-85.80866],[11.18897,-85.80804],[11.18897,-85.80782],[11.18891,-85.80763],[11.18875,-85.80717],[11.18869,-85.8069],[11.18869,-85.80588],[11.18868,-85.80483],[11.18866,-85.80458],[11.18856,-85.80405],[11.18837,-85.80353],[11.1877,-85.80236],[11.18737,-85.80183],[11.18712,-85.80152],[11.18699,-85.80141],[11.18681,-85.80127],[11.18632,-85.8011],[11.1862,-85.80104],[11.18609,-85.80099],[11.18596,-85.80094],[11.18581,-85.80088],[11.18569,-85.80084],[11.18555,-85.80078],[11.18541,-85.80073],[11.18533,-85.80069],[11.18505,-85.80053],[11.18475,-85.80029],[11.18432,-85.79986],[11.18413,-85.79968],[11.1839,-85.79956],[11.18359,-85.79949],[11.1831,-85.79951],[11.18248,-85.79966],[11.18199,-85.79975],[11.18085,-85.80003],[11.18076,-85.80006],[11.18066,-85.80012],[11.18059,-85.80016],[11.18049,-85.80024],[11.1804,-85.80035],[11.18032,-85.80047],[11.18024,-85.80062],[11.1802,-85.80075],[11.18018,-85.8009],[11.18015,-85.8011],[11.18012,-85.80131],[11.18009,-85.80146],[11.18007,-85.80154],[11.18004,-85.8016],[11.17997,-85.80171],[11.17989,-85.80181],[11.17978,-85.80191],[11.17955,-85.80212],[11.17931,-85.80231],[11.17903,-85.80254],[11.1789,-85.80262],[11.1788,-85.80266],[11.1787,-85.8027],[11.17855,-85.80274],[11.17845,-85.80276],[11.17829,-85.80278],[11.17814,-85.80277],[11.17794,-85.80275],[11.17781,-85.80272],[11.17764,-85.80266],[11.17752,-85.8026],[11.17736,-85.80249],[11.17727,-85.80242],[11.17717,-85.80232],[11.17704,-85.80217],[11.17684,-85.80187],[11.1766,-85.8015],[11.17627,-85.80096],[11.17613,-85.80081],[11.17596,-85.80071],[11.17574,-85.80064],[11.1755,-85.80062],[11.17529,-85.80064],[11.17487,-85.80073],[11.17463,-85.80074],[11.17432,-85.80067],[11.174,-85.80051],[11.1731,-85.79985],[11.17299,-85.79977],[11.17214,-85.79915],[11.17191,-85.79898],[11.17158,-85.79874],[11.17138,-85.79847],[11.17129,-85.7982],[11.17119,-85.79775],[11.17118,-85.79767],[11.17118,-85.79762],[11.17114,-85.7975],[11.17098,-85.7972],[11.17077,-85.79699],[11.17059,-85.79685],[11.17021,-85.79677],[11.16979,-85.79683],[11.1694,-85.79695],[11.16906,-85.79704],[11.16885,-85.79711],[11.16848,-85.79717],[11.16819,-85.79721],[11.1679,-85.79723],[11.16758,-85.79724],[11.16718,-85.79726],[11.16671,-85.79742],[11.16648,-85.79754],[11.16627,-85.79766],[11.16579,-85.798],[11.16528,-85.79834],[11.16496,-85.79855],[11.16458,-85.79878],[11.16332,-85.79966],[11.16293,-85.79989],[11.16284,-85.79993],[11.16254,-85.79999],[11.16232,-85.80001],[11.16205,-85.80007],[11.16167,-85.80018],[11.16142,-85.80034],[11.16116,-85.80061],[11.16103,-85.80084],[11.16072,-85.80141],[11.16043,-85.80176],[11.16023,-85.80191],[11.15999,-85.80202],[11.15978,-85.80209],[11.15965,-85.80211],[11.15951,-85.80212],[11.15926,-85.80209],[11.15909,-85.80205],[11.15889,-85.80196],[11.15827,-85.80153],[11.15801,-85.80135],[11.15752,-85.80107],[11.15671,-85.80045],[11.15623,-85.80002],[11.15602,-85.79985],[11.15551,-85.79942],[11.15534,-85.79927],[11.15518,-85.79914],[11.15508,-85.79902],[11.15501,-85.79889],[11.15497,-85.79877],[11.15488,-85.7985],[11.15492,-85.79809],[11.15493,-85.79787],[11.15493,-85.79771],[11.1549,-85.79757],[11.15487,-85.79745],[11.15479,-85.79728],[11.15457,-85.79692],[11.15444,-85.7967],[11.15436,-85.7965],[11.15431,-85.79632],[11.15428,-85.79594],[11.15423,-85.79545],[11.15421,-85.79532],[11.15417,-85.7952],[11.15412,-85.79506],[11.15393,-85.79472],[11.15354,-85.7941],[11.15336,-85.79383],[11.15325,-85.79372],[11.15312,-85.7936],[11.15301,-85.79352],[11.15287,-85.79347],[11.15273,-85.79344],[11.1526,-85.79343],[11.15246,-85.79344],[11.15233,-85.79348],[11.15165,-85.79374],[11.15128,-85.79382],[11.15087,-85.79384],[11.15058,-85.79373],[11.15039,-85.79361],[11.14747,-85.79101],[11.14734,-85.79094],[11.1468,-85.79077],[11.14661,-85.79074],[11.14647,-85.79072],[11.14636,-85.79072],[11.14618,-85.79075],[11.14562,-85.79088],[11.1454,-85.79092],[11.14502,-85.79099],[11.14476,-85.79102],[11.14467,-85.79103],[11.14459,-85.79103],[11.14452,-85.79102],[11.1444,-85.79098],[11.14431,-85.79095],[11.14425,-85.79091],[11.14418,-85.79086],[11.14406,-85.79078],[11.14392,-85.79064],[11.1438,-85.79047],[11.14374,-85.79036],[11.1437,-85.79021],[11.14368,-85.79006],[11.14367,-85.78984],[11.14372,-85.78912],[11.14372,-85.78902],[11.14371,-85.78888],[11.14368,-85.78873],[11.14365,-85.78864],[11.14362,-85.78856],[11.14358,-85.78846],[11.14353,-85.78836],[11.14347,-85.78828],[11.14279,-85.78754],[11.14264,-85.78739],[11.14246,-85.78719],[11.14217,-85.7868],[11.14133,-85.78568],[11.14118,-85.78549],[11.14085,-85.78513],[11.14046,-85.7848],[11.14005,-85.78449],[11.13967,-85.78422],[11.13885,-85.78362],[11.13861,-85.78343],[11.13644,-85.78163],[11.13603,-85.78135],[11.1357,-85.78117],[11.13518,-85.78097],[11.13469,-85.78082],[11.13426,-85.78073],[11.13376,-85.78066],[11.13329,-85.7807],[11.13292,-85.78076],[11.13265,-85.7808],[11.13233,-85.78081],[11.13201,-85.78079],[11.13131,-85.78068],[11.12688,-85.77977],[11.12529,-85.77952],[11.12461,-85.77943],[11.12427,-85.77934],[11.12416,-85.77929],[11.12399,-85.7792],[11.12379,-85.7791],[11.12355,-85.77898],[11.12289,-85.77865],[11.12262,-85.7785],[11.12246,-85.7784],[11.12218,-85.7782],[11.12211,-85.77814],[11.12204,-85.77806],[11.12198,-85.77798],[11.12193,-85.7779],[11.12188,-85.77781],[11.12184,-85.77772],[11.1218,-85.77759],[11.12176,-85.77743],[11.12159,-85.77668],[11.12155,-85.77654],[11.12149,-85.77635],[11.12144,-85.77624],[11.12138,-85.77612],[11.12132,-85.77602],[11.12124,-85.77592],[11.12108,-85.77573],[11.1208,-85.77542],[11.1198,-85.77432],[11.11947,-85.77397],[11.11905,-85.77351],[11.11893,-85.77336],[11.11888,-85.7733],[11.11882,-85.77322],[11.11877,-85.77312],[11.11873,-85.77302],[11.1187,-85.77293],[11.11868,-85.77283],[11.11864,-85.77266],[11.11862,-85.7724],[11.11861,-85.77202],[11.11861,-85.77179],[11.11862,-85.77153],[11.11864,-85.77132],[11.11867,-85.77108],[11.11875,-85.77055],[11.11924,-85.76762],[11.11926,-85.76744],[11.11927,-85.76734],[11.11926,-85.76726],[11.11925,-85.76716],[11.11924,-85.76707],[11.11922,-85.76698],[11.11917,-85.76684],[11.1191,-85.76669],[11.11901,-85.76648],[11.11885,-85.76614],[11.11863,-85.76572],[11.1185,-85.76552],[11.11839,-85.76536],[11.11828,-85.76522],[11.11812,-85.76502],[11.11799,-85.76489],[11.11787,-85.76477],[11.11773,-85.76465],[11.11695,-85.76411],[11.11667,-85.76403],[11.11608,-85.76372],[11.11564,-85.76348],[11.11554,-85.76342],[11.11544,-85.76336],[11.11538,-85.76331],[11.11532,-85.76325],[11.11524,-85.76318],[11.11506,-85.76297]],[[11.22559,-85.84457],[11.22553,-85.84454],[11.22548,-85.84451],[11.22543,-85.8445],[11.22539,-85.84449],[11.22532,-85.84447]],[[11.22582,-85.84431],[11.2259,-85.84428],[11.22597,-85.84425],[11.22603,-85.84421],[11.22609,-85.84415]],[[11.19432,-85.81131],[11.19454,-85.81138],[11.1946,-85.81141],[11.19466,-85.81144],[11.19473,-85.81148],[11.1948,-85.81154],[11.19488,-85.81162],[11.19492,-85.81167],[11.19497,-85.81173],[11.19505,-85.81187],[11.19512,-85.812],[11.19526,-85.81232],[11.19532,-85.81245],[11.19548,-85.8129]]];
+  // Carretera Costanera (NIC-76) con alto contraste en paleta de marca (crema + azul petróleo + centro dorado)
+  L.polyline(costaneraCoords, {
+    color: '#FAF8F5',
+    weight: 12,
+    opacity: 0.95,
+    lineCap: 'round'
+  }).addTo(satMap);
+  L.polyline(costaneraCoords, {
+    color: '#0F3D53',
+    weight: 7.5,
+    opacity: 1,
+    lineCap: 'round'
+  }).addTo(satMap);
+  const costaneraLine = L.polyline(costaneraCoords, {
+    color: '#D4BE7A',
+    weight: 2.4,
+    opacity: 1,
+    dashArray: '10, 8',
+    lineCap: 'round'
+  }).addTo(satMap);
+  costaneraLine.bindTooltip('<b>Carretera Costanera (NIC-76)</b><br><span style="color:#526772;">Conexión directa a 700m por calle adoquinada</span>', { sticky: true, className: 'mds-sat-tip' });
+
+  // Conexión por Calle Adoquinada desde la Costanera hasta la entrada de Mareas del Sur
+  const accesoAdoqCoords = [[11.24195,-85.83555],[11.241886,-85.835398],[11.242202,-85.835601],[11.242456,-85.835737],[11.242579,-85.835793],[11.242717,-85.835849],[11.242987,-85.83591],[11.243407,-85.836021],[11.243585,-85.836119],[11.243697,-85.836249],[11.244105,-85.836772],[11.244563,-85.837173],[11.24476,-85.837425],[11.244827,-85.837573],[11.24484,-85.837819],[11.244823,-85.838357],[11.244857,-85.838782],[11.244923,-85.839612],[11.245004,-85.840906],[11.245001,-85.841197],[11.244945,-85.841574],[11.244863,-85.842117],[11.244826,-85.842367],[11.244671,-85.843239],[11.244526,-85.84409],[11.24448,-85.844367]];
+  L.polyline(accesoAdoqCoords, {
+    color: '#FAF8F5',
+    weight: 9,
+    opacity: 0.9,
+    lineCap: 'round'
+  }).addTo(satMap);
+  const accesoAdoqLine = L.polyline(accesoAdoqCoords, {
+    color: '#3B434A',
+    weight: 5.5,
+    opacity: 0.96,
+    lineCap: 'round'
+  }).addTo(satMap);
+  L.polyline(accesoAdoqCoords, {
+    color: '#D4BE7A',
+    weight: 1.8,
+    opacity: 0.95,
+    dashArray: '4, 7',
+    lineCap: 'round'
+  }).addTo(satMap);
+  accesoAdoqLine.bindTooltip('<b>Acceso Adoquinado (700m)</b><br><span style="color:#526772;">Conexión directa de la Costanera a Mareas del Sur</span>', { sticky: true, className: 'mds-sat-tip' });
+
+  // Posiciones estratégicas bien separadas entre sí en cualquier zoom:
+  // Costanera en el tramo sur despejado (anclada hacia la izquierda de la vía)
+  addPoi(11.2355, -85.8417, 'Carretera Costanera', 'NIC-76', '', [182, 12]);
+  // Acceso adoquinado visible al acercarse (zoom >= 16), arriba del tramo adoquinado
+  addPoi(11.2450, -85.8396, 'Acceso Adoquinado', '700m', 'sat-acceso-pin', [85, 24]);
+  // Playas de San Juan del Sur (sin tiempos de llegada, ancladas sobre el océano para no chocar con la Costanera)
+  const playasSJDS = [
+    [11.29996, -85.91593, 'Playa Majagual'],
+    [11.29271, -85.90939, 'Playa Maderas'],
+    [11.28484, -85.90338, 'Playa Marsella'],
+    [11.26896, -85.88601, 'Playa Nacascolo'],
+    [11.25290, -85.87050, 'San Juan del Sur'],
+    [11.22249, -85.84622, 'Playa Remanso'],
+    [11.21338, -85.84334, 'Playa Tamarindo'],
+    [11.20221, -85.83286, 'Playa Hermosa'],
+    [11.18068, -85.81527, 'Playa Yankee'],
+    [11.16905, -85.80799, 'Playa Escameca'],
+    [11.15597, -85.79970, 'Playa El Coco'],
+    [11.14024, -85.79395, 'Playa La Flor']
+  ];
+  playasSJDS.forEach(([lat, lng, nombre]) => {
+    addPoi(lat, lng, nombre, '', '', [118, 11]);
+  });
+
+  // Destinos turísticos y comercios clave (muestran lo céntrico de la ubicación)
+  const addLocalPoi = (lat, lng, icono, nombre, anchor) => {
+    L.marker([lat, lng], {
+      interactive: false,
+      icon: L.divIcon({
+        className: 'sat-local-pin',
+        html: `<div class="poi-pin-local"><span>${icono}</span> ${nombre}</div>`,
+        iconSize: [0, 0],
+        iconAnchor: anchor || [0, 11]
+      })
+    }).addTo(satMap);
+  };
+  addLocalPoi(11.26175, -85.88186, '★', 'Cristo de la Misericordia', [155, 16]);
+  addLocalPoi(11.25073, -85.87559, '⚓', 'Puerto San Juan del Sur', [145, 4]);
+  addLocalPoi(11.25770, -85.86356, '✦', 'Supermercados y Comercios', [-6, 11]);
+  addLocalPoi(11.26250, -85.86311, '✚', 'Hospital Primario', [-6, 18]);
+  addLocalPoi(11.28353, -85.87278, '★', 'TreeCasa Resort', [-6, 11]);
+
+  satProjectBounds = L.latLngBounds(boundsPts);
+  satMap.fitBounds(satProjectBounds, { padding: [22, 22] });
+
+  // Pin elegante del proyecto visible al alejar el zoom (para ubicarse frente a la playa)
+  const projectPin = L.marker([11.2431, -85.8332], {
+    icon: L.divIcon({
+      className: '',
+      html: '<div class="sat-project-pin"><span>★</span> MAREAS DEL SUR <span>· 2ª Etapa</span></div>',
+      iconSize: [0, 0],
+      iconAnchor: [-8, 14]
+    })
+  }).addTo(satMap);
+  projectPin.on('click', () => centrarMapaSatelite());
+
+  const syncLabelsZoom = () => {
+    const cont = document.getElementById('satMapContainer');
+    if (cont) {
+      cont.classList.toggle('sat-labels-hidden', satMap.getZoom() < 18);
+      cont.classList.toggle('sat-pin-hidden', satMap.getZoom() >= 17);
+      cont.classList.toggle('sat-acceso-hidden', satMap.getZoom() < 16);
+      cont.classList.toggle('sat-locales-hidden', satMap.getZoom() < 13);
+    }
+  };
+  satMap.on('zoomend', syncLabelsZoom);
+  syncLabelsZoom();
+  actualizarEstilosSatelite();
+}
+
+function actualizarEstilosSatelite() {
+  if (!satMap) return;
+  Object.keys(satLotLayers).forEach(k => {
+    const id = parseInt(k, 10);
+    const poly = satLotLayers[id];
+    if (poly) {
+      poly.setStyle(estiloPoligonoSatelite(id, false));
+      if (id == loteActualId) poly.bringToFront();
+    }
+    const lbl = satLotLabels[id];
+    if (lbl && lbl.getElement()) {
+      const ek = obtenerEstatusClave(id);
+      const isDark = (ek === 'Vendido' || ek === 'No disponible');
+      lbl.getElement().classList.toggle('dark-lot', isDark);
+    }
+  });
+}
+
+function centrarMapaSatelite() {
+  if (satMap && satProjectBounds) {
+    satMap.flyToBounds(satProjectBounds, { padding: [22, 22], duration: 0.7 });
+  }
+}
+
+function cambiarVistaMapa(modo) {
+  vistaMapa = modo;
+  const satBox = document.getElementById('satMapContainer');
+  const svgBox = document.getElementById('canvasScroll');
+  const zoomDock = document.getElementById('svgZoomDock');
+  const bSat = document.getElementById('btnViewSat');
+  const bPla = document.getElementById('btnViewPlano');
+
+  if (modo === 'sat') {
+    if (satBox) satBox.style.display = 'block';
+    if (svgBox) svgBox.style.display = 'none';
+    if (zoomDock) zoomDock.style.display = 'none';
+    if (bSat) bSat.classList.add('active');
+    if (bPla) bPla.classList.remove('active');
+    if (!satMap) initMapaSatelite();
+    else setTimeout(() => satMap.invalidateSize(), 120);
+  } else {
+    if (satBox) satBox.style.display = 'none';
+    if (svgBox) svgBox.style.display = 'block';
+    if (zoomDock) zoomDock.style.display = 'flex';
+    if (bSat) bSat.classList.remove('active');
+    if (bPla) bPla.classList.add('active');
+  }
+}
+
 // ==================== INICIALIZACIÓN ====================
 try {
   inicializarAsesor();
@@ -2300,7 +2891,12 @@ try {
   construirGeometriaBase();
   construirLotesUniformes();
   renderizarMapa();
+  initMapaSatelite();
   mostrarPantallaInicial();
+  const loteUrl = parseInt(new URLSearchParams(window.location.search).get('lote'), 10);
+  if (!isNaN(loteUrl) && loteUrl >= 1 && loteUrl <= 125) {
+    seleccionar(loteUrl, false);
+  }
   cargarDatosDesdeNube();
 } catch(e) {
   console.error("Error cargando el mapa:", e);
