@@ -730,34 +730,39 @@
   @media (max-width: 960px) {
     .promo-top-bar { display: none; }
     header {
-      position: relative; padding: 8px 12px; gap: 6px;
+      position: relative; padding: 7px 10px; gap: 6px; flex-wrap: nowrap;
     }
-    .brand-logo-svg { width: 32px; height: 32px; }
-    .brand h1 { font-size: 17px; }
+    .brand-wrap { gap: 8px; min-width: 0; }
+    .brand-logo-svg { width: 30px; height: 30px; }
+    .brand h1 { font-size: 16px; white-space: nowrap; }
     .brand h1 span { display: none; }
     .brand p, .brand-contact { display: none; }
     .toolbar {
-      width: 100%; flex-wrap: nowrap; overflow-x: auto; gap: 5px;
-      padding-bottom: 2px; -webkit-overflow-scrolling: touch; scrollbar-width: none;
+      flex-wrap: nowrap; gap: 5px; flex-shrink: 0;
     }
-    .toolbar::-webkit-scrollbar { display: none; }
+    /* En celular: dejar solo lo esencial sin tener que deslizar menús */
+    #btnGuide, #btnWeb, #btnAll, #btnPdf { display: none; }
     .toolbar .btn {
-      padding: 5px 10px; font-size: 11px; white-space: nowrap; flex-shrink: 0;
+      padding: 5px 10px; font-size: 11px; white-space: nowrap;
     }
     .legend-bar {
-      position: relative; flex-wrap: nowrap; overflow-x: auto; padding: 6px 10px; gap: 8px;
-      -webkit-overflow-scrolling: touch; scrollbar-width: none;
+      position: relative; flex-wrap: nowrap; justify-content: space-between;
+      padding: 6px 10px; gap: 6px; overflow: hidden;
     }
-    .legend-bar::-webkit-scrollbar { display: none; }
-    .leg-group {
-      flex-wrap: nowrap; gap: 6px; flex-shrink: 0;
-    }
-    .leg-item { white-space: nowrap; font-size: 10.8px; padding: 2px 6px; }
+    .leg-group { flex-wrap: nowrap; gap: 4px; min-width: 0; }
+    /* Ocultar ítems decorativos de leyenda en celular para que Satélite/Plano se vea siempre sin deslizar */
+    .leg-hide-mobile { display: none !important; }
+    .leg-item { white-space: nowrap; font-size: 10.5px; padding: 2px 5px; gap: 4px; }
+    .box-color { width: 11px; height: 11px; }
     .view-switch { flex-shrink: 0; }
-    .view-switch-btn { padding: 3px 9px; font-size: 10.5px; }
+    .view-switch-btn { padding: 4px 9px; font-size: 10.5px; }
     .map-wrapper { min-height: 0; }
     .sat-map-container, #leafletMap {
-      height: calc(100dvh - 142px); min-height: 430px;
+      height: calc(100dvh - 96px); min-height: 460px;
+    }
+    .map-tap-hint {
+      top: 10px; font-size: 10.5px; padding: 5px 11px; max-width: calc(100vw - 96px);
+      overflow: hidden; text-overflow: ellipsis;
     }
     .sat-controls-dock {
       bottom: 14px; left: 10px; gap: 5px;
@@ -765,8 +770,14 @@
     .sat-center-btn {
       padding: 6px 10px; font-size: 10.5px;
     }
+    #btnSatOpacity { display: none; }
     .mobile-panel-fab {
       bottom: 14px; right: 10px; padding: 8px 13px; font-size: 11.5px;
+    }
+    body.preview-open .sat-controls-dock,
+    body.preview-open .mobile-panel-fab,
+    body.preview-open .paula-fab {
+      display: none !important;
     }
     .paula-fab {
       bottom: 58px; left: 10px;
@@ -777,6 +788,68 @@
     .sat-project-pin {
       font-size: 10px; padding: 4px 10px;
     }
+  }
+
+
+  /* AVISO INTERACTIVO FLOTANTE SOBRE EL MAPA */
+  .map-tap-hint {
+    position: absolute; top: 12px; left: 50%; transform: translateX(-50%); z-index: 420;
+    background: rgba(15, 61, 83, 0.92); color: #FFFFFF; border: 1.5px solid var(--dorado);
+    padding: 6px 14px; border-radius: 999px; font-size: 11.2px; font-weight: 700;
+    box-shadow: 0 6px 18px rgba(11, 45, 62, 0.28); white-space: nowrap;
+    pointer-events: none; transition: opacity 0.25s ease;
+  }
+  .map-tap-hint.hidden { opacity: 0; }
+
+  /* MEDIDAS (m²) DENTRO DEL LOTE EN ZOOM CERCANO */
+  .sat-lot-label {
+    flex-direction: column !important;
+  }
+  .sat-lot-m2 {
+    font-size: 7.5px; font-weight: 700; opacity: 0.9; margin-top: 1px; display: none;
+  }
+  .sat-show-m2 .sat-lot-m2 { display: block; }
+
+  /* TARJETA COMPACTA DE VISTA PREVIA EN MÓVIL (NO TAPA EL MAPA) */
+  .mobile-lot-preview {
+    display: none; position: fixed; left: 10px; right: 10px; bottom: 12px; z-index: 495;
+    background: var(--blanco); border: 1.5px solid var(--dorado);
+    border-top: 4px solid var(--azul); border-radius: 14px; padding: 11px 13px;
+    box-shadow: 0 12px 32px rgba(11, 45, 62, 0.30);
+    animation: cardReveal 0.16s ease-out;
+  }
+  .mobile-lot-preview.open { display: block; }
+  .mlp-top {
+    display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 5px;
+  }
+  .mlp-title-wrap { display: flex; align-items: center; gap: 7px; }
+  .mlp-title-wrap b {
+    font-family: 'Cormorant Garamond', Georgia, serif; font-size: 19px; color: var(--azul); line-height: 1;
+  }
+  .mlp-pill {
+    font-size: 9.5px; font-weight: 800; color: #FFFFFF; padding: 2px 8px; border-radius: 999px;
+  }
+  .mlp-close {
+    background: var(--crema); border: 1px solid var(--borde); color: var(--azul);
+    width: 26px; height: 26px; border-radius: 50%; font-size: 13px; font-weight: 800;
+    cursor: pointer; display: inline-flex; align-items: center; justify-content: center;
+  }
+  .mlp-meta {
+    font-size: 11.5px; color: var(--texto-sec); margin-bottom: 9px; line-height: 1.35;
+  }
+  .mlp-meta b { color: var(--azul); }
+  .mlp-actions { display: flex; gap: 7px; align-items: center; }
+  .mlp-cta {
+    flex: 1; background: var(--dorado); color: var(--azul-oscuro); border: none;
+    border-radius: 999px; padding: 9px 14px; font-size: 12.5px; font-weight: 800;
+    cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  }
+  .mlp-cta-disabled {
+    flex: 1; background: var(--crema); color: var(--texto-sec); border: 1px solid var(--borde);
+    border-radius: 999px; padding: 8px 12px; font-size: 11.2px; font-weight: 700; text-align: center;
+  }
+  @media (min-width: 961px) {
+    .mobile-lot-preview { display: none !important; }
   }
 
   /* RESUMEN DE COTIZACIÓN SOLO PARA PDF / IMPRESIÓN */
@@ -889,9 +962,9 @@
         <div class="leg-item admin-only" data-filter="Vendido M.S." onclick="filtrar('Vendido M.S.')"><span class="box-color" style="background:#E6D6A8"></span> <span id="leg2">Vendidos M. S.</span></div>
         <div class="leg-item admin-only" data-filter="Reservado S/P" onclick="filtrar('Reservado S/P')"><span class="box-color" style="background:#9BC1D1"></span> <span id="leg3">Reservado S/P</span></div>
         <div class="leg-item admin-only" data-filter="Vendido" onclick="filtrar('Vendido')"><span class="box-color" style="background:#1E495E"></span> <span id="leg4Adm">Vendidos</span></div>
-        <div class="leg-item"><span class="box-color" style="background:#3B434A"></span> <span id="leg5">Adoquinada</span></div>
-        <div class="leg-item"><span class="box-color" style="background:#ECEAE4"></span> <span id="leg6">Compactada</span></div>
-        <div class="leg-item"><span class="box-color" style="background:#74966A"></span> <span id="leg7">Área Verde</span></div>
+        <div class="leg-item leg-hide-mobile"><span class="box-color" style="background:#3B434A"></span> <span id="leg5">Adoquinada</span></div>
+        <div class="leg-item leg-hide-mobile"><span class="box-color" style="background:#ECEAE4"></span> <span id="leg6">Compactada</span></div>
+        <div class="leg-item leg-hide-mobile"><span class="box-color" style="background:#74966A"></span> <span id="leg7">Área Verde</span></div>
       </div>
       <div class="view-switch" role="group" aria-label="Modo de mapa">
         <button type="button" class="view-switch-btn active" id="btnViewSat" onclick="cambiarVistaMapa('sat')">
@@ -908,6 +981,7 @@
     <div id="printQuoteSummary" class="print-quote-summary"></div>
     <div id="satMapContainer" class="sat-map-container">
       <div id="invLoadingPill" class="inv-loading-pill">Actualizando disponibilidad...</div>
+      <div id="mapTapHint" class="map-tap-hint">👆 Tocá cualquier lote crema para ver medidas y cotizar</div>
       <div id="leafletMap"></div>
       <div class="sat-controls-dock">
         <button type="button" class="sat-center-btn" id="btnCenterSat" onclick="centrarMapaSatelite()">
@@ -1029,6 +1103,7 @@
 </div>
 
 <div id="mapTooltip" class="map-tooltip" role="tooltip"></div>
+<div id="mobileLotPreview" class="mobile-lot-preview" role="region" aria-label="Vista previa de lote"></div>
 <button type="button" id="mobilePanelFab" class="mobile-panel-fab" onclick="abrirSheetMovil()">
   <svg class="ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
   <span id="mobileFabText">Buscar / Cotizar</span>
@@ -1296,6 +1371,7 @@ function actualizarTextosInterfaz() {
   const lvs = document.getElementById('lblViewSat'); if (lvs) lvs.innerText = idiomaActual==='es' ? 'Satélite' : 'Satellite';
   const lvp = document.getElementById('lblViewPlano'); if (lvp) lvp.innerText = idiomaActual==='es' ? 'Plano' : 'Plan';
   const lcs = document.getElementById('lblCenterSat'); if (lcs) lcs.innerText = idiomaActual==='es' ? 'Centrar en Mareas del Sur' : 'Center on Mareas del Sur';
+  const mth = document.getElementById('mapTapHint'); if (mth) mth.innerText = idiomaActual==='es' ? '👆 Tocá cualquier lote crema para ver medidas y cotizar' : '👆 Tap any cream lot to view size & quote';
   actualizarLabelTransparencia();
   actualizarContadores();
 
@@ -1976,8 +2052,10 @@ function seleccionar(id, hacerScroll=false) {
   actualizarResumenImpresion();
   actualizarEstilosSatelite();
   if (satMap && satLotLayers[l.id] && !hacerScroll && vistaMapa === 'sat') { satMap.panTo(satLotLayers[l.id].getBounds().getCenter(), { animate: true }); }
+  const tapHint = document.getElementById('mapTapHint');
+  if (tapHint) tapHint.classList.add('hidden');
   if (hacerScroll && window.innerWidth <= 960) {
-    abrirSheetMovil();
+    mostrarPreviewMovil(l);
   }
 }
 
@@ -2462,7 +2540,43 @@ function filtrar(tipo) {
 
 let filtroActual = 'todos';
 
+function mostrarPreviewMovil(l) {
+  const box = document.getElementById('mobileLotPreview');
+  if (!box || !l) return;
+  const ek = obtenerEstatusClave(l.id);
+  const disp = ek === 'Disponible';
+  const colorPill = disp ? '#1B7A4E' : (ek === 'Reservado S/P' ? '#4F839B' : (ek === 'Vendido M.S.' ? '#9E8340' : '#1E495E'));
+
+  box.innerHTML = `
+    <div class="mlp-top">
+      <div class="mlp-title-wrap">
+        <b>${idiomaActual==='es'?'LOTE':'LOT'} ${l.id}</b>
+        <span class="mlp-pill" style="background:${colorPill}">${esc(l.est.toUpperCase())}</span>
+      </div>
+      <button type="button" class="mlp-close" onclick="cerrarPreviewMovil()" aria-label="Cerrar">✕</button>
+    </div>
+    <div class="mlp-meta">
+      <b>${l.m2} m²</b> (${l.vrs2} vrs²) · <b>${l.rawDim} m</b> · ${esc(l.via)}
+    </div>
+    <div class="mlp-actions">
+      ${disp
+        ? `<button type="button" class="mlp-cta" onclick="abrirSheetMovil()">${idiomaActual==='es' ? `Ver precios y cotizar Lote ${l.id} →` : `View pricing & quote Lot ${l.id} →`}</button>`
+        : `<div class="mlp-cta-disabled">${idiomaActual==='es' ? 'No disponible · Tocá otro lote crema en el mapa' : 'Unavailable · Tap another cream lot on the map'}</div>`
+      }
+    </div>
+  `;
+  box.classList.add('open');
+  document.body.classList.add('preview-open');
+}
+
+function cerrarPreviewMovil() {
+  const box = document.getElementById('mobileLotPreview');
+  if (box) box.classList.remove('open');
+  document.body.classList.remove('preview-open');
+}
+
 function abrirSheetMovil() {
+  cerrarPreviewMovil();
   const sp = document.getElementById('sidePanel');
   const bd = document.getElementById('sheetBackdrop');
   if (sp) sp.classList.add('sheet-open');
@@ -2771,14 +2885,16 @@ function initMapaSatelite() {
       seleccionar(id, true);
     });
 
+    const lObj = lotes.find(x => x.id === id);
+    const m2Txt = lObj ? `${lObj.m2}m²` : '';
     const center = poly.getBounds().getCenter();
     const lbl = L.marker(center, {
       interactive: false,
       icon: L.divIcon({
         className: 'sat-lot-label',
-        html: String(id),
-        iconSize: [22, 12],
-        iconAnchor: [11, 6]
+        html: `<span>${id}</span><span class="sat-lot-m2">${m2Txt}</span>`,
+        iconSize: [34, 20],
+        iconAnchor: [17, 10]
       })
     }).addTo(satMap);
     satLotLabels[id] = lbl;
@@ -2886,7 +3002,8 @@ function initMapaSatelite() {
   addLocalPoi(11.28353, -85.87278, '★', 'TreeCasa Resort', [-6, 11]);
 
   satProjectBounds = L.latLngBounds(boundsPts);
-  satMap.fitBounds(satProjectBounds, { padding: [22, 22] });
+  satMap.fitBounds(satProjectBounds, { padding: [14, 14] });
+  if (satMap.getZoom() < 18) satMap.setZoom(18);
 
   // Pin elegante del proyecto visible al alejar el zoom (para ubicarse frente a la playa)
   const projectPin = L.marker([11.2446, -85.8345], {
@@ -2901,11 +3018,13 @@ function initMapaSatelite() {
 
   const syncLabelsZoom = () => {
     const cont = document.getElementById('satMapContainer');
+    const zm = satMap.getZoom();
     if (cont) {
-      cont.classList.toggle('sat-labels-hidden', satMap.getZoom() < 18);
-      cont.classList.toggle('sat-pin-hidden', satMap.getZoom() >= 17);
-      cont.classList.toggle('sat-acceso-hidden', satMap.getZoom() < 16);
-      cont.classList.toggle('sat-locales-hidden', satMap.getZoom() < 13);
+      cont.classList.toggle('sat-labels-hidden', zm < 17.5);
+      cont.classList.toggle('sat-show-m2', zm >= 19);
+      cont.classList.toggle('sat-pin-hidden', zm >= 17);
+      cont.classList.toggle('sat-acceso-hidden', zm < 16);
+      cont.classList.toggle('sat-locales-hidden', zm < 13);
     }
   };
   satMap.on('zoomstart', () => {
