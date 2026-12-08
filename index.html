@@ -717,6 +717,62 @@
     .sat-controls-dock { bottom: 68px; left: 14px; }
   }
 
+
+  /* INDICADOR SUTIL DE CARGA DE INVENTARIO */
+  .inv-loading-pill {
+    position: absolute; top: 12px; left: 50%; transform: translateX(-50%); z-index: 450;
+    background: var(--azul); color: #FFFFFF; border: 1.5px solid var(--dorado);
+    padding: 5px 14px; border-radius: 999px; font-size: 11px; font-weight: 700;
+    box-shadow: 0 6px 18px rgba(11, 45, 62, 0.3); display: none; align-items: center; gap: 6px;
+  }
+  .inv-loading-pill.show { display: inline-flex; }
+
+  @media (max-width: 960px) {
+    .promo-top-bar { display: none; }
+    header {
+      position: relative; padding: 8px 12px; gap: 6px;
+    }
+    .brand-logo-svg { width: 32px; height: 32px; }
+    .brand h1 { font-size: 17px; }
+    .brand h1 span { display: none; }
+    .brand p, .brand-contact { display: none; }
+    .toolbar {
+      width: 100%; flex-wrap: nowrap; overflow-x: auto; gap: 5px;
+      padding-bottom: 2px; -webkit-overflow-scrolling: touch; scrollbar-width: none;
+    }
+    .toolbar::-webkit-scrollbar { display: none; }
+    .toolbar .btn {
+      padding: 5px 10px; font-size: 11px; white-space: nowrap; flex-shrink: 0;
+    }
+    .legend-bar {
+      position: relative; flex-wrap: nowrap; overflow-x: auto; padding: 6px 10px; gap: 8px;
+      -webkit-overflow-scrolling: touch; scrollbar-width: none;
+    }
+    .legend-bar::-webkit-scrollbar { display: none; }
+    .leg-group {
+      flex-wrap: nowrap; gap: 6px; flex-shrink: 0;
+    }
+    .leg-item { white-space: nowrap; font-size: 10.8px; padding: 2px 6px; }
+    .view-switch { flex-shrink: 0; }
+    .view-switch-btn { padding: 3px 9px; font-size: 10.5px; }
+    .map-wrapper { min-height: 0; }
+    .sat-map-container, #leafletMap {
+      height: calc(100dvh - 142px); min-height: 430px;
+    }
+    .sat-controls-dock {
+      bottom: 14px; left: 10px; gap: 5px;
+    }
+    .sat-center-btn {
+      padding: 6px 10px; font-size: 10.5px;
+    }
+    .mobile-panel-fab {
+      bottom: 14px; right: 10px; padding: 8px 13px; font-size: 11.5px;
+    }
+    .paula-fab {
+      bottom: 58px; left: 10px;
+    }
+  }
+
   /* RESUMEN DE COTIZACIÓN SOLO PARA PDF / IMPRESIÓN */
   .print-quote-summary { display: none; }
   @media print {
@@ -845,6 +901,7 @@
 
     <div id="printQuoteSummary" class="print-quote-summary"></div>
     <div id="satMapContainer" class="sat-map-container">
+      <div id="invLoadingPill" class="inv-loading-pill">Actualizando disponibilidad...</div>
       <div id="leafletMap"></div>
       <div class="sat-controls-dock">
         <button type="button" class="sat-center-btn" id="btnCenterSat" onclick="centrarMapaSatelite()">
@@ -2288,9 +2345,14 @@ function enviarMensajePaula(textoChip) {
 }
 
 // ==================== NUBE Y ADMIN ====================
-function cargarDatosDesdeNube() {
+function cargarDatosDesdeNube(reintento) {
   if (!GOOGLE_SHEETS_URL) return;
   const warn = document.getElementById('invWarn');
+  const pill = document.getElementById('invLoadingPill');
+  if (pill) {
+    pill.innerText = idiomaActual === 'es' ? 'Actualizando disponibilidad...' : 'Refreshing availability...';
+    pill.classList.add('show');
+  }
   fetch(GOOGLE_SHEETS_URL)
     .then(response => response.json())
     .then(data => {
@@ -2298,13 +2360,21 @@ function cargarDatosDesdeNube() {
       if (data.asesores) { ASESORES = Object.assign(ASESORES, data.asesores); inicializarAsesor(); }
       if (data.inventario) {
         noDisponibles = Array.isArray(data.inventario.noDisponibles)
-          ? data.inventario.noDisponibles
-          : [...(data.inventario.vendMS || []), ...(data.inventario.resSP || []), ...(data.inventario.vendidosCerrados || [])];
+          ? data.inventario.noDisponibles.map(Number)
+          : [...(data.inventario.vendMS || []), ...(data.inventario.resSP || []), ...(data.inventario.vendidosCerrados || [])].map(Number);
         renderizarMapa();
       }
       if (warn) warn.style.display = 'none';
+      if (pill) pill.classList.remove('show');
       reintentarLeadsPendientes();
-    }).catch(() => { if (warn) warn.style.display = 'block'; });
+    }).catch(() => {
+      if (!reintento) {
+        setTimeout(() => cargarDatosDesdeNube(true), 1800);
+      } else {
+        if (pill) pill.classList.remove('show');
+        if (warn) warn.style.display = 'block';
+      }
+    });
 }
 
 let adminToken = "";
@@ -2743,7 +2813,7 @@ function initMapaSatelite() {
   costaneraLine.bindTooltip('<b>Carretera Costanera (NIC-76)</b><br><span style="color:#526772;">Conexión directa a 700m por calle adoquinada</span>', { sticky: true, className: 'mds-sat-tip' });
 
   // Conexión por Calle Adoquinada desde la Costanera hasta la entrada de Mareas del Sur
-  const accesoAdoqCoords = [[11.24195,-85.83555],[11.241886,-85.835398],[11.242202,-85.835601],[11.242456,-85.835737],[11.242579,-85.835793],[11.242717,-85.835849],[11.242987,-85.83591],[11.243407,-85.836021],[11.243585,-85.836119],[11.243697,-85.836249],[11.244105,-85.836772],[11.244563,-85.837173],[11.24476,-85.837425],[11.244827,-85.837573],[11.24484,-85.837819],[11.244823,-85.838357],[11.244857,-85.838782],[11.244923,-85.839612],[11.245004,-85.840906],[11.245001,-85.841197],[11.244945,-85.841574],[11.244863,-85.842117],[11.244826,-85.842367],[11.244671,-85.843239],[11.244526,-85.84409],[11.24448,-85.844367]];
+  const accesoAdoqCoords = [[11.24195,-85.83555],[11.242202,-85.835601],[11.242456,-85.835737],[11.242579,-85.835793],[11.242717,-85.835849],[11.242987,-85.83591],[11.243407,-85.836021],[11.243585,-85.836119],[11.243697,-85.836249],[11.244105,-85.836772],[11.244563,-85.837173],[11.24476,-85.837425],[11.244827,-85.837573],[11.24484,-85.837819],[11.244823,-85.838357],[11.244857,-85.838782],[11.244923,-85.839612],[11.245004,-85.840906],[11.245001,-85.841197],[11.244945,-85.841574],[11.244863,-85.842117],[11.244826,-85.842367],[11.244671,-85.843239],[11.244526,-85.84409],[11.24448,-85.844367]];
   L.polyline(accesoAdoqCoords, {
     color: '#FAF8F5',
     weight: 9,
