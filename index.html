@@ -771,6 +771,12 @@
     .paula-fab {
       bottom: 58px; left: 10px;
     }
+    .poi-pin, .poi-pin-local {
+      font-size: 9.2px; padding: 2px 7px;
+    }
+    .sat-project-pin {
+      font-size: 10px; padding: 4px 10px;
+    }
   }
 
   /* RESUMEN DE COTIZACIÓN SOLO PARA PDF / IMPRESIÓN */
@@ -2745,6 +2751,7 @@ function initMapaSatelite() {
     satLotLayers[id] = poly;
 
     poly.on('mouseover', () => {
+      if (window.innerWidth <= 960 || !window.matchMedia('(hover: hover)').matches) return;
       poly.setStyle(estiloPoligonoSatelite(id, true));
       const l = lotes.find(x => x.id === id);
       if (l) {
@@ -2760,6 +2767,7 @@ function initMapaSatelite() {
       poly.closeTooltip();
     });
     poly.on('click', () => {
+      poly.closeTooltip();
       seleccionar(id, true);
     });
 
@@ -2881,12 +2889,12 @@ function initMapaSatelite() {
   satMap.fitBounds(satProjectBounds, { padding: [22, 22] });
 
   // Pin elegante del proyecto visible al alejar el zoom (para ubicarse frente a la playa)
-  const projectPin = L.marker([11.2431, -85.8332], {
+  const projectPin = L.marker([11.2446, -85.8345], {
     icon: L.divIcon({
       className: '',
       html: '<div class="sat-project-pin"><span>★</span> MAREAS DEL SUR <span>· 2ª Etapa</span></div>',
       iconSize: [0, 0],
-      iconAnchor: [-8, 14]
+      iconAnchor: [90, 28]
     })
   }).addTo(satMap);
   projectPin.on('click', () => centrarMapaSatelite());
@@ -2900,6 +2908,11 @@ function initMapaSatelite() {
       cont.classList.toggle('sat-locales-hidden', satMap.getZoom() < 13);
     }
   };
+  satMap.on('zoomstart', () => {
+    const cont = document.getElementById('satMapContainer');
+    if (cont) cont.classList.add('sat-labels-hidden');
+    satMap.eachLayer(ly => { if (ly.closeTooltip) ly.closeTooltip(); });
+  });
   satMap.on('zoomend', syncLabelsZoom);
   syncLabelsZoom();
   actualizarEstilosSatelite();
