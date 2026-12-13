@@ -184,9 +184,16 @@
     background: var(--dorado-suave); color: var(--dorado-texto); border: 1px solid var(--dorado);
     border-radius: 999px; padding: 2px 8px; font-size: 10px; font-weight: 800; white-space: nowrap;
   }
+  .pdf-toggle-btn {
+    width: 100%; background: var(--blanco); color: var(--azul); border: 1.5px solid #CBD5DF;
+    border-radius: 9px; padding: 8px 10px; font-size: 11.4px; font-weight: 800; cursor: pointer;
+    display: flex; align-items: center; justify-content: center; gap: 6px; margin: 8px 0;
+    transition: all 0.14s ease;
+  }
+  .pdf-toggle-btn:hover { border-color: var(--azul); background: var(--dorado-suave); }
   .pdf-email-box {
     background: var(--blanco); border: 1px solid var(--borde); border-radius: 10px;
-    padding: 9px 10px; margin: 9px 0;
+    padding: 9px 10px; margin: 6px 0 9px 0;
   }
   .pdf-email-box label {
     display: block; font-size: 11px; font-weight: 800; color: var(--azul); margin-bottom: 6px;
@@ -206,14 +213,63 @@
   .btn-pdf-send:disabled { opacity: 0.65; cursor: not-allowed; }
   .pdf-sent-ok {
     background: #ECFDF5; border: 1px solid #A7F3D0; color: #166534;
-    border-radius: 9px; padding: 8px 10px; margin: 9px 0; font-size: 11.3px; line-height: 1.4;
+    border-radius: 9px; padding: 8px 10px; margin: 8px 0; font-size: 11.2px; line-height: 1.4;
     display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap;
   }
-  .pdf-sent-ok a { color: var(--azul); font-weight: 700; text-decoration: underline; font-size: 10.8px; }
+  .pdf-sent-ok a { color: var(--azul); font-weight: 700; text-decoration: underline; font-size: 10.6px; }
   .quote-flex-note {
-    font-size: 10.8px; color: var(--texto-sec); margin: 6px 0 8px 0; line-height: 1.4; text-align: center;
+    font-size: 10.7px; color: var(--texto-sec); margin: 6px 0 8px 0; line-height: 1.38; text-align: center;
   }
   .quote-flex-note b { color: var(--azul); }
+
+  /* DESLIZADOR DE PRIMA PERSONALIZADA (DESDE 15% OFICIAL) */
+  .prima-slider-box {
+    background: var(--blanco); border: 1px solid var(--borde); border-radius: 9px;
+    padding: 9px 11px; margin-bottom: 9px;
+  }
+  .prima-slider-top {
+    display: flex; justify-content: space-between; align-items: baseline; gap: 6px; margin-bottom: 5px;
+  }
+  .prima-slider-top span { font-size: 11px; font-weight: 700; color: var(--texto-sec); }
+  .prima-slider-val { font-size: 12.2px; font-weight: 900; color: var(--azul); }
+  .prima-slider-val small { font-weight: 700; color: var(--dorado-texto); font-size: 10.5px; }
+  .prima-range {
+    width: 100%; height: 6px; border-radius: 999px; accent-color: var(--azul);
+    cursor: pointer; margin: 2px 0 4px 0;
+  }
+  .prima-slider-scale {
+    display: flex; justify-content: space-between; font-size: 9.8px; color: var(--texto-sec); font-weight: 600;
+  }
+
+  /* TARJETA DE RESULTADO LIMPIA (SIN COLISIONES DE TEXTO) */
+  .calc-hero {
+    text-align: center; padding-bottom: 9px; margin-bottom: 9px; border-bottom: 1px dashed #E5E0D5;
+  }
+  .calc-hero-lbl { font-size: 10.8px; font-weight: 700; color: var(--texto-sec); text-transform: uppercase; letter-spacing: 0.4px; }
+  .calc-hero-amt { font-size: 22px; font-weight: 900; color: var(--azul); line-height: 1.15; margin-top: 2px; }
+  .calc-hero-amt small { font-size: 12px; font-weight: 700; color: var(--texto-sec); }
+  .calc-kpis { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; }
+  .calc-kpi {
+    background: var(--crema); border: 1px solid var(--borde); border-radius: 8px;
+    padding: 7px 8px; text-align: center;
+  }
+  .calc-kpi.gold { background: var(--dorado-suave); border-color: var(--dorado); }
+  .calc-kpi small { display: block; font-size: 9.8px; color: var(--texto-sec); font-weight: 700; margin-bottom: 2px; }
+  .calc-kpi b { display: block; font-size: 12.6px; color: var(--azul); font-weight: 900; line-height: 1.2; }
+  .calc-kpi.gold b { color: var(--dorado-texto); }
+  .calc-kpi em { display: block; font-style: normal; font-size: 9.3px; color: var(--texto-sec); margin-top: 1px; }
+  .calc-foot-line {
+    text-align: center; font-size: 10.3px; color: var(--texto-sec); margin-top: 8px; font-weight: 600;
+  }
+  .cash-save-pill {
+    display: inline-block; margin-top: 6px; background: #ECFDF5; border: 1px solid #A7F3D0;
+    color: #166534; font-size: 10.8px; font-weight: 800; padding: 3px 10px; border-radius: 999px;
+  }
+  .lot-meta-compact {
+    background: var(--crema); border: 1px solid var(--borde); border-radius: 8px;
+    padding: 7px 10px; margin-bottom: 8px; font-size: 11.2px; color: var(--texto-sec); line-height: 1.45;
+  }
+  .lot-meta-compact b { color: var(--azul); }
 
   /* MODAL FORMULARIO OFICIAL DE RESERVA + BAUCHER IA */
   .res-modal-card {
@@ -352,13 +408,13 @@
   .status-pill {
     padding: 4px 11px; border-radius: 999px; font-size: 10.5px; font-weight: 800; color: #FFFFFF; letter-spacing: 0.3px;
   }
-  .card-body { padding: 15px; }
-  .stats-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 11px; }
+  .card-body { padding: 13px; }
+  .stats-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; margin-bottom: 8px; }
   .stat {
-    background: var(--crema); padding: 9px 10px; border-radius: 8px; border: 1px solid var(--borde);
+    background: var(--crema); padding: 7px 9px; border-radius: 8px; border: 1px solid var(--borde);
   }
-  .stat small { display: block; font-size: 10.5px; color: var(--texto-sec); margin-bottom: 2px; }
-  .stat b { font-size: 13.5px; color: var(--azul); }
+  .stat small { display: block; font-size: 10px; color: var(--texto-sec); margin-bottom: 1px; }
+  .stat b { font-size: 13px; color: var(--azul); }
 
   .cert-box {
     background: #F4F8F5; border: 1px solid #D3E4D8; border-left: 3.5px solid var(--verde-wa);
@@ -379,15 +435,15 @@
 
   /* 4 BOTONES INTERACTIVOS DE FINANCIAMIENTO */
   .plan-grid {
-    display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 10px;
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin: 8px 0 10px 0;
   }
   .plan-btn {
     position: relative; background: var(--blanco); border: 1.5px solid #CBD5DF; border-radius: 9px;
-    padding: 9px 4px; text-align: center; cursor: pointer; transition: all 0.15s ease;
+    padding: 12px 3px 8px 3px; text-align: center; cursor: pointer; transition: all 0.15s ease;
     display: flex; flex-direction: column; align-items: center; justify-content: center;
   }
-  .plan-btn b { font-size: 11.5px; color: var(--azul); line-height: 1.1; }
-  .plan-btn small { font-size: 9.5px; color: var(--texto-sec); margin-top: 2px; font-weight: 600; }
+  .plan-btn b { font-size: 11.3px; color: var(--azul); line-height: 1.15; }
+  .plan-btn small { font-size: 9.3px; color: var(--texto-sec); margin-top: 2px; font-weight: 600; }
   .plan-btn:hover { border-color: var(--azul); background: var(--dorado-suave); }
   .plan-btn.active {
     background: var(--azul); border-color: var(--azul); box-shadow: 0 3px 10px rgba(15,61,83,0.18);
@@ -395,8 +451,10 @@
   .plan-btn.active b { color: #FFFFFF; }
   .plan-btn.active small { color: var(--dorado); }
   .pop-badge {
-    position: absolute; top: -8px; background: var(--dorado); color: var(--azul-oscuro);
-    font-size: 8px; font-weight: 900; padding: 1px 6px; border-radius: 999px; text-transform: uppercase;
+    position: absolute; top: -9px; left: 50%; transform: translateX(-50%);
+    background: var(--dorado); color: var(--azul-oscuro);
+    font-size: 7.5px; font-weight: 900; padding: 2px 6px; border-radius: 999px;
+    text-transform: uppercase; white-space: nowrap; letter-spacing: 0.25px; line-height: 1.1;
   }
 
   .input-error {
@@ -407,10 +465,10 @@
   }
 
   .calc-results {
-    background: var(--blanco); border: 1px solid var(--borde); border-radius: 9px; padding: 11px; margin: 9px 0; font-size: 11.6px;
+    background: var(--blanco); border: 1px solid var(--borde); border-radius: 10px; padding: 11px; margin: 8px 0; font-size: 11.6px;
   }
-  .calc-results div { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
-  .calc-results div:last-child { margin-bottom: 0; }
+  .calc-results .calc-row-staff { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 6px; }
+  .calc-results .calc-row-staff:last-child { margin-bottom: 0; }
   .calc-note {
     font-size: 10.8px; color: var(--texto-sec); line-height: 1.4; margin-bottom: 10px;
     background: var(--dorado-suave); border-left: 3px solid var(--dorado); padding: 8px 10px; border-radius: 6px;
@@ -740,7 +798,7 @@
     width: 100%; height: 100%; min-height: 460px; z-index: 1;
   }
   .sat-controls-dock {
-    position: absolute; bottom: 18px; left: 16px; z-index: 400;
+    position: absolute; top: 12px; left: 54px; z-index: 400;
     display: flex; gap: 8px; flex-wrap: wrap; align-items: center;
   }
   .sat-center-btn {
@@ -921,7 +979,7 @@
       overflow: hidden; text-overflow: ellipsis;
     }
     .sat-controls-dock {
-      bottom: 14px; left: 10px; gap: 5px;
+      top: auto; bottom: 14px; left: 10px; gap: 5px;
     }
     .sat-center-btn {
       padding: 6px 10px; font-size: 10.5px;
@@ -1884,13 +1942,35 @@ function obtenerPreciosLote(id) {
 function calcularPlan(l, plan) {
   const precios = obtenerPreciosLote(l.id);
   if (!precios) return null;
-  if (plan === 'contado') return { contado: true, total: precios.contado };
+  if (plan === 'contado') {
+    const ahorro = precios.m36 ? Math.max(0, precios.m36 - precios.contado) : 0;
+    return { contado: true, total: precios.contado, ahorro };
+  }
   const meses = parseInt(plan.replace('m', ''), 10);
   const total = precios[plan];
-  const permitidas = (rolActual === 'admin' || rolActual === 'vendedor') ? [10, 15, 20, 30] : [15, 20, 30];
-  const pct = permitidas.includes(primaPctSeleccionada) ? primaPctSeleccionada : 15;
-  const prima = total * (pct / 100);
-  return { contado: false, meses, total, prima, primaPct: pct, cuota: (total - prima) / meses };
+  const esStaff = (rolActual === 'admin' || rolActual === 'vendedor');
+  if (esStaff) {
+    const pct = [10, 15, 20, 30].includes(primaPctSeleccionada) ? primaPctSeleccionada : 15;
+    const prima = total * (pct / 100);
+    return { contado: false, meses, total, prima, primaPct: pct, cuota: (total - prima) / meses };
+  }
+  // Público: piso mínimo estricto 15%, personalizable hasta 50% con el deslizador
+  const minPrima = total * 0.15;
+  const maxPrima = total * 0.50;
+  let prima = (primaPersonalizadaUSD !== null && Number.isFinite(primaPersonalizadaUSD))
+    ? Math.max(minPrima, Math.min(maxPrima, primaPersonalizadaUSD))
+    : minPrima;
+  const pctReal = Math.round((prima / total) * 100);
+  return {
+    contado: false,
+    meses,
+    total,
+    prima,
+    primaPct: Math.max(15, pctReal),
+    minPrima,
+    maxPrima,
+    cuota: (total - prima) / meses
+  };
 }
 
 let nombreClientePersistente = "";
@@ -1903,6 +1983,7 @@ let cotizacionesUsadas = 0;
 let cotizacionesMax = 3;
 let lotesCotizadosPublicos = [];
 let pdfEnviadosLotes = {};
+let primaPersonalizadaUSD = null;
 
 function inicializarAsesor() {
   try {
@@ -2312,9 +2393,10 @@ function mostrarPantallaInicial() {
 }
 
 function seleccionar(id, hacerScroll=false) {
-  if(!id) { loteActualId = null; mostrarPantallaInicial(); return; }
+  if(!id) { loteActualId = null; primaPersonalizadaUSD = null; mostrarPantallaInicial(); return; }
   const l = lotes.find(x => x.id == id);
   if(!l) return;
+  if (loteActualId !== l.id) primaPersonalizadaUSD = null;
   loteActualId = l.id;
   document.querySelectorAll('.lote').forEach(e => e.classList.remove('selected'));
   const el = document.getElementById('lot-' + id);
@@ -2345,7 +2427,7 @@ function seleccionar(id, hacerScroll=false) {
               <b>12 Meses</b><small>1 Año</small>
             </button>
             <button type="button" class="plan-btn ${planSeleccionado==='contado'?'active':''}" id="btnPlan-contado" onclick="seleccionarPlan('contado', ${l.id})">
-              <span class="pop-badge pop-badge-cash">Mejor precio</span><b>Contado</b><small>Directo</small>
+              <span class="pop-badge pop-badge-cash">Ahorro</span><b>Contado</b><small>Directo</small>
             </button>
           </div>
           <div class="prima-row" id="primaRow" style="display:${planSeleccionado==='contado'?'none':'flex'};">
@@ -2443,16 +2525,25 @@ function seleccionar(id, hacerScroll=false) {
         const pdfBoxHTML = correoPdfEnviado
           ? `<div class="pdf-sent-ok">
                <span><b>✓ ${idiomaActual==='es'?'PDF oficial enviado a':'Official PDF sent to'}</b> ${esc(correoPdfEnviado)}</span>
-               <a href="javascript:void(0)" onclick="resetPdfLote(${l.id})">${idiomaActual==='es'?'Enviar a otro correo':'Send to another email'}</a>
+               <a href="javascript:void(0)" onclick="resetPdfLote(${l.id})">${idiomaActual==='es'?'Otro correo':'Another email'}</a>
              </div>`
-          : `<div class="pdf-email-box">
-               <label for="pdfEmailInput">📄 ${idiomaActual==='es'?'Recibir esta cotización oficial en PDF por correo:':'Receive this official quote as a PDF by email:'}</label>
+          : `<button type="button" class="pdf-toggle-btn" id="btnTogglePdf" onclick="toggleCajaPdf()">
+               <span>📄 ${idiomaActual==='es'?'Recibir esta cotización oficial en PDF por correo':'Receive this official quote as a PDF by email'}</span>
+             </button>
+             <div class="pdf-email-box" id="pdfEmailBox" style="display:none;">
+               <label for="pdfEmailInput">${idiomaActual==='es'?'Escribí tu correo para enviarte el PDF al instante:':'Enter your email to receive the PDF instantly:'}</label>
                <div class="pdf-email-row">
                  <input type="email" id="pdfEmailInput" value="${esc(emailClientePersistente)}" placeholder="${idiomaActual==='es'?'Tu correo electrónico...':'Your email address...'}">
                  <button type="button" class="btn-pdf-send" id="btnEnviarPdf" onclick="enviarCotizacionPdf(${l.id})">${idiomaActual==='es'?'Enviar PDF':'Send PDF'}</button>
                </div>
                <div id="pdfEmailMsg" style="font-size:10.8px; margin-top:5px; display:none;"></div>
              </div>`;
+
+        const calcInit = calcularPlan(l, planSeleccionado === 'contado' ? 'm36' : planSeleccionado);
+        const minP = calcInit && calcInit.minPrima ? Math.ceil(calcInit.minPrima) : 2000;
+        const maxP = calcInit && calcInit.maxPrima ? Math.floor(calcInit.maxPrima) : 8000;
+        const curP = calcInit && calcInit.prima ? Math.round(calcInit.prima) : minP;
+        const curPct = calcInit && calcInit.primaPct ? calcInit.primaPct : 15;
 
         seccionCotizador = `
           <div class="calc-box">
@@ -2474,27 +2565,30 @@ function seleccionar(id, hacerScroll=false) {
                 <small>${idiomaActual==='es'?'1 Año':'1 Yr'}</small>
               </button>
               <button type="button" class="plan-btn ${planSeleccionado==='contado'?'active':''}" id="btnPlan-contado" onclick="seleccionarPlan('contado', ${l.id})">
-                <span class="pop-badge pop-badge-cash">${idiomaActual==='es'?'Mejor precio':'Best price'}</span>
+                <span class="pop-badge pop-badge-cash">${idiomaActual==='es'?'Ahorro':'Save'}</span>
                 <b>${idiomaActual==='es'?'Contado':'Cash'}</b>
                 <small>${idiomaActual==='es'?'Directo':'Direct'}</small>
               </button>
             </div>
 
-            <div class="prima-row" id="primaRow" style="display:${planSeleccionado==='contado'?'none':'flex'};">
-              <span>${idiomaActual==='es'?'Prima:':'Down:'}</span>
-              <div class="prima-pills">
-                <button type="button" class="prima-btn ${(primaPctSeleccionada!==20 && primaPctSeleccionada!==30)?'active':''}" id="btnPrima-15" onclick="seleccionarPrima(15, ${l.id})">15%</button>
-                <button type="button" class="prima-btn ${primaPctSeleccionada===20?'active':''}" id="btnPrima-20" onclick="seleccionarPrima(20, ${l.id})">20%</button>
-                <button type="button" class="prima-btn ${primaPctSeleccionada===30?'active':''}" id="btnPrima-30" onclick="seleccionarPrima(30, ${l.id})">30%</button>
+            <div class="calc-results" id="calcResults"></div>
+
+            <div class="prima-slider-box" id="primaSliderBox" style="display:${planSeleccionado==='contado'?'none':'block'};">
+              <div class="prima-slider-top">
+                <span>${idiomaActual==='es'?'Personalizá tu prima para bajar la cuota:':'Adjust down payment to lower monthly:'}</span>
+                <span class="prima-slider-val" id="primaSliderVal">$${curP.toLocaleString()} <small>(${curPct}%)</small></span>
+              </div>
+              <input type="range" class="prima-range" id="primaRange" min="${minP}" max="${maxP}" step="50" value="${curP}" oninput="actualizarPrimaSlider(this.value, ${l.id})">
+              <div class="prima-slider-scale">
+                <span id="primaScaleMin">${idiomaActual==='es'?'Mín. 15%':'Min 15%'}: $${minP.toLocaleString()}</span>
+                <span id="primaScaleMax">50%: $${maxP.toLocaleString()}</span>
               </div>
             </div>
 
-            <div class="calc-results" id="calcResults"></div>
-
             <div class="quote-flex-note">
               ${idiomaActual==='es'
-                ? '¿Buscás un plan de prima a tu medida? <b>Escribinos por WhatsApp</b> y tu asesor revisa opciones con vos.'
-                : 'Looking for a tailored down payment plan? <b>Message us on WhatsApp</b> to review options with your advisor.'}
+                ? '¿Buscás un plan de prima diferente? <b>Escribinos por WhatsApp</b> y tu asesor revisa opciones con vos.'
+                : 'Looking for a different down payment plan? <b>Message us on WhatsApp</b> to review tailored options.'}
             </div>
 
             ${pdfBoxHTML}
@@ -2551,7 +2645,7 @@ function seleccionar(id, hacerScroll=false) {
                 <b>12 ${idiomaActual==='es'?'Meses':'Mo'}</b><small>${idiomaActual==='es'?'1 Año':'1 Yr'}</small>
               </button>
               <button type="button" class="plan-btn ${planSeleccionado==='contado'?'active':''}" id="btnPlan-contado" onclick="seleccionarPlan('contado', ${l.id})">
-                <span class="pop-badge pop-badge-cash">${idiomaActual==='es'?'Mejor precio':'Best price'}</span><b>${idiomaActual==='es'?'Contado':'Cash'}</b><small>${idiomaActual==='es'?'Directo':'Direct'}</small>
+                <span class="pop-badge pop-badge-cash">${idiomaActual==='es'?'Ahorro':'Save'}</span><b>${idiomaActual==='es'?'Contado':'Cash'}</b><small>${idiomaActual==='es'?'Directo':'Direct'}</small>
               </button>
             </div>
             ${citaHTML}
@@ -2593,23 +2687,15 @@ function seleccionar(id, hacerScroll=false) {
           <div class="stat"><small>${idiomaActual==='es'?'Largo (Fondo)':'Depth'}</small><b>${l.fondo}</b></div>
         </div>
 
-        <div style="display:flex; gap:6px; flex-wrap:wrap; margin-bottom:10px;">
-          <span class="chip-info">${ICO_PIN} ${idiomaActual==='es'?'700m Costanera':'700m Coastal Hwy'}</span>
-          <span class="chip-info">${ICO_PIN} ${idiomaActual==='es'?'3 min Remanso':'3 min Remanso Beach'}</span>
-          <span class="chip-info">${ICO_PIN} ${idiomaActual==='es'?'7 min Centro de San Juan del Sur':'7 min San Juan del Sur Center'}</span>
+        <div class="lot-meta-compact">
+          <div><b>${idiomaActual==='es'?'Acceso:':'Access:'}</b> ${l.via}</div>
+          <div><b>${idiomaActual==='es'?'Servicios:':'Utilities:'}</b> ${idiomaActual==='es'?'Agua y luz proyectados a 31 meses':'Water & power projected in 31 months'}</div>
         </div>
-
-        <div class="cert-box">
-          <b>${ICO_CHECK} ${idiomaActual==='es'?'Certeza Jurídica:':'Legal Certainty:'}</b> ${idiomaActual==='es'?'Documentación y permisos al día. Escritura inscrita, libertad de gravamen y permisos de la alcaldía.':'Documentation and permits fully up to date. Registered deed, unencumbered title, and municipal permits.'}
-        </div>
-
-        <p style="font-size:11.8px;margin-bottom:4px;color:#526772;"><b style="color:#0F3D53;">• ${idiomaActual==='es'?'Acceso Vial:':'Road Access:'}</b> ${l.via}</p>
-        <p style="font-size:11.8px;margin-bottom:6px;color:#526772;"><b style="color:#0F3D53;">• ${idiomaActual==='es'?'Entrega de Servicios:':'Services Delivery:'}</b> ${idiomaActual==='es'?'Proyectada a 31 meses (Agua y Luz)':'Projected in 31 months (Water & Power)'}</p>
-        <div style="display:flex; gap:6px; margin-bottom:8px;">
-          <a class="btn-gmaps" style="margin-top:0; flex:1;" href="https://www.google.com/maps/dir/?api=1&destination=11.24206,-85.83557" target="_blank" rel="noopener">
+        <div style="display:flex; gap:6px; margin-bottom:6px;">
+          <a class="btn-gmaps" style="margin-top:0; flex:1; padding:6px 8px; font-size:11px;" href="https://www.google.com/maps/dir/?api=1&destination=11.24206,-85.83557" target="_blank" rel="noopener">
             ${ICO_PIN} ${idiomaActual==='es'?'Cómo llegar (Maps)':'Directions (Maps)'}
           </a>
-          <button type="button" class="btn-gmaps" style="margin-top:0; flex:1;" onclick="abrirModalLegal()">
+          <button type="button" class="btn-gmaps" style="margin-top:0; flex:1; padding:6px 8px; font-size:11px;" onclick="abrirModalLegal()">
             ${ICO_CHECK} ${idiomaActual==='es'?'Respaldo Legal':'Legal Info'}
           </button>
         </div>
@@ -2641,18 +2727,65 @@ function seleccionar(id, hacerScroll=false) {
 
 function seleccionarPlan(plan, id) {
   planSeleccionado = plan;
+  primaPersonalizadaUSD = null;
   ['m36','m24','m12','contado'].forEach(p => {
     const b = document.getElementById('btnPlan-' + p);
     if (b) b.classList.toggle('active', p === plan);
   });
   const pr = document.getElementById('primaRow');
   if (pr) pr.style.display = plan === 'contado' ? 'none' : 'flex';
+  const psb = document.getElementById('primaSliderBox');
+  if (psb) psb.style.display = plan === 'contado' ? 'none' : 'block';
   const bs = document.getElementById('budgetSection');
   if (bs) bs.style.display = plan === 'contado' ? 'none' : 'block';
   if (rolActual === 'admin' || rolActual === 'vendedor' || (usuarioDesbloqueado && obtenerPreciosLote(id))) {
+    sincronizarSliderPrima(id);
     calcularCuota(id);
   }
   actualizarResumenImpresion();
+}
+
+function sincronizarSliderPrima(id) {
+  const slider = document.getElementById('primaRange');
+  if (!slider || planSeleccionado === 'contado') return;
+  const l = lotes.find(x => x.id == id);
+  const calc = l ? calcularPlan(l, planSeleccionado) : null;
+  if (!calc || calc.contado || !calc.minPrima) return;
+  const minP = Math.ceil(calc.minPrima);
+  const maxP = Math.floor(calc.maxPrima);
+  const curP = Math.round(calc.prima);
+  slider.min = minP;
+  slider.max = maxP;
+  slider.value = curP;
+  const valEl = document.getElementById('primaSliderVal');
+  if (valEl) valEl.innerHTML = `$${curP.toLocaleString()} <small>(${calc.primaPct}%)</small>`;
+  const minEl = document.getElementById('primaScaleMin');
+  if (minEl) minEl.innerText = `${idiomaActual==='es'?'Mín. 15%':'Min 15%'}: $${minP.toLocaleString()}`;
+  const maxEl = document.getElementById('primaScaleMax');
+  if (maxEl) maxEl.innerText = `50%: $${maxP.toLocaleString()}`;
+}
+
+function actualizarPrimaSlider(val, id) {
+  primaPersonalizadaUSD = Number(val);
+  const l = lotes.find(x => x.id == id);
+  const calc = l ? calcularPlan(l, planSeleccionado) : null;
+  if (calc && !calc.contado) {
+    const valEl = document.getElementById('primaSliderVal');
+    if (valEl) valEl.innerHTML = `$${Math.round(calc.prima).toLocaleString()} <small>(${calc.primaPct}%)</small>`;
+  }
+  calcularCuota(id);
+  actualizarResumenImpresion();
+}
+
+function toggleCajaPdf() {
+  const box = document.getElementById('pdfEmailBox');
+  if (!box) return;
+  const abrir = (box.style.display === 'none' || !box.style.display);
+  box.style.display = abrir ? 'block' : 'none';
+  if (abrir) {
+    const inp = document.getElementById('pdfEmailInput');
+    if (inp) setTimeout(() => inp.focus(), 60);
+  }
 }
 
 function seleccionarPrima(pct, id) {
@@ -2929,28 +3062,49 @@ function calcularCuota(id) {
 
   const calc = calcularPlan(l, planSeleccionado);
   if (!calc) {
-    resDiv.innerHTML = `<div><span>${idiomaActual==='es'?'Precios no disponibles. Recargá e intentá de nuevo.':'Prices unavailable. Reload and try again.'}</span></div>`;
+    resDiv.innerHTML = `<div style="text-align:center;color:var(--texto-sec);">${idiomaActual==='es'?'Precios no disponibles. Recargá e intentá de nuevo.':'Prices unavailable. Reload and try again.'}</div>`;
     return;
   }
 
   if (calc.contado) {
+    const ahorroHTML = calc.ahorro > 0
+      ? `<div class="cash-save-pill">✦ ${idiomaActual==='es' ? `Ahorrás $${calc.ahorro.toLocaleString()} USD vs. 36 meses` : `Save $${calc.ahorro.toLocaleString()} USD vs. 36 mo`}</div>`
+      : '';
     resDiv.innerHTML = `
-      <div><span>${idiomaActual==='es'?'Modalidad:':'Plan:'}</span> <b>${idiomaActual==='es'?'Pago Directo de Contado':'Direct Cash Payment'}</b></div>
-      <div><span>${idiomaActual==='es'?'Precio de Contado:':'Cash Price:'}</span> <b style="color:var(--azul); font-size:16px;">$${calc.total.toLocaleString()} USD</b></div>
-      <div style="border-top:1px dashed #E5E0D5; padding-top:6px; margin-top:4px;">
-        <span>${idiomaActual==='es'?'Reserva para congelar lote:':'Reservation to lock lot:'}</span>
-        <b style="color:#7C652B;">$250 USD (${idiomaActual==='es'?'abona al precio':'applies to price'})</b>
+      <div class="calc-hero" style="border-bottom:none; padding-bottom:2px; margin-bottom:8px;">
+        <div class="calc-hero-lbl">${idiomaActual==='es'?'Precio Directo de Contado':'Direct Cash Price'}</div>
+        <div class="calc-hero-amt">$${calc.total.toLocaleString()} <small>USD</small></div>
+        ${ahorroHTML}
+      </div>
+      <div class="calc-kpi gold">
+        <small>${idiomaActual==='es'?'Apartá hoy este lote con':'Lock this lot today with'}</small>
+        <b>$250 USD</b>
+        <em>${idiomaActual==='es'?'100% abonables al precio total':'100% applied toward total price'}</em>
       </div>
     `;
   } else {
+    const esPrimaCustom = !(rolActual === 'admin' || rolActual === 'vendedor') && primaPersonalizadaUSD !== null;
+    const primaLabel = idiomaActual==='es'
+      ? (esPrimaCustom ? `Tu Prima (${calc.primaPct}%)` : `Prima (${calc.primaPct}%)`)
+      : (esPrimaCustom ? `Your Down (${calc.primaPct}%)` : `Down (${calc.primaPct}%)`);
     resDiv.innerHTML = `
-      <div style="padding-bottom:7px; border-bottom:1px dashed #E5E0D5; margin-bottom:7px;">
-        <span style="font-weight:700; color:var(--azul);">${idiomaActual==='es'?'Cuota Mensual ('+calc.meses+'m):':'Monthly Payment ('+calc.meses+'m):'}</span>
-        <b style="color:var(--azul); font-size:16.5px; font-weight:900;">$${calc.cuota.toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2})} / ${idiomaActual==='es'?'mes':'mo'}</b>
+      <div class="calc-hero">
+        <div class="calc-hero-lbl">${idiomaActual==='es' ? `Cuota Mensual · ${calc.meses} Meses` : `Monthly Payment · ${calc.meses} Months`}</div>
+        <div class="calc-hero-amt">$${calc.cuota.toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2})} <small>/ ${idiomaActual==='es'?'mes':'mo'}</small></div>
       </div>
-      <div><span>${idiomaActual==='es'?`Prima (${calc.primaPct}%):`:`Down Payment (${calc.primaPct}%):`}</span> <b style="color:var(--azul);">$${calc.prima.toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2})} USD</b></div>
-      <div><span>${idiomaActual==='es'?'Precio Total Financiado:':'Total Financed Price:'}</span> <b style="color:var(--texto-sec);">$${calc.total.toLocaleString()} USD</b></div>
-      <div><span>${idiomaActual==='es'?'Reserva para congelar lote:':'Reservation to lock lot:'}</span> <b style="color:#7C652B;">$250 USD (${idiomaActual==='es'?'abona a tu prima':'applies to down'})</b></div>
+      <div class="calc-kpis">
+        <div class="calc-kpi">
+          <small>${primaLabel}</small>
+          <b>$${calc.prima.toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2})}</b>
+          <em>USD</em>
+        </div>
+        <div class="calc-kpi gold">
+          <small>${idiomaActual==='es'?'Apartá hoy con':'Lock today with'}</small>
+          <b>$250 USD</b>
+          <em>${idiomaActual==='es'?'abona a tu prima':'applied to down'}</em>
+        </div>
+      </div>
+      <div class="calc-foot-line">${idiomaActual==='es' ? `Precio financiado: $${calc.total.toLocaleString()} USD · Crédito directo sin bancos` : `Financed price: $${calc.total.toLocaleString()} USD · Direct financing`}</div>
     `;
   }
 }
