@@ -285,6 +285,42 @@
     letter-spacing: 0.7px; text-transform: uppercase; padding: 6px 12px;
     border-radius: 7px; margin: 12px 0 8px 0; text-align: center;
   }
+  .proc-card {
+    background: var(--crema); border: 1.5px solid var(--dorado); border-radius: 12px;
+    padding: 12px; margin-top: 10px; font-size: 11.6px; color: var(--texto);
+  }
+  .proc-stepper {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; margin-bottom: 10px;
+  }
+  .proc-step {
+    background: var(--blanco); border: 1px solid #CBD5DF; border-radius: 8px;
+    padding: 6px 4px; text-align: center; font-size: 10px; font-weight: 700; color: var(--texto-sec); line-height: 1.25;
+  }
+  .proc-step.done { background: #ECFDF5; border-color: #86EFAC; color: #166534; }
+  .proc-step.active { background: var(--dorado-suave); border-color: var(--dorado); color: var(--azul); font-weight: 800; }
+  .proc-info-box {
+    background: var(--blanco); border: 1px solid var(--borde); border-radius: 8px;
+    padding: 9px 10px; margin-bottom: 9px; line-height: 1.5; font-size: 11.4px;
+  }
+  .proc-info-box b { color: var(--azul); }
+  .promo-chips {
+    display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 10px;
+  }
+  .promo-chip {
+    background: var(--blanco); border: 1.5px solid #CBD5DF; color: var(--azul);
+    border-radius: 999px; padding: 5px 10px; font-size: 10.8px; font-weight: 800;
+    cursor: pointer; transition: all 0.14s ease;
+  }
+  .promo-chip:hover { border-color: var(--azul); background: var(--dorado-suave); }
+  .promo-chip.active { background: var(--azul); color: #FFFFFF; border-color: var(--azul); }
+  .lotes-pill-preview {
+    display: flex; flex-wrap: wrap; gap: 5px; align-items: center; margin-top: 6px;
+    font-size: 11px; font-weight: 700; color: var(--azul);
+  }
+  .lote-mini-pill {
+    background: var(--azul); color: #FFFFFF; padding: 2px 8px; border-radius: 999px; font-size: 10.5px; font-weight: 800;
+  }
+  .lote-mini-pill.warn { background: #B91C1C; }
   .res-sec-bar:first-child { margin-top: 0; }
   .res-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
   @media (max-width: 560px) { .res-grid-2 { grid-template-columns: 1fr; } }
@@ -1436,8 +1472,8 @@
   <div class="res-modal-card">
     <div class="legal-head">
       <div>
-        <h3 id="resModalTitle">Formulario Oficial de Reserva — Lote</h3>
-        <small id="resModalSub">MAREAS DEL SUR · ENVÍO AUTOMÁTICO DE PDF A SUNSETVENTAS2@GMAIL.COM</small>
+        <h3 id="resModalTitle">Proceso 1: Reserva Rápida — Lote</h3>
+        <small id="resModalSub">MAREAS DEL SUR · SOLO DATOS INDISPENSABLES + BAUCHER IA</small>
       </div>
       <button type="button" class="entrada-close-x" style="position:static;" onclick="cerrarModalReserva()" aria-label="Cerrar">✕</button>
     </div>
@@ -1445,17 +1481,24 @@
       <div class="res-sec-bar">1. Comprobante / Baucher de Depósito <span id="baucherReqLbl">(Obligatorio)</span></div>
       <div class="baucher-drop">
         <p style="font-size:11.4px; color:var(--texto-sec); margin-bottom:8px; line-height:1.4;" id="baucherHint">
-          Adjuntá la foto o captura del depósito/transferencia a <b>Alejandro Castillo</b> o <b>José de la Jara</b> (mín. $250 USD). La IA lo verificará automáticamente.
+          Adjuntá la captura del depósito a <b>Alejandro Castillo</b> o <b>José de la Jara</b> (mín. $250 por lote). Si el baucher es por varios lotes (ej. $750 = 3 lotes), la IA los valida juntos.
         </p>
         <input type="file" id="resBaucherFile" accept="image/*" onchange="procesarArchivoBaucher(this)" style="font-size:11.5px; max-width:100%;">
         <div id="resBaucherInfo" style="font-size:11px; color:var(--azul); font-weight:700; margin-top:5px;"></div>
         <img id="resBaucherPreview" class="baucher-preview" alt="Vista previa del baucher">
       </div>
 
-      <div class="res-sec-bar">2. Información Indispensable del Cliente</div>
+      <div class="res-sec-bar">2. Lote(s) que cubre este Baucher</div>
+      <div class="res-field">
+        <label for="resLotesExtra">¿Este mismo baucher cubre lotes adicionales? <span style="font-weight:600; color:var(--texto-sec);">(Opcional)</span></label>
+        <input type="text" id="resLotesExtra" placeholder="Ej. 9, 14 (dejá vacío si es solo 1 lote)" oninput="actualizarPreviewLotesReserva()">
+        <div id="resLotesPreview" class="lotes-pill-preview"></div>
+      </div>
+
+      <div class="res-sec-bar">3. Datos Indispensables del Cliente</div>
       <div class="res-field">
         <label for="resNombre">Nombre completo del cliente <span style="color:#B91C1C;">*</span></label>
-        <input type="text" id="resNombre" placeholder="Ej. Carlos Alberto Mendoza">
+        <input type="text" id="resNombre" placeholder="Ej. Félix Pedro Chavarría">
       </div>
       <div class="res-grid-2">
         <div class="res-field">
@@ -1472,53 +1515,16 @@
       </div>
       <div class="res-field">
         <label for="resNumDoc">No. Cédula / Pasaporte <span style="color:#B91C1C;">*</span></label>
-        <input type="text" id="resNumDoc" placeholder="Ej. 001-150490-0012X">
+        <input type="text" id="resNumDoc" placeholder="Ej. 454-190485-0000B">
+      </div>
+      <div class="res-field">
+        <label for="resComentarios">Nota breve <span style="font-weight:600; color:var(--texto-sec);">(Opcional — ej. plan de interés)</span></label>
+        <input type="text" id="resComentarios" placeholder="Ej. Cliente quiere evaluar promo 22 meses o 48 meses">
       </div>
 
-      <div class="res-sec-bar">3. Información del Lote (Autocompletada y editable)</div>
-      <div class="res-grid-2">
-        <div class="res-field"><label for="resFecha">Fecha</label><input type="date" id="resFecha"></div>
-        <div class="res-field"><label for="resPlazo">Plazo</label><input type="text" id="resPlazo"></div>
-        <div class="res-field"><label for="resPrecio">Precio</label><input type="text" id="resPrecio"></div>
-        <div class="res-field"><label for="resPrima">Prima</label><input type="text" id="resPrima"></div>
-        <div class="res-field"><label for="resRestante">Restante</label><input type="text" id="resRestante"></div>
-        <div class="res-field"><label for="resCuota">Cuota Mensual Estimada</label><input type="text" id="resCuota"></div>
-        <div class="res-field"><label for="resMontoReserva">Monto de la Reserva</label><input type="text" id="resMontoReserva" value="$250 USD"></div>
-        <div class="res-field"><label for="resFechaFirma">Fecha Firma Promesa/Venta (Opcional)</label><input type="date" id="resFechaFirma"></div>
+      <div class="quote-privacy-box" style="margin-top:8px;">
+        <b>Proceso por Etapas:</b> Aquí solo congelás el lote como <b>Reservado S/P</b> sin amarrar un plan todavía. El precio y financiamiento final se definen aparte en el <b>Proceso 2</b>.
       </div>
-
-      <details class="res-opt-details">
-        <summary><span>+ Campos Opcionales (Cliente, Pagador e Info Comercial)</span><span style="font-size:10.5px; color:var(--dorado-texto);">Opcional</span></summary>
-        <div style="margin-top:10px;">
-          <div class="res-grid-2">
-            <div class="res-field"><label for="resEstadoCivil">Estado Civil</label><input type="text" id="resEstadoCivil" placeholder="Soltero / Casado..."></div>
-            <div class="res-field"><label for="resConyuge">Nombre del Cónyuge (si aplica)</label><input type="text" id="resConyuge"></div>
-            <div class="res-field"><label for="resCiudad">Ciudad</label><input type="text" id="resCiudad"></div>
-            <div class="res-field"><label for="resPais">País de Residencia</label><input type="text" id="resPais"></div>
-            <div class="res-field"><label for="resOcupacion">Ocupación / Profesión</label><input type="text" id="resOcupacion"></div>
-            <div class="res-field"><label for="resCorreo">Correo electrónico</label><input type="email" id="resCorreo"></div>
-          </div>
-          <div class="res-field"><label for="resPagador">Nombre de quien realizará los pagos (si es otra persona)</label><input type="text" id="resPagador" placeholder="Dejar vacío si es el mismo cliente o lo extrae el baucher"></div>
-          <div class="res-grid-2">
-            <div class="res-field"><label for="resCedulaPagador">Cédula del pagador</label><input type="text" id="resCedulaPagador"></div>
-            <div class="res-field"><label for="resNumCuenta">No. de Cuenta</label><input type="text" id="resNumCuenta"></div>
-          </div>
-          <div class="res-grid-2">
-            <div class="res-field">
-              <label for="resOrigen">¿Dónde nos encontró?</label>
-              <select id="resOrigen">
-                <option value="">-- Seleccionar --</option>
-                <option value="Facebook">Facebook</option>
-                <option value="Instagram">Instagram</option>
-                <option value="Tik Tok">Tik Tok</option>
-                <option value="Recomendado">Recomendado</option>
-              </select>
-            </div>
-            <div class="res-field"><label for="resRecomendadoPor">Si es recomendado, ¿quién?</label><input type="text" id="resRecomendadoPor"></div>
-          </div>
-          <div class="res-field"><label for="resComentarios">Comentarios adicionales</label><textarea id="resComentarios" rows="2"></textarea></div>
-        </div>
-      </details>
 
       <div id="resStatusMsg" class="res-status-msg"></div>
 
@@ -1526,6 +1532,127 @@
         <button type="button" class="btn btn-outline" style="padding:11px; justify-content:center;" onclick="cerrarModalReserva()">Cancelar</button>
         <button type="button" class="btn btn-sand" id="btnEnviarReserva" style="padding:11px; justify-content:center; font-weight:800;" onclick="enviarFormularioReserva()">
           Verificar y Confirmar Reserva
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL PROCESO 2: PLAN DE FINANCIAMIENTO MANUAL Y FORMALIZACIÓN -->
+<div class="modal-overlay" id="planModal" role="dialog" aria-modal="true" onclick="if(event.target===this) cerrarModalPlan()">
+  <div class="res-modal-card">
+    <div class="legal-head">
+      <div>
+        <h3 id="planModalTitle">Proceso 2: Plan de Financiamiento — Lote</h3>
+        <small>MAREAS DEL SUR · PLAN MANUAL FLEXIBLE + PDF OFICIAL COMPLETO</small>
+      </div>
+      <button type="button" class="entrada-close-x" style="position:static;" onclick="cerrarModalPlan()" aria-label="Cerrar">✕</button>
+    </div>
+    <div class="res-modal-body">
+      <div class="res-sec-bar">1. Cliente de la Reserva</div>
+      <div class="res-grid-2">
+        <div class="res-field"><label for="planNombre">Nombre completo <span style="color:#B91C1C;">*</span></label><input type="text" id="planNombre"></div>
+        <div class="res-field"><label for="planCelular">Celular / WhatsApp</label><input type="tel" id="planCelular"></div>
+        <div class="res-field">
+          <label for="planTipoDoc">Tipo documento</label>
+          <select id="planTipoDoc"><option value="Cédula">Cédula</option><option value="Pasaporte">Pasaporte</option></select>
+        </div>
+        <div class="res-field"><label for="planNumDoc">No. Cédula / Pasaporte</label><input type="text" id="planNumDoc"></div>
+      </div>
+
+      <div class="res-sec-bar">2. Plan de Financiamiento Acordado (100% Manual y Editable)</div>
+      <div style="font-size:10.8px; color:var(--texto-sec); margin-bottom:6px; font-weight:600;">Atajos rápidos (opcionales — podés editar cualquier monto o plazo a mano):</div>
+      <div class="promo-chips" id="promoChips">
+        <button type="button" class="promo-chip" onclick="aplicarAtajoPlan('contado')">Contado</button>
+        <button type="button" class="promo-chip" onclick="aplicarAtajoPlan('m12')">12 meses</button>
+        <button type="button" class="promo-chip" onclick="aplicarAtajoPlan('m24')">24 meses</button>
+        <button type="button" class="promo-chip" onclick="aplicarAtajoPlan('m36')">36 meses</button>
+        <button type="button" class="promo-chip" onclick="aplicarAtajoPlan('m48')">48 meses</button>
+        <button type="button" class="promo-chip" onclick="aplicarAtajoPlan('promo22')">Promo 22m (Contado)</button>
+        <button type="button" class="promo-chip" onclick="aplicarAtajoPlan('manual')">Plan Libre</button>
+      </div>
+
+      <div class="res-grid-2">
+        <div class="res-field">
+          <label for="planPlazo">Modalidad / Plazo acordado <span style="color:#B91C1C;">*</span></label>
+          <input type="text" id="planPlazo" placeholder="Ej. 48 meses, Promo 22m contado...">
+        </div>
+        <div class="res-field">
+          <label for="planMesesCalc">No. meses (solo para autocalcular cuota)</label>
+          <input type="number" id="planMesesCalc" min="0" max="120" placeholder="Ej. 22, 36, 48 (0 = Contado)" oninput="recalcularPlanManual()">
+        </div>
+        <div class="res-field">
+          <label for="planPrecio">Precio acordado (USD) <span style="color:#B91C1C;">*</span></label>
+          <input type="text" id="planPrecio" placeholder="Ej. 18619" oninput="recalcularPlanManual()">
+        </div>
+        <div class="res-field">
+          <label for="planPrima">Prima acordada (USD)</label>
+          <input type="text" id="planPrima" placeholder="Ej. 2500" oninput="recalcularPlanManual()">
+        </div>
+        <div class="res-field">
+          <label for="planRestante">Restante (Editable)</label>
+          <input type="text" id="planRestante" placeholder="Se calcula automático">
+        </div>
+        <div class="res-field">
+          <label for="planCuota">Cuota Mensual (Editable)</label>
+          <input type="text" id="planCuota" placeholder="Se calcula automático">
+        </div>
+        <div class="res-field">
+          <label for="planMontoReserva">Monto de Reserva aplicado</label>
+          <input type="text" id="planMontoReserva" value="$250 USD">
+        </div>
+        <div class="res-field">
+          <label for="planFechaFirma">Fecha Firma Promesa/Venta</label>
+          <input type="date" id="planFechaFirma">
+        </div>
+      </div>
+
+      <details class="res-opt-details">
+        <summary><span>+ Datos Complementarios para el PDF Oficial (Opcional)</span><span style="font-size:10.5px; color:var(--dorado-texto);">Opcional</span></summary>
+        <div style="margin-top:10px;">
+          <div class="res-grid-2">
+            <div class="res-field"><label for="planEstadoCivil">Estado Civil</label><input type="text" id="planEstadoCivil" placeholder="Soltero / Casado..."></div>
+            <div class="res-field"><label for="planConyuge">Nombre del Cónyuge</label><input type="text" id="planConyuge"></div>
+            <div class="res-field"><label for="planCiudad">Ciudad</label><input type="text" id="planCiudad"></div>
+            <div class="res-field"><label for="planPais">País de Residencia</label><input type="text" id="planPais"></div>
+            <div class="res-field"><label for="planOcupacion">Ocupación / Profesión</label><input type="text" id="planOcupacion"></div>
+            <div class="res-field"><label for="planCorreo">Correo electrónico</label><input type="email" id="planCorreo"></div>
+          </div>
+          <div class="res-field"><label for="planPagador">Nombre de quien realizará los pagos</label><input type="text" id="planPagador" placeholder="Si es distinto al cliente"></div>
+          <div class="res-grid-2">
+            <div class="res-field"><label for="planCedulaPagador">Cédula del pagador</label><input type="text" id="planCedulaPagador"></div>
+            <div class="res-field"><label for="planNumCuenta">No. de Cuenta</label><input type="text" id="planNumCuenta"></div>
+          </div>
+          <div class="res-grid-2">
+            <div class="res-field">
+              <label for="planOrigen">¿Dónde nos encontró?</label>
+              <select id="planOrigen">
+                <option value="">-- Seleccionar --</option>
+                <option value="Facebook">Facebook</option>
+                <option value="Instagram">Instagram</option>
+                <option value="Tik Tok">Tik Tok</option>
+                <option value="Recomendado">Recomendado</option>
+              </select>
+            </div>
+            <div class="res-field"><label for="planRecomendadoPor">Recomendado por</label><input type="text" id="planRecomendadoPor"></div>
+          </div>
+          <div class="res-field"><label for="planComentarios">Comentarios / Acuerdos especiales</label><textarea id="planComentarios" rows="2"></textarea></div>
+        </div>
+      </details>
+
+      <div id="planAdminVendidoWrap" style="display:none; background:#F4EFE1; border:1px solid var(--dorado); border-radius:8px; padding:9px 11px; margin-top:10px;">
+        <label style="display:flex; align-items:center; gap:8px; font-size:11.6px; font-weight:800; color:var(--azul); cursor:pointer;">
+          <input type="checkbox" id="planPasarVendidoMS" style="width:16px; height:16px; accent-color:var(--azul);">
+          <span>Proceso 3 (Solo Admin): Pasar este lote a "Vendido M.S." al guardar</span>
+        </label>
+      </div>
+
+      <div id="planStatusMsg" class="res-status-msg"></div>
+
+      <div style="display:grid; grid-template-columns:1fr 2fr; gap:8px; margin-top:10px;">
+        <button type="button" class="btn btn-outline" style="padding:11px; justify-content:center;" onclick="cerrarModalPlan()">Cancelar</button>
+        <button type="button" class="btn btn-sand" id="btnGuardarPlan" style="padding:11px; justify-content:center; font-weight:800;" onclick="enviarFormularioPlan()">
+          Guardar Plan y Enviar PDF Oficial
         </button>
       </div>
     </div>
@@ -2444,7 +2571,7 @@ function seleccionar(id, hacerScroll=false) {
             ${WA_ICON_SVG} <span>Copiar Cotización para WhatsApp</span>
           </button>
           <button type="button" class="btn btn-sand" style="width:100%; padding:11px; justify-content:center; font-weight:800; font-size:12.5px;" onclick="abrirModalReserva(${l.id})">
-            📋 Reservar Lote (Formulario PDF + Baucher)
+            📋 Proceso 1: Registrar Reserva (Baucher + Cliente)
           </button>
         </div>
       `;
@@ -2658,6 +2785,44 @@ function seleccionar(id, hacerScroll=false) {
         `;
       }
     }
+  } else if (esStaff && (ekSel === "Reservado S/P" || ekSel === "Vendido M.S.")) {
+    const rInfo = reservasStaff[l.id] || null;
+    const planDefinido = !!(rInfo && rInfo.precio && rInfo.precio.indexOf('Por definir') === -1 && rInfo.plazo && rInfo.plazo.indexOf('Por definir') === -1);
+    const yaVendido = (ekSel === "Vendido M.S.");
+    seccionCotizador = `
+      <div class="proc-card">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+          <b style="color:var(--azul); font-size:12.2px;">Seguimiento de Proceso — Lote ${l.id}</b>
+          <span class="quote-quota-pill">${rolActual === 'admin' ? 'ADMIN' : 'VENDEDOR'}</span>
+        </div>
+        <div class="proc-stepper">
+          <div class="proc-step done">✓ 1. Reserva<br><small>Confirmada</small></div>
+          <div class="proc-step ${planDefinido ? 'done' : 'active'}">${planDefinido ? '✓' : '●'} 2. Plan<br><small>${planDefinido ? 'Definido' : 'Pendiente'}</small></div>
+          <div class="proc-step ${yaVendido ? 'done' : ''}">${yaVendido ? '✓' : '○'} 3. Cierre<br><small>${yaVendido ? 'Vendido M.S.' : 'Por firmar'}</small></div>
+        </div>
+        ${rInfo ? `
+          <div class="proc-info-box">
+            <div><b>Cliente:</b> ${esc(rInfo.nombre)} ${rInfo.celular ? `(${esc(rInfo.celular)})` : ''}</div>
+            ${rInfo.numDoc ? `<div><b>${esc(rInfo.tipoDoc || 'Doc')}:</b> ${esc(rInfo.numDoc)}</div>` : ''}
+            ${rInfo.referenciaIA ? `<div><b>Baucher:</b> Ref. ${esc(rInfo.referenciaIA)}${rInfo.bancoMontoIA ? ` · ${esc(rInfo.bancoMontoIA)}` : ''}</div>` : ''}
+            ${planDefinido ? `
+              <div style="margin-top:6px; padding-top:6px; border-top:1px dashed var(--borde);">
+                <div><b>Plan:</b> ${esc(rInfo.plazo)} · <b>Precio:</b> ${esc(rInfo.precio)}</div>
+                <div><b>Prima:</b> ${esc(rInfo.prima)} · <b>Cuota:</b> ${esc(rInfo.cuotaMensual)}</div>
+                ${rInfo.fechaFirma ? `<div><b>Firma:</b> ${esc(rInfo.fechaFirma)}</div>` : ''}
+              </div>
+            ` : `<div style="margin-top:6px; color:var(--dorado-texto); font-weight:800;">⏳ Plan de financiamiento aún pendiente de definir.</div>`}
+          </div>
+        ` : `
+          <div class="proc-info-box" style="color:var(--texto-sec);">
+            Este lote figura como <b>${esc(ekSel)}</b> en inventario (sin expediente en el nuevo sistema aún). Podés registrar su plan y expediente oficial aquí abajo.
+          </div>
+        `}
+        <button type="button" class="btn btn-sand" style="width:100%; padding:11px; justify-content:center; font-weight:800; font-size:12.5px;" onclick="abrirModalPlan(${l.id})">
+          📝 Proceso 2: ${planDefinido ? 'Editar Plan de Financiamiento / PDF' : 'Definir Plan de Financiamiento (Manual)'}
+        </button>
+      </div>
+    `;
   } else {
     seccionCotizador = `
       <div style="background:#F9F7F3; border:1px solid #E5E0D5; color:#526772; padding:12px; border-radius:10px; font-size:11.8px; margin-top:10px; text-align:center;">
@@ -3519,6 +3684,7 @@ function activarAdmin() {
       rolActual = res.role;
       esAdmin = true; // activa 4 colores reales en mapa para staff
       if (res.precios) tablaPrecios = res.precios;
+      if (res.reservas) reservasStaff = res.reservas;
       if (res.inventarioAdmin) {
         adminVendMS = res.inventarioAdmin.vendMS || [];
         adminResSP = res.inventarioAdmin.resSP || [];
@@ -3547,10 +3713,50 @@ function activarAdmin() {
   }).catch(() => alert(idiomaActual==='es' ? "No se pudo verificar la clave." : "Could not verify password."));
 }
 
-// ==================== FORMULARIO OFICIAL DE RESERVA + BAUCHER IA ====================
+// ==================== PROCESO 1 (RESERVA RÁPIDA MULTI-LOTE) Y PROCESO 2 (PLAN MANUAL) ====================
+let reservasStaff = {};
 let reservaLoteId = null;
+let planLoteId = null;
 let baucherBase64Data = "";
 let baucherMimeType = "image/jpeg";
+
+function obtenerLotesFormularioReserva() {
+  const lista = [];
+  const vistos = new Set();
+  const add = (n) => {
+    const num = parseInt(n, 10);
+    if (!isNaN(num) && num >= 1 && num <= 125 && !vistos.has(num)) {
+      vistos.add(num);
+      lista.push(num);
+    }
+  };
+  if (reservaLoteId) add(reservaLoteId);
+  const extra = (document.getElementById('resLotesExtra')?.value || '').trim();
+  if (extra) {
+    extra.split(/[\s,;yY&\/+-]+/).forEach(add);
+  }
+  return lista.slice(0, 10);
+}
+
+function actualizarPreviewLotesReserva() {
+  const lista = obtenerLotesFormularioReserva();
+  const box = document.getElementById('resLotesPreview');
+  const btn = document.getElementById('btnEnviarReserva');
+  if (box) {
+    const minUSD = lista.length * 250;
+    const pills = lista.map(n => {
+      const ek = obtenerEstatusClave(n);
+      const ocupado = (ek !== 'Disponible' && rolActual !== 'admin');
+      return `<span class="lote-mini-pill ${ocupado ? 'warn' : ''}">Lote ${n}${ocupado ? ' (Ocupado)' : ''}</span>`;
+    }).join('');
+    box.innerHTML = pills + `<span style="color:var(--dorado-texto); margin-left:4px;">· Mín. baucher: $${minUSD.toLocaleString()} USD</span>`;
+  }
+  if (btn && !btn.disabled) {
+    btn.innerText = lista.length > 1
+      ? `Verificar y Reservar ${lista.length} Lotes`
+      : 'Verificar y Confirmar Reserva';
+  }
+}
 
 function abrirModalReserva(id) {
   if (rolActual !== 'admin' && rolActual !== 'vendedor') return;
@@ -3560,28 +3766,13 @@ function abrirModalReserva(id) {
   baucherBase64Data = "";
   baucherMimeType = "image/jpeg";
 
-  document.getElementById('resModalTitle').innerText = `Formulario Oficial de Reserva — Lote ${l.id}`;
+  document.getElementById('resModalTitle').innerText = `Proceso 1: Reserva Rápida — Lote ${l.id}`;
   document.getElementById('baucherReqLbl').innerText = rolActual === 'admin' ? '(Opcional para Admin)' : '(Obligatorio)';
-  document.getElementById('resFecha').value = new Date().toISOString().split('T')[0];
-
-  const calc = calcularPlan(l, planSeleccionado);
-  if (calc) {
-    if (calc.contado) {
-      document.getElementById('resPlazo').value = 'Contado';
-      document.getElementById('resPrecio').value = '$' + calc.total.toLocaleString() + ' USD';
-      document.getElementById('resPrima').value = 'Contado';
-      document.getElementById('resRestante').value = '$0 USD';
-      document.getElementById('resCuota').value = 'N/A';
-    } else {
-      const rest = calc.total - calc.prima;
-      document.getElementById('resPlazo').value = calc.meses + ' meses';
-      document.getElementById('resPrecio').value = '$' + calc.total.toLocaleString() + ' USD';
-      document.getElementById('resPrima').value = '$' + calc.prima.toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2}) + ' (' + calc.primaPct + '%)';
-      document.getElementById('resRestante').value = '$' + rest.toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2}) + ' USD';
-      document.getElementById('resCuota').value = '$' + calc.cuota.toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2}) + ' / mes';
-    }
-  }
-  document.getElementById('resMontoReserva').value = '$250 USD';
+  ['resLotesExtra', 'resNombre', 'resCelular', 'resNumDoc', 'resComentarios'].forEach(fid => {
+    const el = document.getElementById(fid);
+    if (el) el.value = '';
+  });
+  document.getElementById('resTipoDoc').value = 'Cédula';
   document.getElementById('resBaucherFile').value = '';
   document.getElementById('resBaucherInfo').innerText = '';
   const prev = document.getElementById('resBaucherPreview');
@@ -3589,7 +3780,8 @@ function abrirModalReserva(id) {
   const st = document.getElementById('resStatusMsg');
   if (st) { st.className = 'res-status-msg'; st.innerText = ''; }
   const btn = document.getElementById('btnEnviarReserva');
-  if (btn) { btn.disabled = false; btn.innerText = 'Verificar y Confirmar Reserva'; }
+  if (btn) btn.disabled = false;
+  actualizarPreviewLotesReserva();
 
   document.getElementById('reservaModal').classList.add('open');
 }
@@ -3640,89 +3832,289 @@ function enviarFormularioReserva() {
   const btn = document.getElementById('btnEnviarReserva');
   const val = (id) => (document.getElementById(id) ? document.getElementById(id).value.trim() : '');
 
+  const listaLotes = obtenerLotesFormularioReserva();
   const nombre = val('resNombre');
   const celular = val('resCelular');
   const tipoDoc = val('resTipoDoc');
   const numDoc = val('resNumDoc');
 
-  if (nombre.length < 3 || celular.replace(/\D/g, '').length < 8 || numDoc.length < 4) {
+  if (!listaLotes.length || nombre.length < 3 || celular.replace(/\D/g, '').length < 8 || numDoc.length < 4) {
     st.className = 'res-status-msg err';
     st.innerText = 'Completá los campos obligatorios: Nombre completo, Celular (mín. 8 dígitos) y No. de Cédula/Pasaporte.';
     return;
   }
-  if (rolActual !== 'admin' && !baucherBase64Data) {
-    st.className = 'res-status-msg err';
-    st.innerText = 'Debés adjuntar la foto o captura del baucher de depósito/transferencia para reservar.';
-    return;
+  if (rolActual !== 'admin') {
+    const ocupados = listaLotes.filter(n => obtenerEstatusClave(n) !== 'Disponible');
+    if (ocupados.length) {
+      st.className = 'res-status-msg err';
+      st.innerText = `Los siguientes lotes ya no están disponibles: ${ocupados.map(n => 'Lote ' + n).join(', ')}.`;
+      return;
+    }
+    if (!baucherBase64Data) {
+      st.className = 'res-status-msg err';
+      st.innerText = 'Debés adjuntar la captura del baucher de depósito/transferencia para reservar.';
+      return;
+    }
   }
 
   btn.disabled = true;
-  btn.innerText = baucherBase64Data ? 'Verificando baucher con IA...' : 'Generando PDF y reservando...';
+  btn.innerText = baucherBase64Data ? 'Verificando baucher con IA...' : 'Reservando lote(s)...';
   st.className = 'res-status-msg info';
   st.innerText = baucherBase64Data
-    ? 'Analizando comprobante con Gemini Visión (verificando cuenta de Alejandro Castillo / José de la Jara, monto y duplicados)...'
-    : 'Generando Formulario Oficial en PDF y enviando a sunsetventas2@gmail.com...';
+    ? `Analizando comprobante con IA para ${listaLotes.length} lote(s) (mín. $${(listaLotes.length * 250).toLocaleString()} USD a Alejandro Castillo / José de la Jara)...`
+    : `Generando Constancia de Reserva en PDF para ${listaLotes.length} lote(s)...`;
 
   postApiRaw({
-      action: "submit_reserva",
-      token: adminToken,
-      lote: reservaLoteId,
-      fecha: val('resFecha'),
-      nombre: nombre,
-      celular: celular,
-      tipoDoc: tipoDoc,
-      numDoc: numDoc,
-      estadoCivil: val('resEstadoCivil'),
-      conyuge: val('resConyuge'),
-      ciudad: val('resCiudad'),
-      pais: val('resPais'),
-      ocupacion: val('resOcupacion'),
-      correo: val('resCorreo'),
-      precio: val('resPrecio'),
-      prima: val('resPrima'),
-      restante: val('resRestante'),
-      plazo: val('resPlazo'),
-      cuotaMensual: val('resCuota'),
-      montoReserva: val('resMontoReserva'),
-      fechaFirma: val('resFechaFirma'),
-      pagador: val('resPagador'),
-      cedulaPagador: val('resCedulaPagador'),
-      numCuenta: val('resNumCuenta'),
-      origen: val('resOrigen'),
-      recomendadoPor: val('resRecomendadoPor'),
-      comentarios: val('resComentarios'),
-      baucherBase64: baucherBase64Data,
-      baucherMime: baucherMimeType
-    }).then(res => {
+    action: "submit_reserva",
+    token: adminToken,
+    lote: reservaLoteId,
+    lotes: listaLotes,
+    nombre: nombre,
+    celular: celular,
+    tipoDoc: tipoDoc,
+    numDoc: numDoc,
+    comentarios: val('resComentarios'),
+    baucherBase64: baucherBase64Data,
+    baucherMime: baucherMimeType
+  }).then(res => {
     if (res && res.status === 'success') {
-      const id = reservaLoteId;
-      noDisponibles = noDisponibles.filter(x => x !== id);
-      adminVendMS = adminVendMS.filter(x => x !== id);
-      adminResSP = adminResSP.filter(x => x !== id);
-      adminVendidos = adminVendidos.filter(x => x !== id);
-      noDisponibles.push(id);
-      adminResSP.push(id);
+      const lotesOk = Array.isArray(res.lotes) && res.lotes.length ? res.lotes : listaLotes;
+      lotesOk.forEach(id => {
+        noDisponibles = noDisponibles.filter(x => x !== id);
+        adminVendMS = adminVendMS.filter(x => x !== id);
+        adminResSP = adminResSP.filter(x => x !== id);
+        adminVendidos = adminVendidos.filter(x => x !== id);
+        noDisponibles.push(id);
+        adminResSP.push(id);
+      });
+      if (res.reservas) {
+        Object.keys(res.reservas).forEach(k => { reservasStaff[Number(k)] = res.reservas[k]; });
+      }
       renderizarMapa();
-      seleccionar(id, false);
+      seleccionar(reservaLoteId, false);
 
       const iaTxt = res.verificacionIA
         ? ` (${res.verificacionIA.banco} · ${res.verificacionIA.monto} · Receptor: ${res.verificacionIA.receptor})`
         : '';
       st.className = 'res-status-msg ok';
-      st.innerText = `✓ ¡Lote ${id} reservado con éxito! PDF oficial enviado a sunsetventas2@gmail.com.${iaTxt}`;
+      st.innerText = `✓ ¡${lotesOk.length > 1 ? 'Lotes ' + lotesOk.join(', ') + ' reservados' : 'Lote ' + lotesOk[0] + ' reservado'} (Proceso 1)! Constancia PDF enviada a sunsetventas2@gmail.com.${iaTxt}`;
       btn.innerText = 'Reserva Confirmada ✓';
-      setTimeout(() => cerrarModalReserva(), 2600);
+      setTimeout(() => cerrarModalReserva(), 2800);
     } else {
       st.className = 'res-status-msg err';
       st.innerText = (res && res.reason) ? ('Rechazado: ' + res.reason) : 'No se pudo completar la reserva. Verificá los datos o tu conexión.';
       btn.disabled = false;
-      btn.innerText = 'Reintentar Verificación';
+      actualizarPreviewLotesReserva();
     }
   }).catch(() => {
     st.className = 'res-status-msg err';
     st.innerText = 'Error de conexión al verificar el baucher. Intentá de nuevo.';
     btn.disabled = false;
-    btn.innerText = 'Reintentar Verificación';
+    actualizarPreviewLotesReserva();
+  });
+}
+
+// ---------- PROCESO 2: PLAN DE FINANCIAMIENTO MANUAL Y FLEXIBLE ----------
+function abrirModalPlan(id) {
+  if (rolActual !== 'admin' && rolActual !== 'vendedor') return;
+  const l = lotes.find(x => x.id == id);
+  if (!l) return;
+  planLoteId = l.id;
+  const r = reservasStaff[l.id] || {};
+
+  document.getElementById('planModalTitle').innerText = `Proceso 2: Plan de Financiamiento — Lote ${l.id}`;
+  const setVal = (fid, v) => { const el = document.getElementById(fid); if (el) el.value = v || ''; };
+
+  setVal('planNombre', r.nombre);
+  setVal('planCelular', r.celular);
+  setVal('planTipoDoc', r.tipoDoc || 'Cédula');
+  setVal('planNumDoc', r.numDoc);
+
+  const esPendiente = (s) => !s || String(s).indexOf('Por definir') !== -1;
+  setVal('planPlazo', esPendiente(r.plazo) ? '' : r.plazo);
+  setVal('planMesesCalc', '');
+  setVal('planPrecio', esPendiente(r.precio) ? '' : r.precio);
+  setVal('planPrima', esPendiente(r.prima) ? '' : r.prima);
+  setVal('planRestante', esPendiente(r.restante) ? '' : r.restante);
+  setVal('planCuota', esPendiente(r.cuotaMensual) ? '' : r.cuotaMensual);
+  setVal('planMontoReserva', r.montoReserva || '$250 USD');
+  setVal('planFechaFirma', r.fechaFirma);
+
+  setVal('planEstadoCivil', r.estadoCivil);
+  setVal('planConyuge', r.conyuge);
+  setVal('planCiudad', r.ciudad);
+  setVal('planPais', r.pais);
+  setVal('planOcupacion', r.ocupacion);
+  setVal('planCorreo', r.correo);
+  setVal('planPagador', r.pagador);
+  setVal('planCedulaPagador', r.cedulaPagador);
+  setVal('planNumCuenta', r.numCuenta);
+  setVal('planOrigen', r.origen);
+  setVal('planRecomendadoPor', r.recomendadoPor);
+  setVal('planComentarios', r.comentarios);
+
+  const admWrap = document.getElementById('planAdminVendidoWrap');
+  const admChk = document.getElementById('planPasarVendidoMS');
+  if (admWrap) admWrap.style.display = (rolActual === 'admin' && obtenerEstatusClave(l.id) !== 'Vendido M.S.') ? 'block' : 'none';
+  if (admChk) admChk.checked = false;
+
+  document.querySelectorAll('#promoChips .promo-chip').forEach(c => c.classList.remove('active'));
+  const st = document.getElementById('planStatusMsg');
+  if (st) { st.className = 'res-status-msg'; st.innerText = ''; }
+  const btn = document.getElementById('btnGuardarPlan');
+  if (btn) { btn.disabled = false; btn.innerText = 'Guardar Plan y Enviar PDF Oficial'; }
+
+  document.getElementById('planModal').classList.add('open');
+}
+
+function cerrarModalPlan() {
+  const m = document.getElementById('planModal');
+  if (m) m.classList.remove('open');
+}
+
+function numDeTexto(str) {
+  const limpio = String(str || '').replace(/[^0-9.]/g, '');
+  const n = parseFloat(limpio);
+  return Number.isFinite(n) ? n : NaN;
+}
+
+function aplicarAtajoPlan(tipo) {
+  const precios = obtenerPreciosLote(planLoteId);
+  const setVal = (fid, v) => { const el = document.getElementById(fid); if (el) el.value = v; };
+  if (tipo === 'contado') {
+    setVal('planPlazo', 'Contado');
+    setVal('planMesesCalc', '0');
+    if (precios) setVal('planPrecio', '$' + precios.contado.toLocaleString() + ' USD');
+    setVal('planPrima', 'Contado');
+    setVal('planRestante', '$0 USD');
+    setVal('planCuota', 'N/A');
+  } else if (tipo === 'm12' || tipo === 'm24' || tipo === 'm36') {
+    const m = parseInt(tipo.replace('m', ''), 10);
+    setVal('planPlazo', m + ' meses');
+    setVal('planMesesCalc', String(m));
+    if (precios && precios[tipo]) {
+      const tot = precios[tipo];
+      const pri = Math.round(tot * 0.15 * 100) / 100;
+      setVal('planPrecio', '$' + tot.toLocaleString() + ' USD');
+      setVal('planPrima', '$' + pri.toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2}) + ' USD');
+      recalcularPlanManual();
+    }
+  } else if (tipo === 'm48') {
+    setVal('planPlazo', '48 meses (Plan Especial)');
+    setVal('planMesesCalc', '48');
+    recalcularPlanManual();
+  } else if (tipo === 'promo22') {
+    setVal('planPlazo', 'Promo 22 meses (Precio de Contado)');
+    setVal('planMesesCalc', '22');
+    if (precios) {
+      setVal('planPrecio', '$' + precios.contado.toLocaleString() + ' USD');
+      const pri = Math.round(precios.contado * 0.15 * 100) / 100;
+      setVal('planPrima', '$' + pri.toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2}) + ' USD');
+    }
+    recalcularPlanManual();
+  } else {
+    setVal('planPlazo', '');
+    setVal('planMesesCalc', '');
+    document.getElementById('planPlazo')?.focus();
+  }
+}
+
+function recalcularPlanManual() {
+  const precio = numDeTexto(document.getElementById('planPrecio')?.value);
+  const primaRaw = (document.getElementById('planPrima')?.value || '').trim();
+  const prima = primaRaw.toLowerCase().includes('contado') ? precio : (numDeTexto(primaRaw) || 0);
+  const meses = parseInt(document.getElementById('planMesesCalc')?.value || '0', 10);
+
+  if (Number.isFinite(precio) && precio > 0) {
+    const rest = Math.max(0, precio - prima);
+    const elRest = document.getElementById('planRestante');
+    if (elRest) elRest.value = '$' + rest.toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2}) + ' USD';
+    const elCuota = document.getElementById('planCuota');
+    if (elCuota) {
+      if (meses > 0) {
+        const cuota = rest / meses;
+        elCuota.value = '$' + cuota.toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2}) + ' / mes';
+      } else {
+        elCuota.value = rest === 0 ? 'Pago Único' : '';
+      }
+    }
+  }
+}
+
+function enviarFormularioPlan() {
+  const st = document.getElementById('planStatusMsg');
+  const btn = document.getElementById('btnGuardarPlan');
+  const val = (id) => (document.getElementById(id) ? document.getElementById(id).value.trim() : '');
+
+  const nombre = val('planNombre');
+  const precio = val('planPrecio');
+  const plazo = val('planPlazo');
+
+  if (nombre.length < 3 || !precio || !plazo) {
+    st.className = 'res-status-msg err';
+    st.innerText = 'Completá al menos Nombre del cliente, Modalidad/Plazo acordado y Precio acordado.';
+    return;
+  }
+
+  const pasarVendido = (rolActual === 'admin' && document.getElementById('planPasarVendidoMS')?.checked);
+  btn.disabled = true;
+  btn.innerText = 'Guardando plan y enviando PDF...';
+  st.className = 'res-status-msg info';
+  st.innerText = 'Actualizando expediente en Google Sheets y enviando Formulario Oficial en PDF a sunsetventas2@gmail.com...';
+
+  postApiRaw({
+    action: "guardar_plan_reserva",
+    token: adminToken,
+    lote: planLoteId,
+    nombre: nombre,
+    celular: val('planCelular'),
+    tipoDoc: val('planTipoDoc'),
+    numDoc: val('planNumDoc'),
+    plazo: plazo,
+    precio: precio,
+    prima: val('planPrima'),
+    restante: val('planRestante'),
+    cuotaMensual: val('planCuota'),
+    montoReserva: val('planMontoReserva'),
+    fechaFirma: val('planFechaFirma'),
+    estadoCivil: val('planEstadoCivil'),
+    conyuge: val('planConyuge'),
+    ciudad: val('planCiudad'),
+    pais: val('planPais'),
+    ocupacion: val('planOcupacion'),
+    correo: val('planCorreo'),
+    pagador: val('planPagador'),
+    cedulaPagador: val('planCedulaPagador'),
+    numCuenta: val('planNumCuenta'),
+    origen: val('planOrigen'),
+    recomendadoPor: val('planRecomendadoPor'),
+    comentarios: val('planComentarios'),
+    nuevoEstado: pasarVendido ? "Vendido M.S." : ""
+  }).then(res => {
+    if (res && res.status === 'success') {
+      if (res.reserva) reservasStaff[planLoteId] = res.reserva;
+      if (res.nuevoEstado === 'Vendido M.S.') {
+        adminResSP = adminResSP.filter(x => x !== planLoteId);
+        if (!adminVendMS.includes(planLoteId)) adminVendMS.push(planLoteId);
+        if (!noDisponibles.includes(planLoteId)) noDisponibles.push(planLoteId);
+      }
+      renderizarMapa();
+      seleccionar(planLoteId, false);
+      st.className = 'res-status-msg ok';
+      st.innerText = `✓ ¡Plan del Lote ${planLoteId} guardado! Formulario Oficial completo en PDF enviado a sunsetventas2@gmail.com.`;
+      btn.innerText = 'Plan Guardado ✓';
+      setTimeout(() => cerrarModalPlan(), 2400);
+    } else {
+      st.className = 'res-status-msg err';
+      st.innerText = (res && res.reason) ? res.reason : 'No se pudo guardar el plan. Verificá los datos o tu conexión.';
+      btn.disabled = false;
+      btn.innerText = 'Reintentar Guardar Plan';
+    }
+  }).catch(() => {
+    st.className = 'res-status-msg err';
+    st.innerText = 'Error de conexión con el servidor. Intentá nuevamente.';
+    btn.disabled = false;
+    btn.innerText = 'Reintentar Guardar Plan';
   });
 }
 
