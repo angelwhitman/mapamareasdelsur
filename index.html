@@ -179,6 +179,42 @@
   }
   .quote-privacy-box b { color: var(--azul); }
 
+  .quote-quota-pill {
+    display: inline-flex; align-items: center; gap: 4px;
+    background: var(--dorado-suave); color: var(--dorado-texto); border: 1px solid var(--dorado);
+    border-radius: 999px; padding: 2px 8px; font-size: 10px; font-weight: 800; white-space: nowrap;
+  }
+  .pdf-email-box {
+    background: var(--blanco); border: 1px solid var(--borde); border-radius: 10px;
+    padding: 9px 10px; margin: 9px 0;
+  }
+  .pdf-email-box label {
+    display: block; font-size: 11px; font-weight: 800; color: var(--azul); margin-bottom: 6px;
+  }
+  .pdf-email-row { display: flex; gap: 6px; align-items: stretch; }
+  .pdf-email-row input {
+    flex: 1; min-width: 0; padding: 7px 9px; border-radius: 7px; border: 1px solid #CBD5DF;
+    font-size: 11.8px; color: var(--azul); background: var(--crema); font-family: inherit;
+  }
+  .pdf-email-row input:focus { outline: none; border-color: var(--azul); background: var(--blanco); }
+  .btn-pdf-send {
+    background: var(--azul); color: #FFFFFF; border: none; border-radius: 7px;
+    padding: 7px 11px; font-size: 11.3px; font-weight: 800; cursor: pointer; white-space: nowrap;
+    transition: background 0.14s ease;
+  }
+  .btn-pdf-send:hover { background: var(--azul-oscuro); }
+  .btn-pdf-send:disabled { opacity: 0.65; cursor: not-allowed; }
+  .pdf-sent-ok {
+    background: #ECFDF5; border: 1px solid #A7F3D0; color: #166534;
+    border-radius: 9px; padding: 8px 10px; margin: 9px 0; font-size: 11.3px; line-height: 1.4;
+    display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap;
+  }
+  .pdf-sent-ok a { color: var(--azul); font-weight: 700; text-decoration: underline; font-size: 10.8px; }
+  .quote-flex-note {
+    font-size: 10.8px; color: var(--texto-sec); margin: 6px 0 8px 0; line-height: 1.4; text-align: center;
+  }
+  .quote-flex-note b { color: var(--azul); }
+
   /* MODAL FORMULARIO OFICIAL DE RESERVA + BAUCHER IA */
   .res-modal-card {
     background: var(--blanco); border-radius: 18px; max-width: 600px; width: 100%;
@@ -1774,21 +1810,38 @@ let adminVendidos = [];
 function leerColaLeads() { try { return JSON.parse(localStorage.getItem('mds_leads_pendientes') || '[]'); } catch (e) { return []; } }
 function guardarColaLeads(q) { try { localStorage.setItem('mds_leads_pendientes', JSON.stringify(q.slice(-20))); } catch (e) {} }
 
-function postLead(payload) {
+function postApiRaw(payload) {
   return fetch(GOOGLE_SHEETS_URL, {
     method: "POST",
     headers: { "Content-Type": "text/plain;charset=utf-8" },
     body: JSON.stringify(payload)
-  }).then(r => r.json()).then(res => {
+  }).then(r => r.json());
+}
+
+function postLead(payload) {
+  return postApiRaw(payload).then(res => {
     if (!res || res.status !== 'success') throw new Error((res && res.error) || 'fail');
     return res;
   });
 }
 
+function obtenerClientId() {
+  try {
+    let cid = localStorage.getItem('mds_cid');
+    if (!cid || cid.length < 8) {
+      cid = 'c_' + Math.random().toString(36).substring(2, 10) + Date.now().toString(36);
+      localStorage.setItem('mds_cid', cid);
+    }
+    return cid;
+  } catch (e) {
+    return 'c_mem_' + Date.now().toString(36);
+  }
+}
+
 function enviarLead(payload) {
   if (!GOOGLE_SHEETS_URL) return Promise.resolve();
   return postLead(payload).catch(err => {
-    if (['datos_invalidos', 'demasiadas_solicitudes'].includes(err.message)) return;
+    if (['datos_invalidos', 'demasiadas_solicitudes', 'lote_no_disponible'].includes(err.message)) return;
     const q = leerColaLeads(); q.push(payload); guardarColaLeads(q);
   });
 }
@@ -1810,7 +1863,8 @@ function calcularPlan(l, plan) {
   if (plan === 'contado') return { contado: true, total: precios.contado };
   const meses = parseInt(plan.replace('m', ''), 10);
   const total = precios[plan];
-  const pct = [10, 15, 20, 30].includes(primaPctSeleccionada) ? primaPctSeleccionada : 15;
+  const permitidas = (rolActual === 'admin' || rolActual === 'vendedor') ? [10, 15, 20, 30] : [15, 20, 30];
+  const pct = permitidas.includes(primaPctSeleccionada) ? primaPctSeleccionada : 15;
   const prima = total * (pct / 100);
   return { contado: false, meses, total, prima, primaPct: pct, cuota: (total - prima) / meses };
 }
@@ -1818,8 +1872,13 @@ function calcularPlan(l, plan) {
 let nombreClientePersistente = "";
 let telefonoClientePersistente = "";
 let ciudadClientePersistente = "";
+let emailClientePersistente = "";
 let usuarioDesbloqueado = false;
 let loteActualId = null;
+let cotizacionesUsadas = 0;
+let cotizacionesMax = 3;
+let lotesCotizadosPublicos = [];
+let pdfEnviadosLotes = {};
 
 function inicializarAsesor() {
   try {
@@ -2288,7 +2347,7 @@ function seleccionar(id, hacerScroll=false) {
         <div class="calc-box">
           <h4>${ICO_CALC} ${idiomaActual==='es'?'Cotizá tu Lote en Preventa':'Quote Your Pre-sale Lot'}</h4>
           <p style="font-size:11.2px; color:#526772; margin-bottom:10px; line-height:1.4;">
-            ${idiomaActual==='es'?'Ingresá tus datos para preparar tu plan de financiamiento y activar a nuestra asesora para el':'Enter your details to prepare your financing plan and activate quick assistance for'} <b>${idiomaActual==='es'?'Lote':'Lot'} ${l.id}</b>:
+            ${idiomaActual==='es'?'Ingresá tus datos para ver al instante el precio y cuota mensual exacta del':'Enter your details to instantly see the exact price and monthly payment for'} <b>${idiomaActual==='es'?'Lote':'Lot'} ${l.id}</b>:
           </p>
           <div class="calc-field">
             <label for="clientName"><b>${idiomaActual==='es'?'1. Nombre y Apellido:':'1. Full Name:'}</b> <span style="color:#B91C1C;">*</span></label>
@@ -2302,96 +2361,184 @@ function seleccionar(id, hacerScroll=false) {
             <label for="clientCity"><b>${idiomaActual==='es'?'3. Ciudad o País:':'3. City or Country:'}</b> <span style="color:#B91C1C;">*</span></label>
             <input type="text" id="clientCity" value="${esc(ciudadClientePersistente)}" placeholder="${idiomaActual==='es'?'Ej. Managua, Miami...':'E.g. Miami, Managua...'}">
           </div>
+          <div class="calc-field">
+            <label for="clientEmail"><b>${idiomaActual==='es'?'4. Correo electrónico:':'4. Email Address:'}</b> <span style="font-weight:600; color:var(--texto-sec);">(${idiomaActual==='es'?'Opcional · para recibir tu PDF':'Optional · to receive PDF'})</span></label>
+            <input type="email" id="clientEmail" value="${esc(emailClientePersistente)}" placeholder="${idiomaActual==='es'?'Ej. correo@gmail.com':'E.g. name@gmail.com'}">
+          </div>
           <input type="text" id="clientWeb" class="hp-field" tabindex="-1" autocomplete="off" aria-hidden="true">
           <div class="error-text" id="datosError" style="margin-bottom:8px;">${idiomaActual==='es'?'Completá tu nombre, WhatsApp (mínimo 8 dígitos) y ciudad.':'Please complete your name, WhatsApp (min 8 digits) and city.'}</div>
           <button class="btn btn-sand" id="btnDesbloquear" style="width:100%; padding:11px; font-size:13px; justify-content:center; font-weight:800;" onclick="desbloquearYRegistrar(${l.id})">
-            ${idiomaActual==='es'?'Preparar mi Cotización':'Prepare My Quote'}
+            ${idiomaActual==='es'?'Ver Cotización Exacta':'See Exact Quote'}
           </button>
+          <div class="wa-subnote" style="margin-top:6px;">${idiomaActual==='es'?'Monto exacto al instante · Si dejás tu correo, te enviamos el PDF oficial':'Instant exact quote · Include your email to also receive the official PDF'}</div>
         </div>
       `;
     } else {
       const hoyStr = new Date().toISOString().split('T')[0];
-      const rangos = idiomaActual === 'es'
-        ? ['$1,500 – $2,000', '$2,000 – $3,000', '$3,000 – $5,000', 'Más de $5,000']
-        : ['$1,500 – $2,000', '$2,000 – $3,000', '$3,000 – $5,000', 'Over $5,000'];
-      seccionCotizador = `
-        <div class="calc-box">
-          <div style="background:#FFFFFF; border:1px solid #E5E0D5; padding:7px 10px; border-radius:8px; font-size:11.2px; color:#0F3D53; display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
-            <span style="display:inline-flex; align-items:center; gap:5px;">${ICO_USER} <b>${esc(nombreClientePersistente)}</b> (${esc(telefonoClientePersistente)})</span>
-            <a href="javascript:void(0)" onclick="editarDatos()" style="color:#7C652B; font-weight:700; text-decoration:none;">${idiomaActual==='es'?'Editar':'Edit'}</a>
-          </div>
+      const tienePrecioLote = !!obtenerPreciosLote(l.id);
+      const restantes = Math.max(0, cotizacionesMax - cotizacionesUsadas);
+      const correoPdfEnviado = pdfEnviadosLotes[l.id] || "";
 
-          <h4>${ICO_CALC} ${idiomaActual==='es'?'Personalizá tu Plan — Lote':'Customize Your Plan — Lot'} ${l.id}</h4>
-
-          <div class="plan-grid">
-            <button type="button" class="plan-btn ${planSeleccionado==='m36'?'active':''}" id="btnPlan-m36" onclick="seleccionarPlan('m36', ${l.id})">
-              <span class="pop-badge">Popular</span>
-              <b>36 ${idiomaActual==='es'?'Meses':'Mo'}</b>
-              <small>${idiomaActual==='es'?'3 Años':'3 Yrs'}</small>
-            </button>
-            <button type="button" class="plan-btn ${planSeleccionado==='m24'?'active':''}" id="btnPlan-m24" onclick="seleccionarPlan('m24', ${l.id})">
-              <b>24 ${idiomaActual==='es'?'Meses':'Mo'}</b>
-              <small>${idiomaActual==='es'?'2 Años':'2 Yrs'}</small>
-            </button>
-            <button type="button" class="plan-btn ${planSeleccionado==='m12'?'active':''}" id="btnPlan-m12" onclick="seleccionarPlan('m12', ${l.id})">
-              <b>12 ${idiomaActual==='es'?'Meses':'Mo'}</b>
-              <small>${idiomaActual==='es'?'1 Año':'1 Yr'}</small>
-            </button>
-            <button type="button" class="plan-btn ${planSeleccionado==='contado'?'active':''}" id="btnPlan-contado" onclick="seleccionarPlan('contado', ${l.id})">
-              <span class="pop-badge pop-badge-cash">${idiomaActual==='es'?'Mejor precio':'Best price'}</span>
-              <b>${idiomaActual==='es'?'Contado':'Cash'}</b>
-              <small>${idiomaActual==='es'?'Directo':'Direct'}</small>
-            </button>
-          </div>
-
-          <div id="budgetSection" style="display:${planSeleccionado==='contado'?'none':'block'};">
-            <label style="display:block; font-size:11px; font-weight:700; color:var(--azul); margin-bottom:5px;">
-              ${idiomaActual==='es'?'¿Con qué presupuesto de prima inicial contás?':'What is your initial down payment budget?'}
-              <span style="font-weight:600; color:var(--texto-sec);">(${idiomaActual==='es'?'Estándar: 15%':'Standard: 15%'})</span>
-            </label>
-            <div class="budget-grid">
-              ${rangos.map((r, idx) => `<button type="button" class="budget-btn ${presupuestoSeleccionado===r?'active':''}" id="btnBudget-${idx}" onclick="seleccionarPresupuesto('${r}', ${idx})">${r}</button>`).join('')}
+      const citaHTML = `
+        <div class="cita-opt-box">
+          <label class="cita-checkbox-label">
+            <input type="checkbox" id="checkAgendarVisita" onchange="toggleCamposCita()">
+            <span style="display:inline-flex; align-items:center; gap:5px;">${ICO_CAL} ${idiomaActual==='es'?'¿Deseás agendar una visita al terreno? (Opcional)':'Would you like to schedule a site visit? (Optional)'}</span>
+          </label>
+          <div id="citaCampos" class="cita-dropdowns" style="display:none;">
+            <div>
+              <label style="display:block; font-size:10.5px; font-weight:700; color:#526772; margin-bottom:2px;">${idiomaActual==='es'?'Fecha deseada:':'Preferred Date:'}</label>
+              <input type="date" id="citaFecha" min="${hoyStr}" style="width:100%; padding:6px; border-radius:6px; border:1px solid #CBD5DF; font-size:11.5px; font-weight:600; background:#fff; color:#0F3D53;">
+            </div>
+            <div>
+              <label style="display:block; font-size:10.5px; font-weight:700; color:#526772; margin-bottom:2px;">${idiomaActual==='es'?'Horario disponible:':'Available Time:'}</label>
+              <select id="citaHora" style="width:100%; padding:6px; border-radius:6px; border:1px solid #CBD5DF; font-size:11.5px; font-weight:600; background:#fff; color:#0F3D53;">
+                <option value="09:00 AM">09:00 AM</option>
+                <option value="10:00 AM" selected>10:00 AM</option>
+                <option value="11:00 AM">11:00 AM</option>
+                <option value="12:00 MD">12:00 MD</option>
+                <option value="01:00 PM">01:00 PM</option>
+                <option value="02:00 PM">02:00 PM</option>
+              </select>
             </div>
           </div>
-
-          <div class="quote-privacy-box">
-            <b>${ICO_CHECK} ${idiomaActual==='es'?'Cotización Oficial Directo a tu WhatsApp':'Official Quote Straight to Your WhatsApp'}</b><br>
-            ${idiomaActual==='es'
-              ? 'La prima estándar es del <b>15%</b> según el lote elegido y podés apartar con <b>$250 USD</b>. Tocá el botón verde para recibir tu tabla oficial de cuotas y condiciones a tu medida.'
-              : 'Standard down payment is <b>15%</b> depending on the lot, with a <b>$250 USD</b> reservation. Tap the green button to receive your official payment plan directly on WhatsApp.'}
-          </div>
-
-          <div class="cita-opt-box">
-            <label class="cita-checkbox-label">
-              <input type="checkbox" id="checkAgendarVisita" onchange="toggleCamposCita()">
-              <span style="display:inline-flex; align-items:center; gap:5px;">${ICO_CAL} ${idiomaActual==='es'?'¿Deseás agendar una visita al terreno? (Opcional)':'Would you like to schedule a site visit? (Optional)'}</span>
-            </label>
-            <div id="citaCampos" class="cita-dropdowns" style="display:none;">
-              <div>
-                <label style="display:block; font-size:10.5px; font-weight:700; color:#526772; margin-bottom:2px;">${idiomaActual==='es'?'Fecha deseada:':'Preferred Date:'}</label>
-                <input type="date" id="citaFecha" min="${hoyStr}" style="width:100%; padding:6px; border-radius:6px; border:1px solid #CBD5DF; font-size:11.5px; font-weight:600; background:#fff; color:#0F3D53;">
-              </div>
-              <div>
-                <label style="display:block; font-size:10.5px; font-weight:700; color:#526772; margin-bottom:2px;">${idiomaActual==='es'?'Horario disponible:':'Available Time:'}</label>
-                <select id="citaHora" style="width:100%; padding:6px; border-radius:6px; border:1px solid #CBD5DF; font-size:11.5px; font-weight:600; background:#fff; color:#0F3D53;">
-                  <option value="09:00 AM">09:00 AM</option>
-                  <option value="10:00 AM" selected>10:00 AM</option>
-                  <option value="11:00 AM">11:00 AM</option>
-                  <option value="12:00 MD">12:00 MD</option>
-                  <option value="01:00 PM">01:00 PM</option>
-                  <option value="02:00 PM">02:00 PM</option>
-                </select>
-              </div>
-            </div>
-          </div>
-
-          <button class="btn-whatsapp-main" onclick="enviarCotizacionWhatsApp(${l.id})">
-            ${WA_ICON_SVG}
-            <span>${idiomaActual==='es'?'Recibir Cotización Oficial por WhatsApp':'Receive Official Quote on WhatsApp'}</span>
-          </button>
-          <div class="wa-subnote">${idiomaActual==='es'?'Sin compromiso • Atención inmediata con tu asesor':'No obligation • Instant attention from your advisor'}</div>
         </div>
       `;
+
+      const headerClienteHTML = `
+        <div style="background:#FFFFFF; border:1px solid #E5E0D5; padding:7px 10px; border-radius:8px; font-size:11.2px; color:#0F3D53; display:flex; justify-content:space-between; align-items:center; gap:6px; flex-wrap:wrap; margin-bottom:10px;">
+          <span style="display:inline-flex; align-items:center; gap:5px;">${ICO_USER} <b>${esc(nombreClientePersistente)}</b> (${esc(telefonoClientePersistente)})</span>
+          <span style="display:inline-flex; align-items:center; gap:7px;">
+            <span class="quote-quota-pill">${idiomaActual==='es' ? `Cotiz. ${cotizacionesUsadas}/${cotizacionesMax}` : `Quotes ${cotizacionesUsadas}/${cotizacionesMax}`}</span>
+            <a href="javascript:void(0)" onclick="editarDatos()" style="color:#7C652B; font-weight:700; text-decoration:none;">${idiomaActual==='es'?'Editar':'Edit'}</a>
+          </span>
+        </div>
+      `;
+
+      if (tienePrecioLote) {
+        const pdfBoxHTML = correoPdfEnviado
+          ? `<div class="pdf-sent-ok">
+               <span><b>✓ ${idiomaActual==='es'?'PDF oficial enviado a':'Official PDF sent to'}</b> ${esc(correoPdfEnviado)}</span>
+               <a href="javascript:void(0)" onclick="resetPdfLote(${l.id})">${idiomaActual==='es'?'Enviar a otro correo':'Send to another email'}</a>
+             </div>`
+          : `<div class="pdf-email-box">
+               <label for="pdfEmailInput">📄 ${idiomaActual==='es'?'Recibir esta cotización oficial en PDF por correo:':'Receive this official quote as a PDF by email:'}</label>
+               <div class="pdf-email-row">
+                 <input type="email" id="pdfEmailInput" value="${esc(emailClientePersistente)}" placeholder="${idiomaActual==='es'?'Tu correo electrónico...':'Your email address...'}">
+                 <button type="button" class="btn-pdf-send" id="btnEnviarPdf" onclick="enviarCotizacionPdf(${l.id})">${idiomaActual==='es'?'Enviar PDF':'Send PDF'}</button>
+               </div>
+               <div id="pdfEmailMsg" style="font-size:10.8px; margin-top:5px; display:none;"></div>
+             </div>`;
+
+        seccionCotizador = `
+          <div class="calc-box">
+            ${headerClienteHTML}
+            <h4>${ICO_CALC} ${idiomaActual==='es'?'Cotización Oficial — Lote':'Official Quote — Lot'} ${l.id}</h4>
+
+            <div class="plan-grid">
+              <button type="button" class="plan-btn ${planSeleccionado==='m36'?'active':''}" id="btnPlan-m36" onclick="seleccionarPlan('m36', ${l.id})">
+                <span class="pop-badge">Popular</span>
+                <b>36 ${idiomaActual==='es'?'Meses':'Mo'}</b>
+                <small>${idiomaActual==='es'?'3 Años':'3 Yrs'}</small>
+              </button>
+              <button type="button" class="plan-btn ${planSeleccionado==='m24'?'active':''}" id="btnPlan-m24" onclick="seleccionarPlan('m24', ${l.id})">
+                <b>24 ${idiomaActual==='es'?'Meses':'Mo'}</b>
+                <small>${idiomaActual==='es'?'2 Años':'2 Yrs'}</small>
+              </button>
+              <button type="button" class="plan-btn ${planSeleccionado==='m12'?'active':''}" id="btnPlan-m12" onclick="seleccionarPlan('m12', ${l.id})">
+                <b>12 ${idiomaActual==='es'?'Meses':'Mo'}</b>
+                <small>${idiomaActual==='es'?'1 Año':'1 Yr'}</small>
+              </button>
+              <button type="button" class="plan-btn ${planSeleccionado==='contado'?'active':''}" id="btnPlan-contado" onclick="seleccionarPlan('contado', ${l.id})">
+                <span class="pop-badge pop-badge-cash">${idiomaActual==='es'?'Mejor precio':'Best price'}</span>
+                <b>${idiomaActual==='es'?'Contado':'Cash'}</b>
+                <small>${idiomaActual==='es'?'Directo':'Direct'}</small>
+              </button>
+            </div>
+
+            <div class="prima-row" id="primaRow" style="display:${planSeleccionado==='contado'?'none':'flex'};">
+              <span>${idiomaActual==='es'?'Prima:':'Down:'}</span>
+              <div class="prima-pills">
+                <button type="button" class="prima-btn ${(primaPctSeleccionada!==20 && primaPctSeleccionada!==30)?'active':''}" id="btnPrima-15" onclick="seleccionarPrima(15, ${l.id})">15%</button>
+                <button type="button" class="prima-btn ${primaPctSeleccionada===20?'active':''}" id="btnPrima-20" onclick="seleccionarPrima(20, ${l.id})">20%</button>
+                <button type="button" class="prima-btn ${primaPctSeleccionada===30?'active':''}" id="btnPrima-30" onclick="seleccionarPrima(30, ${l.id})">30%</button>
+              </div>
+            </div>
+
+            <div class="calc-results" id="calcResults"></div>
+
+            <div class="quote-flex-note">
+              ${idiomaActual==='es'
+                ? '¿Buscás un plan de prima a tu medida? <b>Escribinos por WhatsApp</b> y tu asesor revisa opciones con vos.'
+                : 'Looking for a tailored down payment plan? <b>Message us on WhatsApp</b> to review options with your advisor.'}
+            </div>
+
+            ${pdfBoxHTML}
+            ${citaHTML}
+
+            <button class="btn-whatsapp-main" onclick="enviarCotizacionWhatsApp(${l.id})">
+              ${WA_ICON_SVG}
+              <span>${idiomaActual==='es'?'Confirmar Cotización por WhatsApp':'Confirm Quote on WhatsApp'}</span>
+            </button>
+            <div class="wa-subnote">${idiomaActual==='es'?'Sin compromiso • Atención inmediata con tu asesor':'No obligation • Instant attention from your advisor'}</div>
+          </div>
+        `;
+      } else if (restantes > 0) {
+        seccionCotizador = `
+          <div class="calc-box">
+            ${headerClienteHTML}
+            <h4>${ICO_CALC} ${idiomaActual==='es'?'Cotizar Lote':'Quote Lot'} ${l.id}</h4>
+            <div class="quote-privacy-box">
+              <b>${ICO_CHECK} ${idiomaActual==='es' ? `Te quedan ${restantes} de ${cotizacionesMax} cotizaciones exactas esta hora` : `You have ${restantes} of ${cotizacionesMax} instant quotes left this hour`}</b><br>
+              ${idiomaActual==='es'
+                ? `Tocá el botón para ver al instante el precio de contado, prima del 15% y cuotas mensuales exactas del <b>Lote ${l.id}</b>.`
+                : `Tap the button to instantly unlock the cash price, 15% down payment, and exact monthly payments for <b>Lot ${l.id}</b>.`}
+            </div>
+            <div class="error-text" id="cotizarOtroErr" style="margin-bottom:8px;"></div>
+            <button type="button" class="btn btn-sand" id="btnCotizarOtro" style="width:100%; padding:11px; font-size:13px; justify-content:center; font-weight:800; margin-bottom:8px;" onclick="cotizarLoteAdicional(${l.id})">
+              ${idiomaActual==='es' ? `Ver Cotización Exacta del Lote ${l.id}` : `See Exact Quote for Lot ${l.id}`}
+            </button>
+            <button class="btn-whatsapp-main" onclick="enviarCotizacionWhatsApp(${l.id})">
+              ${WA_ICON_SVG}
+              <span>${idiomaActual==='es'?'Consultar Directo por WhatsApp':'Ask Advisor on WhatsApp'}</span>
+            </button>
+          </div>
+        `;
+      } else {
+        const listaStr = lotesCotizadosPublicos.length ? lotesCotizadosPublicos.map(x => '#' + x).join(', ') : '';
+        seccionCotizador = `
+          <div class="calc-box">
+            ${headerClienteHTML}
+            <h4>${ICO_CALC} ${idiomaActual==='es'?'Cotizar Lote':'Quote Lot'} ${l.id}</h4>
+            <div class="quote-privacy-box">
+              <b>${ICO_CHECK} ${idiomaActual==='es' ? `Alcanzaste tus ${cotizacionesMax} cotizaciones automáticas de esta hora` : `You've used your ${cotizacionesMax} instant quotes for this hour`}</b>${listaStr ? ` (${idiomaActual==='es'?'Lotes':'Lots'} ${esc(listaStr)})` : ''}.<br>
+              ${idiomaActual==='es'
+                ? `Para ver el precio exacto del <b>Lote ${l.id}</b> o comparar varias opciones a la vez, tocá el botón verde y tu asesor te envía el detalle al instante por WhatsApp.`
+                : `To get the exact price for <b>Lot ${l.id}</b> or compare multiple lots at once, tap the green button and your advisor will send it right away on WhatsApp.`}
+            </div>
+            <div class="plan-grid">
+              <button type="button" class="plan-btn ${planSeleccionado==='m36'?'active':''}" id="btnPlan-m36" onclick="seleccionarPlan('m36', ${l.id})">
+                <span class="pop-badge">Popular</span><b>36 ${idiomaActual==='es'?'Meses':'Mo'}</b><small>${idiomaActual==='es'?'3 Años':'3 Yrs'}</small>
+              </button>
+              <button type="button" class="plan-btn ${planSeleccionado==='m24'?'active':''}" id="btnPlan-m24" onclick="seleccionarPlan('m24', ${l.id})">
+                <b>24 ${idiomaActual==='es'?'Meses':'Mo'}</b><small>${idiomaActual==='es'?'2 Años':'2 Yrs'}</small>
+              </button>
+              <button type="button" class="plan-btn ${planSeleccionado==='m12'?'active':''}" id="btnPlan-m12" onclick="seleccionarPlan('m12', ${l.id})">
+                <b>12 ${idiomaActual==='es'?'Meses':'Mo'}</b><small>${idiomaActual==='es'?'1 Año':'1 Yr'}</small>
+              </button>
+              <button type="button" class="plan-btn ${planSeleccionado==='contado'?'active':''}" id="btnPlan-contado" onclick="seleccionarPlan('contado', ${l.id})">
+                <span class="pop-badge pop-badge-cash">${idiomaActual==='es'?'Mejor precio':'Best price'}</span><b>${idiomaActual==='es'?'Contado':'Cash'}</b><small>${idiomaActual==='es'?'Directo':'Direct'}</small>
+              </button>
+            </div>
+            ${citaHTML}
+            <button class="btn-whatsapp-main" onclick="enviarCotizacionWhatsApp(${l.id})">
+              ${WA_ICON_SVG}
+              <span>${idiomaActual==='es'?'Recibir Cotización del Lote por WhatsApp':'Get Lot Quote on WhatsApp'}</span>
+            </button>
+            <div class="wa-subnote">${idiomaActual==='es'?'Atención inmediata con tu asesor asignado':'Instant attention from your assigned advisor'}</div>
+          </div>
+        `;
+      }
     }
   } else {
     seccionCotizador = `
@@ -2450,7 +2597,7 @@ function seleccionar(id, hacerScroll=false) {
 
   actualizarStepper();
 
-  if (obtenerEstatusClave(l.id) === "Disponible" && (rolActual === 'admin' || rolActual === 'vendedor')) {
+  if (obtenerEstatusClave(l.id) === "Disponible" && (rolActual === 'admin' || rolActual === 'vendedor' || (usuarioDesbloqueado && obtenerPreciosLote(l.id)))) {
     calcularCuota(l.id);
   }
 
@@ -2478,17 +2625,18 @@ function seleccionarPlan(plan, id) {
   if (pr) pr.style.display = plan === 'contado' ? 'none' : 'flex';
   const bs = document.getElementById('budgetSection');
   if (bs) bs.style.display = plan === 'contado' ? 'none' : 'block';
-  if (rolActual === 'admin' || rolActual === 'vendedor') {
+  if (rolActual === 'admin' || rolActual === 'vendedor' || (usuarioDesbloqueado && obtenerPreciosLote(id))) {
     calcularCuota(id);
   }
   actualizarResumenImpresion();
 }
 
 function seleccionarPrima(pct, id) {
-  primaPctSeleccionada = pct;
+  const esStaff = (rolActual === 'admin' || rolActual === 'vendedor');
+  primaPctSeleccionada = (!esStaff && pct === 10) ? 15 : pct;
   [15, 10, 20, 30].forEach(p => {
     const b = document.getElementById('btnPrima-' + p);
-    if (b) b.classList.toggle('active', p === pct);
+    if (b) b.classList.toggle('active', p === primaPctSeleccionada);
   });
   calcularCuota(id);
   actualizarResumenImpresion();
@@ -2543,6 +2691,7 @@ function desbloquearYRegistrar(id) {
   const inputNom = document.getElementById('clientName');
   const inputTel = document.getElementById('clientPhone');
   const inputCiu = document.getElementById('clientCity');
+  const inputMail = document.getElementById('clientEmail');
   const errorText = document.getElementById('datosError');
   const btn = document.getElementById('btnDesbloquear');
   const trampa = document.getElementById('clientWeb');
@@ -2552,18 +2701,21 @@ function desbloquearYRegistrar(id) {
   const nom = inputNom ? inputNom.value.trim() : "";
   const telRaw = inputTel ? inputTel.value.trim() : "";
   const ciu = inputCiu ? inputCiu.value.trim() : "";
+  const mail = inputMail ? inputMail.value.trim().toLowerCase() : "";
 
   let valido = true;
   if (nom.length < 3) { if (inputNom) inputNom.classList.add('input-error'); valido = false; } else if (inputNom) inputNom.classList.remove('input-error');
   const digitos = telRaw.replace(/\D/g, '');
   if (digitos.length < 8) { if (inputTel) inputTel.classList.add('input-error'); valido = false; } else if (inputTel) inputTel.classList.remove('input-error');
   if (ciu.length < 2) { if (inputCiu) inputCiu.classList.add('input-error'); valido = false; } else if (inputCiu) inputCiu.classList.remove('input-error');
+  const mailValido = !mail || /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(mail);
+  if (!mailValido) { if (inputMail) inputMail.classList.add('input-error'); valido = false; } else if (inputMail) inputMail.classList.remove('input-error');
 
   if (!valido) {
     if (errorText) {
-      errorText.innerText = idiomaActual==='es'
-        ? 'Completá tu nombre, WhatsApp (mínimo 8 dígitos) y ciudad.'
-        : 'Please complete your name, WhatsApp (min 8 digits) and city.';
+      errorText.innerText = !mailValido
+        ? (idiomaActual==='es' ? 'El correo electrónico no parece válido (o podés dejarlo vacío).' : 'Please enter a valid email address (or leave it blank).')
+        : (idiomaActual==='es' ? 'Completá tu nombre, WhatsApp (mínimo 8 dígitos) y ciudad.' : 'Please complete your name, WhatsApp (min 8 digits) and city.');
       errorText.style.display = 'block';
     }
     return;
@@ -2572,27 +2724,56 @@ function desbloquearYRegistrar(id) {
 
   const telLimpio = telRaw.replace(/^[+=]/, '').trim();
   const textoBtnOriginal = btn ? btn.innerText : "";
-  if (btn) { btn.innerText = idiomaActual==='es' ? "Preparando plan..." : "Preparing plan..."; btn.disabled = true; }
+  if (btn) { btn.innerText = idiomaActual==='es' ? (mail ? "Calculando y enviando PDF..." : "Calculando cotización...") : (mail ? "Calculating & sending PDF..." : "Calculating quote..."); btn.disabled = true; }
 
-  postLead({
+  postApiRaw({
     nombre: nom,
     telefono: telLimpio,
     ciudad: ciu,
+    email: mail,
     lote: id,
-    plan: "m36",
-    presupuesto: "",
+    plan: planSeleccionado || "m36",
+    primaPct: 15,
+    solicitarPrecios: true,
+    enviarPdf: !!mail,
+    clientId: obtenerClientId(),
+    idioma: idiomaActual,
     asesor: asesorActual ? asesorActual.nombre : 'Oficina Central',
-    modalidad: "Registró Datos Paso 1 (" + idiomaActual.toUpperCase() + ")",
+    asesorDisplay: asesorActual ? asesorActual.display : '+505 7694-0400',
+    modalidad: "Cotizó en Línea (" + idiomaActual.toUpperCase() + ")",
     fechaCita: "",
     horaCita: ""
-  }).then(() => {
-    nombreClientePersistente = nom;
-    telefonoClientePersistente = telLimpio;
-    ciudadClientePersistente = ciu;
-    usuarioDesbloqueado = true;
-    track('lead_desbloqueo', { lote: id });
-    activarPaulaUI();
-    seleccionar(id, false);
+  }).then(res => {
+    if (!res) throw new Error('fail');
+    if (res.status === 'success') {
+      nombreClientePersistente = nom;
+      telefonoClientePersistente = telLimpio;
+      ciudadClientePersistente = ciu;
+      if (mail) emailClientePersistente = mail;
+      if (res.preciosLote) tablaPrecios[id] = res.preciosLote;
+      if (typeof res.cotizacionesUsadas === 'number') cotizacionesUsadas = res.cotizacionesUsadas;
+      if (typeof res.cotizacionesMax === 'number') cotizacionesMax = res.cotizacionesMax;
+      if (Array.isArray(res.lotesCotizados)) lotesCotizadosPublicos = res.lotesCotizados;
+      if (res.pdfEnviado && mail) pdfEnviadosLotes[id] = mail;
+      usuarioDesbloqueado = true;
+      primaPctSeleccionada = 15;
+      track('lead_desbloqueo', { lote: id, pdf: !!res.pdfEnviado });
+      activarPaulaUI();
+      seleccionar(id, false);
+    } else if (res.status === 'limit_reached') {
+      nombreClientePersistente = nom;
+      telefonoClientePersistente = telLimpio;
+      ciudadClientePersistente = ciu;
+      if (mail) emailClientePersistente = mail;
+      cotizacionesUsadas = res.cotizacionesUsadas || cotizacionesMax;
+      cotizacionesMax = res.cotizacionesMax || 3;
+      if (Array.isArray(res.lotesCotizados)) lotesCotizadosPublicos = res.lotesCotizados;
+      usuarioDesbloqueado = true;
+      activarPaulaUI();
+      seleccionar(id, false);
+    } else {
+      throw new Error(res.error || 'fail');
+    }
   }).catch(err => {
     if (btn) { btn.innerText = textoBtnOriginal; btn.disabled = false; }
     if (errorText) {
@@ -2602,6 +2783,114 @@ function desbloquearYRegistrar(id) {
       errorText.style.display = 'block';
     }
   });
+}
+
+function cotizarLoteAdicional(id) {
+  const btn = document.getElementById('btnCotizarOtro');
+  const errDiv = document.getElementById('cotizarOtroErr');
+  if (errDiv) errDiv.style.display = 'none';
+  const orig = btn ? btn.innerText : '';
+  if (btn) { btn.innerText = idiomaActual==='es' ? 'Calculando cotización...' : 'Calculating quote...'; btn.disabled = true; }
+
+  postApiRaw({
+    action: "cotizar_lote",
+    nombre: nombreClientePersistente,
+    telefono: telefonoClientePersistente,
+    ciudad: ciudadClientePersistente,
+    email: emailClientePersistente,
+    lote: id,
+    plan: planSeleccionado || "m36",
+    primaPct: (primaPctSeleccionada === 20 || primaPctSeleccionada === 30) ? primaPctSeleccionada : 15,
+    solicitarPrecios: true,
+    enviarPdf: false,
+    clientId: obtenerClientId(),
+    idioma: idiomaActual,
+    asesor: asesorActual ? asesorActual.nombre : 'Oficina Central',
+    asesorDisplay: asesorActual ? asesorActual.display : '+505 7694-0400',
+    modalidad: "Cotizó Lote Adicional (" + idiomaActual.toUpperCase() + ")"
+  }).then(res => {
+    if (!res) throw new Error('fail');
+    if (res.status === 'success') {
+      if (res.preciosLote) tablaPrecios[id] = res.preciosLote;
+      if (typeof res.cotizacionesUsadas === 'number') cotizacionesUsadas = res.cotizacionesUsadas;
+      if (typeof res.cotizacionesMax === 'number') cotizacionesMax = res.cotizacionesMax;
+      if (Array.isArray(res.lotesCotizados)) lotesCotizadosPublicos = res.lotesCotizados;
+      track('cotizar_lote_adicional', { lote: id });
+      seleccionar(id, false);
+    } else if (res.status === 'limit_reached') {
+      cotizacionesUsadas = res.cotizacionesUsadas || cotizacionesMax;
+      cotizacionesMax = res.cotizacionesMax || 3;
+      if (Array.isArray(res.lotesCotizados)) lotesCotizadosPublicos = res.lotesCotizados;
+      seleccionar(id, false);
+    } else {
+      throw new Error(res.error || 'fail');
+    }
+  }).catch(() => {
+    if (btn) { btn.innerText = orig; btn.disabled = false; }
+    if (errDiv) {
+      errDiv.innerText = idiomaActual==='es' ? 'No pudimos obtener la cotización. Intentá de nuevo o escribinos por WhatsApp.' : 'Could not load quote. Try again or message us on WhatsApp.';
+      errDiv.style.display = 'block';
+    }
+  });
+}
+
+function enviarCotizacionPdf(id) {
+  const inp = document.getElementById('pdfEmailInput');
+  const btn = document.getElementById('btnEnviarPdf');
+  const msg = document.getElementById('pdfEmailMsg');
+  const email = inp ? inp.value.trim().toLowerCase() : '';
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) {
+    if (inp) inp.classList.add('input-error');
+    if (msg) {
+      msg.style.display = 'block'; msg.style.color = '#B91C1C';
+      msg.innerText = idiomaActual==='es' ? 'Ingresá un correo electrónico válido.' : 'Please enter a valid email address.';
+    }
+    return;
+  }
+  if (inp) inp.classList.remove('input-error');
+  if (msg) msg.style.display = 'none';
+  const orig = btn ? btn.innerText : '';
+  if (btn) { btn.innerText = idiomaActual==='es' ? 'Enviando...' : 'Sending...'; btn.disabled = true; }
+
+  postApiRaw({
+    action: "enviar_cotizacion_pdf",
+    nombre: nombreClientePersistente,
+    telefono: telefonoClientePersistente,
+    ciudad: ciudadClientePersistente,
+    email: email,
+    lote: id,
+    plan: planSeleccionado || "m36",
+    primaPct: (primaPctSeleccionada === 20 || primaPctSeleccionada === 30) ? primaPctSeleccionada : 15,
+    clientId: obtenerClientId(),
+    idioma: idiomaActual,
+    asesor: asesorActual ? asesorActual.nombre : 'Oficina Central',
+    asesorDisplay: asesorActual ? asesorActual.display : '+505 7694-0400'
+  }).then(res => {
+    if (res && res.status === 'success' && res.pdfEnviado) {
+      emailClientePersistente = email;
+      pdfEnviadosLotes[id] = email;
+      track('enviar_pdf_cotizacion', { lote: id });
+      seleccionar(id, false);
+    } else if (res && res.status === 'limit_reached') {
+      cotizacionesUsadas = res.cotizacionesUsadas || cotizacionesMax;
+      seleccionar(id, false);
+    } else {
+      throw new Error((res && res.error) || 'fail');
+    }
+  }).catch(err => {
+    if (btn) { btn.innerText = orig; btn.disabled = false; }
+    if (msg) {
+      msg.style.display = 'block'; msg.style.color = '#B91C1C';
+      msg.innerText = (err && err.message === 'limite_pdf')
+        ? (idiomaActual==='es' ? 'Alcanzaste el límite de envíos PDF por hora. Escribinos por WhatsApp.' : 'Hourly PDF limit reached. Message us on WhatsApp.')
+        : (idiomaActual==='es' ? 'No se pudo enviar el PDF ahora. Intentá de nuevo o escribinos por WhatsApp.' : 'Could not send PDF right now. Try again or message us on WhatsApp.');
+    }
+  });
+}
+
+function resetPdfLote(id) {
+  delete pdfEnviadosLotes[id];
+  seleccionar(id, false);
 }
 
 function editarDatos() {
@@ -2623,7 +2912,7 @@ function calcularCuota(id) {
   if (calc.contado) {
     resDiv.innerHTML = `
       <div><span>${idiomaActual==='es'?'Modalidad:':'Plan:'}</span> <b>${idiomaActual==='es'?'Pago Directo de Contado':'Direct Cash Payment'}</b></div>
-      <div><span>${idiomaActual==='es'?'Precio de Contado:':'Cash Price:'}</span> <b style="color:var(--azul); font-size:15.5px;">$${calc.total.toLocaleString()} USD</b></div>
+      <div><span>${idiomaActual==='es'?'Precio de Contado:':'Cash Price:'}</span> <b style="color:var(--azul); font-size:16px;">$${calc.total.toLocaleString()} USD</b></div>
       <div style="border-top:1px dashed #E5E0D5; padding-top:6px; margin-top:4px;">
         <span>${idiomaActual==='es'?'Reserva para congelar lote:':'Reservation to lock lot:'}</span>
         <b style="color:#7C652B;">$250 USD (${idiomaActual==='es'?'abona al precio':'applies to price'})</b>
@@ -2636,6 +2925,7 @@ function calcularCuota(id) {
         <b style="color:var(--azul); font-size:16.5px; font-weight:900;">$${calc.cuota.toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2})} / ${idiomaActual==='es'?'mes':'mo'}</b>
       </div>
       <div><span>${idiomaActual==='es'?`Prima (${calc.primaPct}%):`:`Down Payment (${calc.primaPct}%):`}</span> <b style="color:var(--azul);">$${calc.prima.toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2})} USD</b></div>
+      <div><span>${idiomaActual==='es'?'Precio Total Financiado:':'Total Financed Price:'}</span> <b style="color:var(--texto-sec);">$${calc.total.toLocaleString()} USD</b></div>
       <div><span>${idiomaActual==='es'?'Reserva para congelar lote:':'Reservation to lock lot:'}</span> <b style="color:#7C652B;">$250 USD (${idiomaActual==='es'?'abona a tu prima':'applies to down'})</b></div>
     `;
   }
@@ -2645,22 +2935,34 @@ function enviarCotizacionWhatsApp(id) {
   const l = lotes.find(x => x.id == id);
   if (!l) return;
   const plan = planSeleccionado || "m36";
-  const presup = plan === 'contado' ? '' : (presupuestoSeleccionado || '$1,500 – $2,000');
+  const calc = obtenerPreciosLote(l.id) ? calcularPlan(l, plan) : null;
 
   const checkCita = document.getElementById('checkAgendarVisita');
   const fechaCita = document.getElementById('citaFecha') ? document.getElementById('citaFecha').value : "";
   const horaCita = document.getElementById('citaHora') ? document.getElementById('citaHora').value : "";
 
   let detallePlan = "";
-  if (plan === 'contado') {
+  if (calc) {
+    if (calc.contado) {
+      detallePlan = idiomaActual === 'es'
+        ? `*Modalidad:* Pago de Contado\n*Precio Oficial:* $${calc.total.toLocaleString()} USD\n`
+        : `*Plan:* Direct Cash Payment\n*Official Price:* $${calc.total.toLocaleString()} USD\n`;
+    } else {
+      const primaTxt = `$${calc.prima.toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2})} USD`;
+      const cuotaTxt = `$${calc.cuota.toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2})} USD/mes`;
+      detallePlan = idiomaActual === 'es'
+        ? `*Modalidad:* Financiamiento a ${calc.meses} Meses\n*Prima (${calc.primaPct}%):* ${primaTxt}\n*Cuota Mensual:* ${cuotaTxt}\n`
+        : `*Plan:* ${calc.meses}-Month Financing\n*Down Payment (${calc.primaPct}%):* ${primaTxt}\n*Monthly Payment:* $${calc.cuota.toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2})} USD/mo\n`;
+    }
+  } else if (plan === 'contado') {
     detallePlan = idiomaActual === 'es'
       ? `*Modalidad:* Pago de Contado\n`
       : `*Plan:* Direct Cash Payment\n`;
   } else {
     const meses = parseInt(plan.replace('m', ''), 10);
     detallePlan = idiomaActual === 'es'
-      ? `*Modalidad:* Financiamiento a ${meses} Meses\n*Presupuesto de prima inicial:* ${presup}\n`
-      : `*Plan:* ${meses}-Month Financing\n*Initial down payment budget:* ${presup}\n`;
+      ? `*Modalidad:* Financiamiento a ${meses} Meses\n`
+      : `*Plan:* ${meses}-Month Financing\n`;
   }
 
   let textoCitaMensaje = "";
@@ -2674,11 +2976,13 @@ function enviarCotizacionWhatsApp(id) {
     nombre: nombreClientePersistente,
     telefono: telefonoClientePersistente,
     ciudad: ciudadClientePersistente,
+    email: emailClientePersistente,
     lote: id,
     plan: plan,
-    presupuesto: presup,
+    primaPct: (primaPctSeleccionada === 20 || primaPctSeleccionada === 30) ? primaPctSeleccionada : 15,
+    presupuesto: "",
     asesor: asesorActual ? asesorActual.nombre : 'Oficina Central',
-    modalidad: "Solicitó Cotización WhatsApp (" + plan + ")",
+    modalidad: "Solicitó Atención WhatsApp (" + plan + ")",
     fechaCita: (checkCita && checkCita.checked) ? fechaCita : "",
     horaCita: (checkCita && checkCita.checked) ? horaCita : ""
   });
@@ -2689,12 +2993,12 @@ function enviarCotizacionWhatsApp(id) {
     `*Lote Seleccionado:* LOTE ${l.id} (${l.m2} m² - ${l.rawDim}m)\n` +
     detallePlan +
     textoCitaMensaje +
-    `\nMe gustaría recibir la cotización oficial y revisar las opciones disponibles para este lote.` :
+    `\nMe gustaría confirmar disponibilidad y conversar sobre las opciones para apartar este lote.` :
     `Hello, my name is *${nombreClientePersistente}* from *${ciudadClientePersistente}*. I was exploring the interactive map of Mareas del Sur:\n\n` +
     `*Selected Lot:* LOT ${l.id} (${l.m2} m² - ${l.rawDim}m)\n` +
     detallePlan +
     textoCitaMensaje +
-    `\nI would like to receive the official quote and review available options for this lot.`;
+    `\nI would like to confirm availability and discuss options to reserve this lot.`;
 
   window.open(`https://wa.me/${asesorActual.tel}?text=${encodeURIComponent(mensaje)}`, '_blank');
 }
@@ -3422,7 +3726,7 @@ function actualizarResumenImpresion() {
   if (!l) { box.className = 'print-quote-summary'; box.innerHTML = ''; return; }
 
   let planHtml = '';
-  if ((rolActual === 'admin' || rolActual === 'vendedor') && obtenerEstatusClave(l.id) === 'Disponible') {
+  if ((rolActual === 'admin' || rolActual === 'vendedor' || (usuarioDesbloqueado && obtenerPreciosLote(l.id))) && obtenerEstatusClave(l.id) === 'Disponible') {
     const calc = calcularPlan(l, planSeleccionado);
     if (calc) {
       if (calc.contado) {
