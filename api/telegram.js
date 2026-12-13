@@ -7,21 +7,35 @@ function safeEqual(a, b) {
   return crypto.timingSafeEqual(bufA, bufB);
 }
 
+const SUPERVISOR_KEYBOARD = {
+  keyboard: [
+    [{ text: '📊 Resumen IA' }, { text: '📋 Reservas' }, { text: '⏰ Pendientes' }],
+    [{ text: '🔥 Leads' }, { text: '🗺️ Inventario' }, { text: '💬 Plantillas' }],
+  ],
+  resize_keyboard: true,
+  is_persistent: true,
+};
+
 async function sendTelegram(botToken, chatId, text) {
   const url = `https://api.telegram.org/bot${botToken}/sendMessage`;
   let remaining = String(text || '').trim() || 'Sin respuesta.';
+  let idx = 0;
   while (remaining.length > 0) {
     const chunk = remaining.slice(0, 3900);
     remaining = remaining.slice(3900);
+    const isLast = remaining.length === 0;
+    const payload = {
+      chat_id: chatId,
+      text: chunk,
+      disable_web_page_preview: true,
+    };
+    if (isLast || idx === 0) payload.reply_markup = SUPERVISOR_KEYBOARD;
     await fetch(url, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        chat_id: chatId,
-        text: chunk,
-        disable_web_page_preview: true,
-      }),
+      body: JSON.stringify(payload),
     });
+    idx++;
   }
 }
 

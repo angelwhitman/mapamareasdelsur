@@ -393,6 +393,19 @@
   .exp-btn.plan { background: var(--dorado); color: var(--azul-oscuro); }
   .exp-btn.wa { background: var(--verde-wa); color: #FFFFFF; }
   .exp-btn.map { background: var(--crema); color: var(--azul); border-color: #CBD5DF; }
+  .exp-tpl-row {
+    display: flex; gap: 6px; align-items: stretch; margin-top: 7px;
+  }
+  .exp-tpl-sel {
+    flex: 1; min-width: 0; padding: 6px 8px; border-radius: 7px; border: 1px solid #CBD5DF;
+    font-size: 10.8px; font-weight: 700; color: var(--azul); background: var(--crema); font-family: inherit;
+  }
+  .btn-exp-refresh {
+    background: rgba(255,255,255,0.14); color: #FFFFFF; border: 1px solid var(--dorado);
+    border-radius: 999px; padding: 4px 10px; font-size: 10.8px; font-weight: 800; cursor: pointer;
+    margin-right: 6px;
+  }
+  .btn-exp-refresh:hover { background: var(--dorado); color: var(--azul-oscuro); }
   @media (max-width: 600px) {
     .exp-kpis { grid-template-columns: repeat(2, 1fr); }
     .exp-actions { grid-template-columns: 1fr 1fr; }
@@ -1565,7 +1578,7 @@
       <div class="res-sec-bar">1. Comprobante / Baucher de Depósito <span id="baucherReqLbl">(Obligatorio)</span></div>
       <div class="baucher-drop">
         <p style="font-size:11.4px; color:var(--texto-sec); margin-bottom:8px; line-height:1.4;" id="baucherHint">
-          Adjuntá la captura del depósito a <b>Alejandro Castillo</b> o <b>José de la Jara</b> (mín. $250 por lote). Si el baucher es por varios lotes (ej. $750 = 3 lotes), la IA los valida juntos.
+          Adjuntá la captura del depósito a <b>Alejandro Castillo</b> o <b>José de la Jara</b> (desde $100 USD por lote · estándar $250). Si el baucher cubre varios lotes (ej. $750 = 3 lotes), la IA los valida juntos.
         </p>
         <input type="file" id="resBaucherFile" accept="image/*" onchange="procesarArchivoBaucher(this)" style="font-size:11.5px; max-width:100%;">
         <div id="resBaucherInfo" style="font-size:11px; color:var(--azul); font-weight:700; margin-top:5px;"></div>
@@ -1743,24 +1756,28 @@
   </div>
 </div>
 
-<!-- MODAL EXPEDIENTES / RESERVAS ACTIVAS (SOLO ADMIN Y VENDEDOR) -->
+<!-- MODAL EXPEDIENTES / RESERVAS ACTIVAS Y PLANTILLAS (SOLO ADMIN Y VENDEDOR) -->
 <div class="modal-overlay" id="expedientesModal" role="dialog" aria-modal="true" onclick="if(event.target===this) cerrarModalExpedientes()">
-  <div class="res-modal-card" style="max-width:640px;">
+  <div class="res-modal-card" style="max-width:660px;">
     <div class="legal-head">
       <div>
-        <h3>Expedientes y Reservas Activas — 2ª Etapa</h3>
-        <small>MAREAS DEL SUR · SEGUIMIENTO EN VIVO DE PROCESO 1 Y PROCESO 2</small>
+        <h3>Expedientes, Leads y Plantillas — 2ª Etapa</h3>
+        <small>LOTIFICACIÓN MAREAS DEL SUR · SEGUIMIENTO EN VIVO (VIGENCIA 30 DÍAS)</small>
       </div>
-      <button type="button" class="entrada-close-x" style="position:static;" onclick="cerrarModalExpedientes()" aria-label="Cerrar">✕</button>
+      <div style="display:flex; align-items:center;">
+        <button type="button" class="btn-exp-refresh" id="btnExpRefresh" onclick="refrescarDatosStaff()">🔄 Actualizar</button>
+        <button type="button" class="entrada-close-x" style="position:static;" onclick="cerrarModalExpedientes()" aria-label="Cerrar">✕</button>
+      </div>
     </div>
     <div class="res-modal-body">
       <div class="exp-kpis" id="expKpis"></div>
       <div class="exp-tabs">
         <button type="button" class="exp-tab active" id="expTabRes" onclick="cambiarTabExpedientes('Reservado S/P')">Reservado S/P</button>
         <button type="button" class="exp-tab" id="expTabVend" onclick="cambiarTabExpedientes('Vendido M.S.')">Vendidos M.S.</button>
+        <button type="button" class="exp-tab" id="expTabLeads" onclick="cambiarTabExpedientes('Leads')">🔥 Últimos Leads</button>
       </div>
       <div class="res-field" style="margin-bottom:10px;">
-        <input type="text" id="expSearchInput" placeholder="Buscar por # de lote, nombre del cliente o celular..." oninput="renderizarExpedientes()">
+        <input type="text" id="expSearchInput" placeholder="Buscar por # de lote, nombre del cliente, ciudad o celular..." oninput="renderizarExpedientes()">
       </div>
       <div id="expListContainer"></div>
     </div>
@@ -3829,6 +3846,7 @@ function activarAdmin() {
       esAdmin = true; // activa 4 colores reales en mapa para staff
       if (res.precios) tablaPrecios = res.precios;
       if (res.reservas) reservasStaff = res.reservas;
+      if (Array.isArray(res.leadsRecientes)) leadsStaff = res.leadsRecientes;
       if (res.inventarioAdmin) {
         adminVendMS = res.inventarioAdmin.vendMS || [];
         adminResSP = res.inventarioAdmin.resSP || [];
@@ -3860,6 +3878,7 @@ function activarAdmin() {
 
 // ==================== PROCESO 1 (RESERVA RÁPIDA MULTI-LOTE) Y PROCESO 2 (PLAN MANUAL) ====================
 let reservasStaff = {};
+let leadsStaff = [];
 let reservaLoteId = null;
 let planLoteId = null;
 let baucherBase64Data = "";
@@ -3888,13 +3907,13 @@ function actualizarPreviewLotesReserva() {
   const box = document.getElementById('resLotesPreview');
   const btn = document.getElementById('btnEnviarReserva');
   if (box) {
-    const minUSD = lista.length * 250;
+    const minUSD = lista.length * 100;
     const pills = lista.map(n => {
       const ek = obtenerEstatusClave(n);
       const ocupado = (ek !== 'Disponible' && rolActual !== 'admin');
       return `<span class="lote-mini-pill ${ocupado ? 'warn' : ''}">Lote ${n}${ocupado ? ' (Ocupado)' : ''}</span>`;
     }).join('');
-    box.innerHTML = pills + `<span style="color:var(--dorado-texto); margin-left:4px;">· Mín. baucher: $${minUSD.toLocaleString()} USD</span>`;
+    box.innerHTML = pills + `<span style="color:var(--dorado-texto); margin-left:4px;">· Mín. baucher: $${minUSD.toLocaleString()} USD ($100+ c/u)</span>`;
   }
   if (btn && !btn.disabled) {
     btn.innerText = lista.length > 1
@@ -4006,7 +4025,7 @@ function enviarFormularioReserva() {
   btn.innerText = baucherBase64Data ? 'Verificando baucher con IA...' : 'Reservando lote(s)...';
   st.className = 'res-status-msg info';
   st.innerText = baucherBase64Data
-    ? `Analizando comprobante con IA para ${listaLotes.length} lote(s) (mín. $${(listaLotes.length * 250).toLocaleString()} USD a Alejandro Castillo / José de la Jara)...`
+    ? `Analizando comprobante con IA para ${listaLotes.length} lote(s) (mín. $${(listaLotes.length * 100).toLocaleString()} USD a Alejandro Castillo / José de la Jara)...`
     : `Generando Constancia de Reserva en PDF para ${listaLotes.length} lote(s)...`;
 
   postApiRaw({
@@ -4394,7 +4413,7 @@ function actualizarEstadoFiltrosUI() {
   if (qfClear) qfClear.style.display = (filtroActual !== 'todos') ? 'inline-block' : 'none';
 }
 
-// ==================== PANEL DE EXPEDIENTES Y RESERVAS ACTIVAS (#3) ====================
+// ==================== PANEL DE EXPEDIENTES, LEADS Y PLANTILLAS OFICIALES (#3) ====================
 let expTabActual = 'Reservado S/P';
 
 function diasDesdeFecha(fechaStr) {
@@ -4402,6 +4421,73 @@ function diasDesdeFecha(fechaStr) {
   const d = new Date(fechaStr + 'T12:00:00');
   if (isNaN(d.getTime())) return null;
   return Math.max(0, Math.floor((Date.now() - d.getTime()) / 86400000));
+}
+
+function textoPlantillaOficial(tipo, nombre, lote, planTexto, montoReserva) {
+  const cli = nombre || 'estimado(a) cliente';
+  const lt = lote ? `Lote ${lote}` : 'su lote';
+  const firma = 'Lotificación Mareas del Sur (2ª Etapa)';
+  if (tipo === 'bienvenida') {
+    return `Hola ${cli}, le saluda ${firma} 🌴. Confirmamos con mucho gusto que su ${lt} ha quedado oficialmente reservado a su nombre${montoReserva ? ` (${montoReserva})` : ''}. Su reserva tiene vigencia de 1 mes (30 días); cuando guste coordinamos para definir su plan de financiamiento y cerrar su contrato este mismo mes. ¡Gracias por su confianza!`;
+  }
+  if (tipo === 'plan') {
+    return `Hola ${cli}, le escribimos de ${firma}. Su ${lt} continúa apartado a su nombre y nos encantaría ayudarle a definir su plan de pago (contado, 12, 24, 36 meses o plan a su medida) para dejar lista su promesa de venta este mismo mes. ¿Qué día le queda mejor conversar?`;
+  }
+  if (tipo === 'vencimiento') {
+    return `Hola ${cli}, le saluda ${firma}. Le enviamos un recordatorio cordial de que su reserva de 30 días por el ${lt} está próxima a cumplirse y tenemos clientes consultando en esa zona de la 2ª Etapa. Por favor confírmenos cuándo podríamos coordinar su prima y firma para mantener asegurado su lote.`;
+  }
+  if (tipo === 'firma') {
+    return `Hola ${cli}, le saludamos de ${firma} para confirmar su proceso de formalización del ${lt}${planTexto ? ` (${planTexto})` : ''}. Recordá tener a mano tu cédula o pasaporte vigente. Confirmame fecha y hora para dejarte todo listo para firma.`;
+  }
+  return `Hola ${cli}, le saluda ${firma} 🌴. Vimos que estuviste cotizando el ${lt} a 700 m de la Costanera en San Juan del Sur. Quería saber si tenés alguna duda sobre la escritura inscrita, el financiamiento directo o si te gustaría agendar una visita para conocerlo. ¡Estoy a la orden!`;
+}
+
+function enviarPlantillaWhatsAppReserva(id) {
+  const r = reservasStaff[id];
+  if (!r || !r.celular) return;
+  const sel = document.getElementById('tplSel-' + id);
+  const tipo = sel ? sel.value : 'plan';
+  const telLimpio = r.celular.replace(/\D/g, '');
+  const waTel = telLimpio.length === 8 ? ('505' + telLimpio) : telLimpio;
+  const planLimpio = (r.plazo && r.plazo.indexOf('Por definir') === -1) ? r.plazo : '';
+  const txt = textoPlantillaOficial(tipo, r.nombre, id, planLimpio, r.montoReserva || '');
+  window.open(`https://wa.me/${waTel}?text=${encodeURIComponent(txt)}`, '_blank');
+}
+
+function enviarPlantillaWhatsAppLead(idx) {
+  const ld = leadsStaff[idx];
+  if (!ld || !ld.telefono) return;
+  const telLimpio = String(ld.telefono).replace(/\D/g, '');
+  const waTel = telLimpio.length === 8 ? ('505' + telLimpio) : telLimpio;
+  const txt = textoPlantillaOficial('lead', ld.nombre, ld.lote, '', '');
+  window.open(`https://wa.me/${waTel}?text=${encodeURIComponent(txt)}`, '_blank');
+}
+
+function refrescarDatosStaff() {
+  if (!adminToken || (rolActual !== 'admin' && rolActual !== 'vendedor')) return;
+  const btn = document.getElementById('btnExpRefresh');
+  if (btn) { btn.innerText = 'Actualizando...'; btn.disabled = true; }
+  postApiRaw({ action: "refresh_staff_data", token: adminToken })
+  .then(res => {
+    if (res && res.status === 'success') {
+      if (res.reservas) reservasStaff = res.reservas;
+      if (Array.isArray(res.leadsRecientes)) leadsStaff = res.leadsRecientes;
+      if (res.inventarioAdmin) {
+        adminVendMS = res.inventarioAdmin.vendMS || [];
+        adminResSP = res.inventarioAdmin.resSP || [];
+        adminVendidos = res.inventarioAdmin.vendidosCerrados || [];
+        noDisponibles = Array.from(new Set([...adminVendMS, ...adminResSP, ...adminVendidos]));
+      }
+      renderizarMapa();
+      renderizarExpedientes();
+      if (btn) btn.innerText = '✓ Actualizado';
+      setTimeout(() => { if (btn) { btn.innerText = '🔄 Actualizar'; btn.disabled = false; } }, 1600);
+    } else {
+      throw new Error('fail');
+    }
+  }).catch(() => {
+    if (btn) { btn.innerText = '🔄 Reintentar'; btn.disabled = false; }
+  });
 }
 
 function abrirModalExpedientes() {
@@ -4440,8 +4526,10 @@ function abrirPlanDesdeExp(id) {
 function renderizarExpedientes() {
   const tabRes = document.getElementById('expTabRes');
   const tabVend = document.getElementById('expTabVend');
+  const tabLeads = document.getElementById('expTabLeads');
   if (tabRes) { tabRes.classList.toggle('active', expTabActual === 'Reservado S/P'); tabRes.innerText = `Reservado S/P (${adminResSP.length})`; }
   if (tabVend) { tabVend.classList.toggle('active', expTabActual === 'Vendido M.S.'); tabVend.innerText = `Vendidos M.S. (${adminVendMS.length})`; }
+  if (tabLeads) { tabLeads.classList.toggle('active', expTabActual === 'Leads'); tabLeads.innerText = `🔥 Leads (${leadsStaff.length})`; }
 
   const resUnicos = Array.from(new Set(adminResSP)).sort((a, b) => a - b);
   let pendCount = 0, defCount = 0, urgCount = 0;
@@ -4450,7 +4538,7 @@ function renderizarExpedientes() {
     const definido = !!(r && r.precio && r.precio.indexOf('Por definir') === -1 && r.plazo && r.plazo.indexOf('Por definir') === -1);
     if (definido) defCount++; else pendCount++;
     const dias = r ? diasDesdeFecha(r.fecha) : null;
-    if (dias !== null && dias >= 7) urgCount++;
+    if (dias !== null && dias >= 25) urgCount++;
   });
 
   const kpis = document.getElementById('expKpis');
@@ -4459,14 +4547,46 @@ function renderizarExpedientes() {
       <div class="exp-kpi"><small>Reservados S/P</small><b>${resUnicos.length}</b></div>
       <div class="exp-kpi"><small>🟡 Plan Pendiente</small><b>${pendCount}</b></div>
       <div class="exp-kpi"><small>🟢 Plan Definido</small><b>${defCount}</b></div>
-      <div class="exp-kpi ${urgCount > 0 ? 'warn' : ''}"><small>🔴 +7 días</small><b>${urgCount}</b></div>
+      <div class="exp-kpi ${urgCount > 0 ? 'warn' : ''}"><small>🔴 Por vencer (+25d)</small><b>${urgCount}</b></div>
     `;
+  }
+
+  const q = (document.getElementById('expSearchInput')?.value || '').trim().toLowerCase();
+  const cont = document.getElementById('expListContainer');
+  if (!cont) return;
+
+  // TAB 3: ÚLTIMOS LEADS CON RESCATE EN 1 CLIC
+  if (expTabActual === 'Leads') {
+    const filtrados = leadsStaff.map((ld, idx) => ({ ld, idx })).filter(({ ld }) => {
+      if (!q) return true;
+      return `lote ${ld.lote} ${ld.nombre} ${ld.ciudad} ${ld.telefono} ${ld.asesor}`.toLowerCase().includes(q);
+    });
+    if (!filtrados.length) {
+      cont.innerHTML = `<div style="text-align:center; padding:22px; color:var(--texto-sec); font-size:12px;">No hay leads cargados todavía. Tocá <b>🔄 Actualizar</b> arriba.</div>`;
+      return;
+    }
+    cont.innerHTML = filtrados.map(({ ld, idx }) => `
+      <div class="exp-item">
+        <div class="exp-item-top">
+          <b style="color:var(--azul); font-size:12.5px;">${esc(ld.nombre)} <span style="font-weight:600; color:var(--texto-sec); font-size:10.8px;">(${esc(ld.ciudad)})</span></b>
+          <span class="exp-badge pend">Lote ${esc(ld.lote)} · ${esc(ld.fecha)}</span>
+        </div>
+        <div style="font-size:11px; color:var(--texto); line-height:1.45;">
+          <div><b>Cel:</b> ${esc(ld.telefono)} · <b>Asesor:</b> ${esc(ld.asesor)}</div>
+          <div style="color:var(--texto-sec);">${esc(ld.accion)}${ld.resumen ? ` · ${esc(ld.resumen)}` : ''}${ld.cita ? ` · 📅 ${esc(ld.cita)}` : ''}</div>
+        </div>
+        <div class="exp-actions" style="grid-template-columns: 1.6fr 1fr;">
+          <button type="button" class="exp-btn wa" onclick="enviarPlantillaWhatsAppLead(${idx})">💬 Enviar Plantilla Rescate</button>
+          ${ld.lote ? `<button type="button" class="exp-btn map" onclick="irALoteDesdeExp(${parseInt(ld.lote, 10)})">📍 Ver Lote ${esc(ld.lote)}</button>` : ''}
+        </div>
+      </div>
+    `).join('');
+    return;
   }
 
   const baseLista = expTabActual === 'Reservado S/P'
     ? resUnicos
     : Array.from(new Set(adminVendMS)).sort((a, b) => a - b);
-  const q = (document.getElementById('expSearchInput')?.value || '').trim().toLowerCase();
 
   const items = baseLista.map(id => {
     const r = reservasStaff[id] || null;
@@ -4478,29 +4598,23 @@ function renderizarExpedientes() {
     const blob = `lote ${it.id} ${it.r ? (it.r.nombre + ' ' + it.r.celular + ' ' + it.r.numDoc + ' ' + it.r.referenciaIA) : ''}`.toLowerCase();
     return blob.includes(q);
   }).sort((a, b) => {
-    // Primero los que tienen plan pendiente y más días transcurridos
     if (a.definido !== b.definido) return a.definido ? 1 : -1;
     return (b.dias || 0) - (a.dias || 0);
   });
 
-  const cont = document.getElementById('expListContainer');
-  if (!cont) return;
   if (!items.length) {
     cont.innerHTML = `<div style="text-align:center; padding:22px; color:var(--texto-sec); font-size:12px;">No hay lotes en esta lista${q ? ' con ese filtro' : ''}.</div>`;
     return;
   }
 
   cont.innerHTML = items.map(({ id, r, definido, dias }) => {
-    const esUrg = expTabActual === 'Reservado S/P' && dias !== null && dias >= 7;
-    const cls = esUrg ? 'urgente' : (definido ? 'definido' : '');
+    const esPorVencer = expTabActual === 'Reservado S/P' && dias !== null && dias >= 25;
+    const cls = esPorVencer ? 'urgente' : (definido ? 'definido' : '');
     const telLimpio = r && r.celular ? r.celular.replace(/\D/g, '') : '';
-    const waTel = telLimpio.length === 8 ? ('505' + telLimpio) : telLimpio;
-    const waMsg = r
-      ? `Hola ${r.nombre}, te saludamos de Mareas del Sur (2ª Etapa) respecto a tu reserva del Lote ${id}. ¿Cómo avanzamos con la definición de tu plan y firma?`
-      : '';
     const diasBadge = (dias !== null && expTabActual === 'Reservado S/P')
-      ? `<span class="exp-badge ${esUrg ? 'urg' : 'pend'}">${dias === 0 ? 'Hoy' : (dias === 1 ? 'Hace 1 día' : `Hace ${dias} días`)}</span>`
+      ? `<span class="exp-badge ${esPorVencer ? 'urg' : 'pend'}">${dias === 0 ? 'Hoy (1 mes)' : `Día ${dias}/30`}</span>`
       : '';
+    const defaultTpl = esPorVencer ? 'vencimiento' : (definido ? 'firma' : (dias !== null && dias >= 3 ? 'plan' : 'bienvenida'));
     return `
       <div class="exp-item ${cls}">
         <div class="exp-item-top">
@@ -4519,10 +4633,21 @@ function renderizarExpedientes() {
         ` : `
           <div style="color:var(--texto-sec); font-size:11px;">Marcado en Inventario sin expediente en el nuevo sistema aún.</div>
         `}
-        <div class="exp-actions">
-          <button type="button" class="exp-btn plan" onclick="abrirPlanDesdeExp(${id})">📝 ${definido ? 'Editar Plan' : 'Definir Plan'}</button>
-          ${waTel ? `<a class="exp-btn wa" href="https://wa.me/${waTel}?text=${encodeURIComponent(waMsg)}" target="_blank" rel="noopener">💬 WhatsApp</a>` : `<span class="exp-btn map" style="opacity:0.5; cursor:default;">Sin cel.</span>`}
-          <button type="button" class="exp-btn map" onclick="irALoteDesdeExp(${id})">📍 Mapa</button>
+        ${telLimpio ? `
+          <div class="exp-tpl-row">
+            <select class="exp-tpl-sel" id="tplSel-${id}">
+              <option value="bienvenida" ${defaultTpl==='bienvenida'?'selected':''}>✅ 1. Bienvenida y Confirmación de Reserva</option>
+              <option value="plan" ${defaultTpl==='plan'?'selected':''}>📋 2. Recordatorio Definir Plan (Cierre del Mes)</option>
+              <option value="vencimiento" ${defaultTpl==='vencimiento'?'selected':''}>⏰ 3. Aviso Vigencia 30 Días / Cierre</option>
+              <option value="firma" ${defaultTpl==='firma'?'selected':''}>✍️ 4. Recordatorio de Firma / Prima</option>
+              <option value="lead">🔥 5. Seguimiento General</option>
+            </select>
+            <button type="button" class="exp-btn wa" style="white-space:nowrap;" onclick="enviarPlantillaWhatsAppReserva(${id})">💬 Enviar</button>
+          </div>
+        ` : ''}
+        <div class="exp-actions" style="grid-template-columns: 1.4fr 1fr;">
+          <button type="button" class="exp-btn plan" onclick="abrirPlanDesdeExp(${id})">📝 ${definido ? 'Editar Plan (Paso 2)' : 'Definir Plan (Paso 2)'}</button>
+          <button type="button" class="exp-btn map" onclick="irALoteDesdeExp(${id})">📍 Ver en Mapa</button>
         </div>
       </div>
     `;
