@@ -321,6 +321,82 @@
     background: var(--azul); color: #FFFFFF; padding: 2px 8px; border-radius: 999px; font-size: 10.5px; font-weight: 800;
   }
   .lote-mini-pill.warn { background: #B91C1C; }
+
+  /* FILTROS RÁPIDOS DE LOTES DISPONIBLES (#2) */
+  .quick-filter-strip {
+    display: flex; align-items: center; gap: 6px; flex-wrap: wrap;
+    background: var(--crema); border-bottom: 1px solid var(--borde);
+    padding: 6px 14px; font-size: 11px;
+  }
+  .qf-label { font-weight: 800; color: var(--texto-sec); font-size: 10.5px; white-space: nowrap; }
+  .qf-chip {
+    background: var(--blanco); color: var(--azul); border: 1px solid #CBD5DF;
+    border-radius: 999px; padding: 4px 10px; font-size: 10.8px; font-weight: 700;
+    cursor: pointer; transition: all 0.14s ease; white-space: nowrap;
+  }
+  .qf-chip:hover { border-color: var(--azul); background: var(--dorado-suave); }
+  .qf-chip.active { background: var(--azul); color: #FFFFFF; border-color: var(--azul); }
+  .qf-clear {
+    background: transparent; border: none; color: var(--dorado-texto); font-size: 10.6px;
+    font-weight: 800; cursor: pointer; text-decoration: underline; padding: 2px 4px;
+  }
+  @media (max-width: 960px) {
+    .quick-filter-strip { padding: 5px 10px; gap: 5px; }
+    .qf-label { display: none; }
+    .qf-chip { padding: 4px 8px; font-size: 10.3px; }
+  }
+
+  /* BOTÓN Y MODAL DE EXPEDIENTES / RESERVAS ACTIVAS (#3) */
+  .btn-exp-bar {
+    background: var(--dorado); color: var(--azul-oscuro); border: none; border-radius: 999px;
+    padding: 4px 11px; font-size: 11px; font-weight: 900; cursor: pointer;
+    display: inline-flex; align-items: center; gap: 5px; transition: filter 0.14s ease;
+  }
+  .btn-exp-bar:hover { filter: brightness(0.95); }
+  .exp-kpis {
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 10px;
+  }
+  .exp-kpi {
+    background: var(--blanco); border: 1px solid var(--borde); border-radius: 8px;
+    padding: 7px 6px; text-align: center;
+  }
+  .exp-kpi small { display: block; font-size: 9.6px; color: var(--texto-sec); font-weight: 700; }
+  .exp-kpi b { display: block; font-size: 15px; color: var(--azul); font-weight: 900; margin-top: 1px; }
+  .exp-kpi.warn b { color: #B91C1C; }
+  .exp-tabs { display: flex; gap: 6px; margin-bottom: 8px; }
+  .exp-tab {
+    flex: 1; padding: 7px; border-radius: 8px; border: 1.5px solid #CBD5DF;
+    background: var(--blanco); color: var(--azul); font-size: 11.4px; font-weight: 800; cursor: pointer;
+  }
+  .exp-tab.active { background: var(--azul); color: #FFFFFF; border-color: var(--azul); }
+  .exp-item {
+    background: var(--blanco); border: 1px solid var(--borde); border-left: 4px solid var(--dorado);
+    border-radius: 10px; padding: 10px 11px; margin-bottom: 8px; font-size: 11.4px;
+  }
+  .exp-item.urgente { border-left-color: #B91C1C; }
+  .exp-item.definido { border-left-color: var(--verde-wa); }
+  .exp-item-top {
+    display: flex; justify-content: space-between; align-items: center; gap: 6px; flex-wrap: wrap; margin-bottom: 5px;
+  }
+  .exp-badge {
+    padding: 2px 7px; border-radius: 999px; font-size: 9.8px; font-weight: 800; white-space: nowrap;
+  }
+  .exp-badge.pend { background: var(--dorado-suave); color: var(--dorado-texto); border: 1px solid var(--dorado); }
+  .exp-badge.ok { background: #ECFDF5; color: #166534; border: 1px solid #86EFAC; }
+  .exp-badge.urg { background: #FEF2F2; color: #B91C1C; border: 1px solid #FCA5A5; }
+  .exp-actions { display: grid; grid-template-columns: 1.3fr 1fr 0.9fr; gap: 6px; margin-top: 8px; }
+  .exp-btn {
+    border-radius: 7px; padding: 6px 8px; font-size: 11px; font-weight: 800; cursor: pointer;
+    text-align: center; text-decoration: none; border: 1px solid transparent; display: inline-flex;
+    align-items: center; justify-content: center; gap: 4px;
+  }
+  .exp-btn.plan { background: var(--dorado); color: var(--azul-oscuro); }
+  .exp-btn.wa { background: var(--verde-wa); color: #FFFFFF; }
+  .exp-btn.map { background: var(--crema); color: var(--azul); border-color: #CBD5DF; }
+  @media (max-width: 600px) {
+    .exp-kpis { grid-template-columns: repeat(2, 1fr); }
+    .exp-actions { grid-template-columns: 1fr 1fr; }
+  }
   .res-sec-bar:first-child { margin-top: 0; }
   .res-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
   @media (max-width: 560px) { .res-grid-2 { grid-template-columns: 1fr; } }
@@ -1287,6 +1363,14 @@
       </div>
     </div>
 
+    <div class="quick-filter-strip" id="quickFilterStrip">
+      <span class="qf-label" id="qfLabel">✨ Filtrar disponibles:</span>
+      <button type="button" class="qf-chip" data-qfilter="adoquinada" id="qfAdoq" onclick="filtrar('adoquinada')">Calle Adoquinada</button>
+      <button type="button" class="qf-chip" data-qfilter="areaverde" id="qfVerde" onclick="filtrar('areaverde')">Junto a Área Verde</button>
+      <button type="button" class="qf-chip" data-qfilter="amplios" id="qfAmplios" onclick="filtrar('amplios')">Amplios (+250 m²)</button>
+      <button type="button" class="qf-clear" id="qfClear" style="display:none;" onclick="filtrar('todos')">✕ Ver todos</button>
+    </div>
+
     <div id="printQuoteSummary" class="print-quote-summary"></div>
     <div id="satMapContainer" class="sat-map-container">
       <div id="invLoadingPill" class="inv-loading-pill">Actualizando disponibilidad...</div>
@@ -1659,6 +1743,30 @@
   </div>
 </div>
 
+<!-- MODAL EXPEDIENTES / RESERVAS ACTIVAS (SOLO ADMIN Y VENDEDOR) -->
+<div class="modal-overlay" id="expedientesModal" role="dialog" aria-modal="true" onclick="if(event.target===this) cerrarModalExpedientes()">
+  <div class="res-modal-card" style="max-width:640px;">
+    <div class="legal-head">
+      <div>
+        <h3>Expedientes y Reservas Activas — 2ª Etapa</h3>
+        <small>MAREAS DEL SUR · SEGUIMIENTO EN VIVO DE PROCESO 1 Y PROCESO 2</small>
+      </div>
+      <button type="button" class="entrada-close-x" style="position:static;" onclick="cerrarModalExpedientes()" aria-label="Cerrar">✕</button>
+    </div>
+    <div class="res-modal-body">
+      <div class="exp-kpis" id="expKpis"></div>
+      <div class="exp-tabs">
+        <button type="button" class="exp-tab active" id="expTabRes" onclick="cambiarTabExpedientes('Reservado S/P')">Reservado S/P</button>
+        <button type="button" class="exp-tab" id="expTabVend" onclick="cambiarTabExpedientes('Vendido M.S.')">Vendidos M.S.</button>
+      </div>
+      <div class="res-field" style="margin-bottom:10px;">
+        <input type="text" id="expSearchInput" placeholder="Buscar por # de lote, nombre del cliente o celular..." oninput="renderizarExpedientes()">
+      </div>
+      <div id="expListContainer"></div>
+    </div>
+  </div>
+</div>
+
 <!-- MODAL RESPALDO LEGAL Y PROCESO DE COMPRA -->
 <div class="modal-overlay" id="legalModal" role="dialog" aria-modal="true" onclick="if(event.target===this) cerrarModalLegal()">
   <div class="legal-card">
@@ -1932,6 +2040,12 @@ function actualizarTextosInterfaz() {
   const bcs = document.getElementById('btnCloseSheet'); if (bcs) bcs.innerText = idiomaActual==='es' ? 'Cerrar ✕' : 'Close ✕';
   const lvs = document.getElementById('lblViewSat'); if (lvs) lvs.innerText = idiomaActual==='es' ? 'Satélite' : 'Satellite';
   const lvp = document.getElementById('lblViewPlano'); if (lvp) lvp.innerText = idiomaActual==='es' ? 'Plano' : 'Plan';
+  const qfl = document.getElementById('qfLabel'); if (qfl) qfl.innerText = es ? '✨ Filtrar disponibles:' : '✨ Filter available:';
+  const qfa = document.getElementById('qfAdoq'); if (qfa) qfa.innerText = es ? 'Calle Adoquinada' : 'Cobblestone Street';
+  const qfv = document.getElementById('qfVerde'); if (qfv) qfv.innerText = es ? 'Junto a Área Verde' : 'Near Green Area';
+  const qfm = document.getElementById('qfAmplios'); if (qfm) qfm.innerText = es ? 'Amplios (+250 m²)' : 'Spacious (+250 m²)';
+  const qfc = document.getElementById('qfClear'); if (qfc) qfc.innerText = es ? '✕ Ver todos' : '✕ Show all';
+
   const lcs = document.getElementById('lblCenterSat'); if (lcs) lcs.innerText = idiomaActual==='es' ? 'Centrar en Mareas del Sur' : 'Center on Mareas del Sur';
   const mth = document.getElementById('mapTapHint'); if (mth) mth.innerText = idiomaActual==='es' ? '👆 Tocá cualquier lote crema para ver medidas y cotizar' : '👆 Tap any cream lot to view size & quote';
   actualizarLabelTransparencia();
@@ -4149,11 +4263,20 @@ function enviarFormularioPlan() {
   });
 }
 
+function cumpleFiltroLote(id) {
+  if (filtroActual === 'todos') return true;
+  const ek = obtenerEstatusClave(id);
+  if (filtroActual === 'adoquinada') return ek === 'Disponible' && adoq.includes(id);
+  if (filtroActual === 'areaverde') return ek === 'Disponible' && lotesJuntoAreaVerde.includes(id);
+  if (filtroActual === 'amplios') return ek === 'Disponible' && (areas[id] || 240) >= 250;
+  return ek === filtroActual;
+}
+
 function filtrar(tipo) {
   filtroActual = (filtroActual === tipo && tipo !== 'todos') ? 'todos' : tipo;
   document.querySelectorAll('.lote').forEach(el => {
-    const estKey = el.getAttribute('data-est-key') || '';
-    el.style.opacity = (filtroActual === 'todos' || estKey === filtroActual) ? '1' : '0.18';
+    const numId = parseInt((el.id || '').replace('lot-', ''), 10);
+    el.style.opacity = (!isNaN(numId) && cumpleFiltroLote(numId)) ? '1' : '0.16';
   });
   actualizarEstadoFiltrosUI();
   actualizarEstilosSatelite();
@@ -4235,14 +4358,18 @@ function actualizarContadores() {
         <span>Vendidos M.S.: <b>${nMS}</b></span>
         <span>Reservado S/P: <b>${nSP}</b></span>
         <span>Vendidos: <b>${nVend}</b></span>
-        <span>Total colocado: <b>${ocupados}/${total} (${pctCol}%)</b></span>
+        <span>Colocado: <b>${ocupados}/${total} (${pctCol}%)</b></span>
+        <button type="button" class="btn-exp-bar" onclick="abrirModalExpedientes()">📋 Ver Reservas (${nSP})</button>
       `;
     }
   } else if (rolActual === 'vendedor') {
     if (btnAll) btnAll.innerText = idiomaActual === 'es' ? 'Todos' : 'All';
     if (btnAvail) btnAvail.innerText = idiomaActual === 'es' ? 'Disponibles' : 'Available';
     if (statsBar) {
-      statsBar.innerHTML = `<span><b>MODO VENDEDOR</b> · Precios, Calculadora (15% / 10%) y Reservas con Baucher activos</span>`;
+      statsBar.innerHTML = `
+        <span><b>MODO VENDEDOR</b> · Precios, Calculadora (15% / 10%) y Reservas</span>
+        <button type="button" class="btn-exp-bar" onclick="abrirModalExpedientes()">📋 Ver Reservas Activas (${adminResSP.length})</button>
+      `;
     }
   } else {
     if (btnAll) btnAll.innerText = idiomaActual === 'es' ? 'Todos' : 'All';
@@ -4260,6 +4387,146 @@ function actualizarEstadoFiltrosUI() {
   document.querySelectorAll('.leg-item[data-filter]').forEach(el => {
     el.classList.toggle('active-filter', el.getAttribute('data-filter') === filtroActual);
   });
+  document.querySelectorAll('.qf-chip[data-qfilter]').forEach(el => {
+    el.classList.toggle('active', el.getAttribute('data-qfilter') === filtroActual);
+  });
+  const qfClear = document.getElementById('qfClear');
+  if (qfClear) qfClear.style.display = (filtroActual !== 'todos') ? 'inline-block' : 'none';
+}
+
+// ==================== PANEL DE EXPEDIENTES Y RESERVAS ACTIVAS (#3) ====================
+let expTabActual = 'Reservado S/P';
+
+function diasDesdeFecha(fechaStr) {
+  if (!fechaStr) return null;
+  const d = new Date(fechaStr + 'T12:00:00');
+  if (isNaN(d.getTime())) return null;
+  return Math.max(0, Math.floor((Date.now() - d.getTime()) / 86400000));
+}
+
+function abrirModalExpedientes() {
+  if (rolActual !== 'admin' && rolActual !== 'vendedor') return;
+  expTabActual = 'Reservado S/P';
+  const inp = document.getElementById('expSearchInput');
+  if (inp) inp.value = '';
+  renderizarExpedientes();
+  document.getElementById('expedientesModal').classList.add('open');
+}
+
+function cerrarModalExpedientes() {
+  const m = document.getElementById('expedientesModal');
+  if (m) m.classList.remove('open');
+}
+
+function cambiarTabExpedientes(tab) {
+  expTabActual = tab;
+  renderizarExpedientes();
+}
+
+function irALoteDesdeExp(id) {
+  cerrarModalExpedientes();
+  seleccionar(id, false);
+  if (satMap && satLotLayers[id] && vistaMapa === 'sat') {
+    satMap.flyToBounds(satLotLayers[id].getBounds(), { maxZoom: 19, padding: [50, 50], duration: 0.6 });
+  }
+}
+
+function abrirPlanDesdeExp(id) {
+  cerrarModalExpedientes();
+  seleccionar(id, false);
+  abrirModalPlan(id);
+}
+
+function renderizarExpedientes() {
+  const tabRes = document.getElementById('expTabRes');
+  const tabVend = document.getElementById('expTabVend');
+  if (tabRes) { tabRes.classList.toggle('active', expTabActual === 'Reservado S/P'); tabRes.innerText = `Reservado S/P (${adminResSP.length})`; }
+  if (tabVend) { tabVend.classList.toggle('active', expTabActual === 'Vendido M.S.'); tabVend.innerText = `Vendidos M.S. (${adminVendMS.length})`; }
+
+  const resUnicos = Array.from(new Set(adminResSP)).sort((a, b) => a - b);
+  let pendCount = 0, defCount = 0, urgCount = 0;
+  resUnicos.forEach(id => {
+    const r = reservasStaff[id];
+    const definido = !!(r && r.precio && r.precio.indexOf('Por definir') === -1 && r.plazo && r.plazo.indexOf('Por definir') === -1);
+    if (definido) defCount++; else pendCount++;
+    const dias = r ? diasDesdeFecha(r.fecha) : null;
+    if (dias !== null && dias >= 7) urgCount++;
+  });
+
+  const kpis = document.getElementById('expKpis');
+  if (kpis) {
+    kpis.innerHTML = `
+      <div class="exp-kpi"><small>Reservados S/P</small><b>${resUnicos.length}</b></div>
+      <div class="exp-kpi"><small>🟡 Plan Pendiente</small><b>${pendCount}</b></div>
+      <div class="exp-kpi"><small>🟢 Plan Definido</small><b>${defCount}</b></div>
+      <div class="exp-kpi ${urgCount > 0 ? 'warn' : ''}"><small>🔴 +7 días</small><b>${urgCount}</b></div>
+    `;
+  }
+
+  const baseLista = expTabActual === 'Reservado S/P'
+    ? resUnicos
+    : Array.from(new Set(adminVendMS)).sort((a, b) => a - b);
+  const q = (document.getElementById('expSearchInput')?.value || '').trim().toLowerCase();
+
+  const items = baseLista.map(id => {
+    const r = reservasStaff[id] || null;
+    const definido = !!(r && r.precio && r.precio.indexOf('Por definir') === -1 && r.plazo && r.plazo.indexOf('Por definir') === -1);
+    const dias = r ? diasDesdeFecha(r.fecha) : null;
+    return { id, r, definido, dias };
+  }).filter(it => {
+    if (!q) return true;
+    const blob = `lote ${it.id} ${it.r ? (it.r.nombre + ' ' + it.r.celular + ' ' + it.r.numDoc + ' ' + it.r.referenciaIA) : ''}`.toLowerCase();
+    return blob.includes(q);
+  }).sort((a, b) => {
+    // Primero los que tienen plan pendiente y más días transcurridos
+    if (a.definido !== b.definido) return a.definido ? 1 : -1;
+    return (b.dias || 0) - (a.dias || 0);
+  });
+
+  const cont = document.getElementById('expListContainer');
+  if (!cont) return;
+  if (!items.length) {
+    cont.innerHTML = `<div style="text-align:center; padding:22px; color:var(--texto-sec); font-size:12px;">No hay lotes en esta lista${q ? ' con ese filtro' : ''}.</div>`;
+    return;
+  }
+
+  cont.innerHTML = items.map(({ id, r, definido, dias }) => {
+    const esUrg = expTabActual === 'Reservado S/P' && dias !== null && dias >= 7;
+    const cls = esUrg ? 'urgente' : (definido ? 'definido' : '');
+    const telLimpio = r && r.celular ? r.celular.replace(/\D/g, '') : '';
+    const waTel = telLimpio.length === 8 ? ('505' + telLimpio) : telLimpio;
+    const waMsg = r
+      ? `Hola ${r.nombre}, te saludamos de Mareas del Sur (2ª Etapa) respecto a tu reserva del Lote ${id}. ¿Cómo avanzamos con la definición de tu plan y firma?`
+      : '';
+    const diasBadge = (dias !== null && expTabActual === 'Reservado S/P')
+      ? `<span class="exp-badge ${esUrg ? 'urg' : 'pend'}">${dias === 0 ? 'Hoy' : (dias === 1 ? 'Hace 1 día' : `Hace ${dias} días`)}</span>`
+      : '';
+    return `
+      <div class="exp-item ${cls}">
+        <div class="exp-item-top">
+          <b style="color:var(--azul); font-size:13px;">LOTE ${id} <span style="font-weight:600; color:var(--texto-sec); font-size:11px;">(${areas[id] || 240} m²)</span></b>
+          <div style="display:flex; gap:5px; align-items:center; flex-wrap:wrap;">
+            ${diasBadge}
+            <span class="exp-badge ${definido ? 'ok' : 'pend'}">${definido ? '✓ Plan Definido' : '⏳ Plan Pendiente'}</span>
+          </div>
+        </div>
+        ${r ? `
+          <div style="line-height:1.5; color:var(--texto);">
+            <div><b>Cliente:</b> ${esc(r.nombre)}${r.celular ? ` · ${esc(r.celular)}` : ''}${r.numDoc ? ` · ${esc(r.tipoDoc || 'Doc')}: ${esc(r.numDoc)}` : ''}</div>
+            ${r.referenciaIA ? `<div style="font-size:10.8px; color:var(--texto-sec);"><b>Baucher:</b> Ref. ${esc(r.referenciaIA)}${r.bancoMontoIA ? ` · ${esc(r.bancoMontoIA)}` : ''}</div>` : ''}
+            ${definido ? `<div style="font-size:10.9px; color:#166534; font-weight:700; margin-top:2px;">${esc(r.plazo)} · ${esc(r.precio)} · Prima: ${esc(r.prima)} · Cuota: ${esc(r.cuotaMensual)}${r.fechaFirma ? ` · Firma: ${esc(r.fechaFirma)}` : ''}</div>` : ''}
+          </div>
+        ` : `
+          <div style="color:var(--texto-sec); font-size:11px;">Marcado en Inventario sin expediente en el nuevo sistema aún.</div>
+        `}
+        <div class="exp-actions">
+          <button type="button" class="exp-btn plan" onclick="abrirPlanDesdeExp(${id})">📝 ${definido ? 'Editar Plan' : 'Definir Plan'}</button>
+          ${waTel ? `<a class="exp-btn wa" href="https://wa.me/${waTel}?text=${encodeURIComponent(waMsg)}" target="_blank" rel="noopener">💬 WhatsApp</a>` : `<span class="exp-btn map" style="opacity:0.5; cursor:default;">Sin cel.</span>`}
+          <button type="button" class="exp-btn map" onclick="irALoteDesdeExp(${id})">📍 Mapa</button>
+        </div>
+      </div>
+    `;
+  }).join('');
 }
 
 function mostrarTooltipLote(ev, l) {
@@ -4404,7 +4671,7 @@ function toggleTransparenciaSat() {
 function estiloPoligonoSatelite(id, isHover) {
   const ek = obtenerEstatusClave(id);
   const selected = (id == loteActualId);
-  const visible = (filtroActual === 'todos' || ek === filtroActual);
+  const visible = cumpleFiltroLote(id);
   let fillColor = '#FAF8F5';
   if (ek === 'Reservado S/P') fillColor = '#9BC1D1';
   else if (ek === 'Vendido M.S.') fillColor = '#E6D6A8';
