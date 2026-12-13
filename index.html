@@ -2112,27 +2112,57 @@ let lotesCotizadosPublicos = [];
 let pdfEnviadosLotes = {};
 let primaPersonalizadaUSD = null;
 
-function inicializarAsesor() {
+function actualizarUiAsesor() {
   try {
-    const urlParams = new URLSearchParams(window.location.search);
-    const asesorParam = urlParams.get('asesor');
-    if (asesorParam && ASESORES[asesorParam.toLowerCase()]) {
-      localStorage.setItem('asesor_mds', asesorParam.toLowerCase());
-    }
-    const asesorGuardado = localStorage.getItem('asesor_mds');
-    if (asesorGuardado && ASESORES[asesorGuardado]) {
-      asesorActual = ASESORES[asesorGuardado];
-      if(asesorGuardado !== "oficinacentral") {
-        document.getElementById('asesorBanner').style.display = "flex";
-        document.getElementById('asesorNombreDisplay').innerText = asesorActual.nombre;
-      }
-    }
+    const banner = document.getElementById('asesorBanner');
+    const esOficina = !asesorActual || asesorActual.nombre.toLowerCase().replace(/\s+/g, '') === 'oficinacentral';
+    if (banner) banner.style.display = esOficina ? "none" : "flex";
+    const nomEl = document.getElementById('asesorNombreDisplay');
+    if (nomEl && asesorActual) nomEl.innerText = asesorActual.nombre;
     document.getElementById('top-phone-text').innerText = asesorActual.display;
     document.getElementById('top-phone-link').href = `tel:${asesorActual.tel}`;
     document.getElementById('header-phone-text').innerText = asesorActual.display;
     document.getElementById('header-wa-link').href = `https://wa.me/${asesorActual.tel}`;
     document.getElementById('footer-phone-text').innerText = asesorActual.display;
     document.getElementById('footer-wa-link').href = `https://wa.me/${asesorActual.tel}`;
+  } catch (e) {}
+}
+
+function limpiarAsesorGuardado() {
+  try {
+    localStorage.removeItem('asesor_mds');
+    const u = new URL(window.location.href);
+    if (u.searchParams.has('asesor')) {
+      u.searchParams.delete('asesor');
+      window.history.replaceState({}, '', u.toString());
+    }
+  } catch (e) {}
+  asesorActual = ASESORES["oficinacentral"] || { nombre: "Oficina Central", tel: "50576940400", display: "+505 7694-0400" };
+  actualizarUiAsesor();
+}
+
+function inicializarAsesor() {
+  try {
+    if (rolActual === 'admin') {
+      limpiarAsesorGuardado();
+      return;
+    }
+    const urlParams = new URLSearchParams(window.location.search);
+    const asesorParam = (urlParams.get('asesor') || '').trim().toLowerCase();
+    if (asesorParam === 'oficinacentral' || asesorParam === 'reset') {
+      limpiarAsesorGuardado();
+      return;
+    }
+    if (asesorParam && ASESORES[asesorParam]) {
+      localStorage.setItem('asesor_mds', asesorParam);
+    }
+    const asesorGuardado = localStorage.getItem('asesor_mds');
+    if (asesorGuardado && ASESORES[asesorGuardado]) {
+      asesorActual = ASESORES[asesorGuardado];
+    } else {
+      asesorActual = ASESORES["oficinacentral"];
+    }
+    actualizarUiAsesor();
   } catch(e) {}
 }
 
@@ -3695,6 +3725,7 @@ function activarAdmin() {
       if (rolActual === 'admin') {
         document.body.classList.add('admin-mode');
         document.getElementById('adminBox').style.display = "block";
+        limpiarAsesorGuardado();
       } else {
         document.body.classList.remove('admin-mode');
         document.getElementById('adminBox').style.display = "none";
