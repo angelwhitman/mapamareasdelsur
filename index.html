@@ -1473,7 +1473,7 @@
     <div class="legal-head">
       <div>
         <h3 id="resModalTitle">Proceso 1: Reserva Rápida — Lote</h3>
-        <small id="resModalSub">MAREAS DEL SUR · SOLO DATOS INDISPENSABLES + BAUCHER IA</small>
+        <small id="resModalSub">MAREAS DEL SUR · 2ª ETAPA · SOLO DATOS INDISPENSABLES + BAUCHER IA</small>
       </div>
       <button type="button" class="entrada-close-x" style="position:static;" onclick="cerrarModalReserva()" aria-label="Cerrar">✕</button>
     </div>
@@ -1523,7 +1523,7 @@
       </div>
 
       <div class="quote-privacy-box" style="margin-top:8px;">
-        <b>Proceso por Etapas:</b> Aquí solo congelás el lote como <b>Reservado S/P</b> sin amarrar un plan todavía. El precio y financiamiento final se definen aparte en el <b>Proceso 2</b>.
+        <b>Flujo en 2 Pasos (2ª Etapa):</b> Aquí solo congelás el lote como <b>Reservado S/P</b> sin amarrar un plan todavía. El precio y financiamiento final se definen aparte en el <b>Proceso 2</b>.
       </div>
 
       <div id="resStatusMsg" class="res-status-msg"></div>
@@ -1544,7 +1544,7 @@
     <div class="legal-head">
       <div>
         <h3 id="planModalTitle">Proceso 2: Plan de Financiamiento — Lote</h3>
-        <small>MAREAS DEL SUR · PLAN MANUAL FLEXIBLE + PDF OFICIAL COMPLETO</small>
+        <small>MAREAS DEL SUR · 2ª ETAPA · PLAN MANUAL FLEXIBLE + PDF OFICIAL COMPLETO</small>
       </div>
       <button type="button" class="entrada-close-x" style="position:static;" onclick="cerrarModalPlan()" aria-label="Cerrar">✕</button>
     </div>
@@ -3006,7 +3006,7 @@ function copiarCotizacionStaff(id) {
   const l = lotes.find(x => x.id == id);
   const calc = l ? calcularPlan(l, planSeleccionado) : null;
   if (!l || !calc) return;
-  let txt = `🌴 *COTIZACIÓN OFICIAL — MAREAS DEL SUR*\n` +
+  let txt = `🌴 *COTIZACIÓN OFICIAL — MAREAS DEL SUR (2ª ETAPA)*\n` +
     `📍 San Juan del Sur (700m Costanera · 3 min Playa Remanso)\n\n` +
     `• *Lote:* LOTE ${l.id} (${l.m2} m² / ${l.vrs2} vrs² · ${l.rawDim}m)\n` +
     `• *Acceso:* ${l.via}\n`;
