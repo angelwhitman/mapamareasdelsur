@@ -156,11 +156,76 @@
   .lote:focus-visible .shape { stroke: #B8963E; stroke-width: 3; }
   .hp-field { position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0; }
   .admin-only { display: none !important; }
-  body.admin-mode .admin-only { display: inline-flex !important; }
-  body.admin-mode .public-only { display: none !important; }
+  body.staff-mode .admin-only { display: inline-flex !important; }
+  body.staff-mode .public-only { display: none !important; }
   .admin-stats-bar { display: none; background: var(--azul); color: #FFFFFF; padding: 6px 16px; font-size: 11.5px; font-weight: 600; justify-content: center; align-items: center; gap: 14px; flex-wrap: wrap; border-bottom: 2px solid var(--dorado); }
-  body.admin-mode .admin-stats-bar { display: flex; }
+  body.staff-mode .admin-stats-bar { display: flex; }
   .admin-stats-bar b { color: var(--dorado); }
+  .brand-logo-svg { cursor: pointer; user-select: none; -webkit-tap-highlight-color: transparent; }
+
+  /* RANGOS DE PRESUPUESTO DE PRIMA (ANTI-ESPÍAS) */
+  .budget-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-bottom: 9px; }
+  .budget-btn {
+    background: var(--blanco); border: 1.5px solid #CBD5DF; border-radius: 9px;
+    padding: 8px 6px; font-size: 11.2px; font-weight: 800; color: var(--azul);
+    cursor: pointer; transition: all 0.14s ease; text-align: center;
+  }
+  .budget-btn:hover { border-color: var(--azul); background: var(--dorado-suave); }
+  .budget-btn.active { background: var(--azul); color: #FFFFFF; border-color: var(--azul); }
+
+  .quote-privacy-box {
+    background: var(--blanco); border: 1px solid var(--borde); border-left: 3.5px solid var(--dorado);
+    border-radius: 9px; padding: 10px 11px; margin: 9px 0; font-size: 11.3px; color: var(--texto-sec); line-height: 1.45;
+  }
+  .quote-privacy-box b { color: var(--azul); }
+
+  /* MODAL FORMULARIO OFICIAL DE RESERVA + BAUCHER IA */
+  .res-modal-card {
+    background: var(--blanco); border-radius: 18px; max-width: 600px; width: 100%;
+    overflow: hidden; border: 1.5px solid var(--dorado);
+    box-shadow: 0 24px 56px rgba(11, 45, 62, 0.42); animation: modalPop 0.22s ease-out;
+  }
+  .res-modal-body {
+    padding: 16px 18px 20px 18px; background: var(--crema); max-height: 78vh; overflow-y: auto;
+  }
+  .res-sec-bar {
+    background: var(--azul); color: #FFFFFF; font-size: 11px; font-weight: 800;
+    letter-spacing: 0.7px; text-transform: uppercase; padding: 6px 12px;
+    border-radius: 7px; margin: 12px 0 8px 0; text-align: center;
+  }
+  .res-sec-bar:first-child { margin-top: 0; }
+  .res-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  @media (max-width: 560px) { .res-grid-2 { grid-template-columns: 1fr; } }
+  .res-field { margin-bottom: 8px; }
+  .res-field label { display: block; font-size: 10.8px; font-weight: 700; color: var(--azul); margin-bottom: 3px; }
+  .res-field input, .res-field select, .res-field textarea {
+    width: 100%; padding: 8px 10px; border-radius: 8px; border: 1.4px solid #CBD5DF;
+    font-size: 12px; font-weight: 600; color: var(--azul); background: var(--blanco); outline: none;
+  }
+  .res-field input:focus, .res-field select:focus, .res-field textarea:focus { border-color: var(--azul); }
+  .baucher-drop {
+    background: var(--blanco); border: 1.8px dashed var(--dorado); border-radius: 12px;
+    padding: 12px; text-align: center; margin-bottom: 10px;
+  }
+  .baucher-preview {
+    max-width: 100%; max-height: 170px; border-radius: 8px; border: 1px solid var(--borde);
+    margin-top: 8px; display: none; object-fit: contain;
+  }
+  .res-status-msg {
+    display: none; padding: 10px 12px; border-radius: 9px; font-size: 11.8px; font-weight: 700;
+    margin: 10px 0; line-height: 1.42;
+  }
+  .res-status-msg.err { display: block; background: #FEF2F2; color: #991B1B; border: 1px solid #FECACA; }
+  .res-status-msg.ok  { display: block; background: #ECFDF5; color: #065F46; border: 1px solid #A7F3D0; }
+  .res-status-msg.info{ display: block; background: var(--dorado-suave); color: var(--azul); border: 1px solid var(--dorado); }
+  details.res-opt-details {
+    background: var(--blanco); border: 1px solid var(--borde); border-radius: 10px;
+    padding: 8px 11px; margin: 10px 0;
+  }
+  details.res-opt-details summary {
+    font-size: 11.8px; font-weight: 800; color: var(--azul); cursor: pointer; list-style: none;
+    display: flex; justify-content: space-between; align-items: center;
+  }
   .inv-warn { display: none; background: #FEF2F2; color: #991B1B; border-bottom: 1px solid #FECACA; padding: 6px 14px; font-size: 11.5px; font-weight: 600; text-align: center; }
 
   /* COLORES REFINADOS DEL MAPA (SIN TOCAR GEOMETRÍA) */
@@ -1030,7 +1095,7 @@
 <header>
   <div class="brand-wrap">
     <!-- LOGOTIPO MAREAS DEL SUR -->
-    <img class="brand-logo-svg" src="data:image/png;base64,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" alt="Mareas del Sur" style="border-radius:50%; object-fit:cover; border:1.5px solid #D4BE7A; background:#1C4252; padding:3px;">
+    <img class="brand-logo-svg" onclick="manejarToqueLogo()" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEMAAABQCAYAAABCiMhGAAAQAElEQVR4AcxbB5hVRZb+6/XrSDc0NNBNA01GJBhGTIhZQQUdI4JhTWMYh3Ecd+cb193ZdWbWdWf0c3XX+Kmjo47ZNeuYV0REMhIk04RuOhCaDtC59//rvvveffl1YNb73VN16tSpU1XnVjh16j3fpJlzOn5wMINtSgqzOybNmN0xMWUIlzmR8sNhdocPP7Sn4/+jQU6lPkWHAmyXuiLYFvxbBmqkU58PwrsELNQRHzqY15FQuNOAv13ItkZVFk7rwjSRAEGU5JgEcUaCwxhJTZR2SnQ/VB2uFC/u0FJUhgq64BTsTihJ3SnvLWuYSBXIyle1C4hGvFSGMpJBRKkeSCar0c13qnJT3hgJJ6GXMxbuyA0PqYxwwg8tpY7EalM8eizeVGk/GGVkpfuQ4Y/dnMiOR6ZT7Wwyvti1Jyt1CPJnHluIUyb0iytZCnAhLlM3M7qljFQbZ0zyVg7pl4VBfbOSMx5Cjm4pw22XlOLiseLLphRjTHGvWFkeWnKN5WWnYcygZHI8IjuJ9ogyVKcU4oLSXshMN7j0hCIvqUv4RScMwrk/Ghgo69bWc3H3laG2BJoXL/p81V6M5sgYUZgTj8VDl8Bo6N87HSeP74fPV1WTV/mMUnnFmiJ0SxnBgR1VGQk0x922lu05iOVba21nfL5gKTebMfmDVgOTEa9KnEJFbK86gLU7651cb5FEuMOdUtgtZaj9amgkBGuWQgLw3qJKjCnqhUH5GbSW2PoAHTYOlCBZMiOhf14GjhjWG28trER7G5n4Bkr0aNQ9ZXiaMrIoG2lpUouH6EHL9jSiqrYRE0rykMru4imKiVREfWMr1pcHRkUgUzpxwRiD8UPzbBtcWoAt5ajrylCNtpoONgC49dwROPeYgUj3hxQiFhda2juwZFMtxg3JQ++c9MiPj911zdhb3xxFz8vxWwUu3rgfzRwVrjzFtnoG6Wk+nH1Uf9w0rQS53HFIsq94OgOdV4YrPVgd0MZGPvlxKY7kVz9tUgEV4ngGLEsg0JG+lHM+PQ0o1FQJ0N3opa/K8MEyLY4uxYmH9M9GVoYPG3Y1cEapcofuhhlU/sk01o4bk49nP9+BmvpWNytJLFnh0EllhBd2axN1464DeG9pJY4ZlY8zqJC0GAvl7tomfLl6L+oOtrlFg3ErFdrO0RMkEDHGIJ1yVm+rRXVtMynhL7MxdXwBpozti4+XV2PV9rpwhqiUWupCVCY6oQwJiRYgiiZGGzuyelsd3l9SgdMn9sd5nDKRO0dzaweWbq7Brn1NKmZB55G+vdJR3C8TGgUDemcgO9PHdcXYkbChrAHz1uxDS2u75XcDKeLsIwdAdsfHK3dj2db9kELd/KSxuhMBvqSFgrM4MWdQIaV1ePqTbdD6Mf2oAUhjq5XngjYP4YX5mZh9UjHuu+ZwPPSTCfjjNePxH1ePwwPXT2B6In4+YzjGDc5Fa3s7GprChz4HC0dff1x8YhGe/98dXIukLPUsfhtVJ+CE0ONBlRRQGRKSCMSWOkjSxooDeOS9rdA8nliSGyzsTzMYPjAHt0wvwYM3TMTFUwZhEM8kWRlp9sSqUZKZ7kM+F9iph/fDb+eMxT/NGoMjhudx3VDrJb3DmvYnHtYXT368Dd+V1qJdGg5+NIeH+zcEHF9BFUiCgBkxXyojJj0ukR8aJljKrTiafV15A178soy7RIvNlCJkQc7lFz91YgHSgjJsdszAGIPx3H3mcqe64Ngi9Mr0s2MGe2tb8NK8nVjJqaHOJQRlhkk3lBEgGMYCRno14mymaIlAzIJifskrThlsv04Gv6JoMFRKRGF9rU2VDSjf1wjZHzMmF2LOKUMwlLuDMWK2JVMK8nPTccFxRbjqtCHI5s6ibXhL5UG0hS8jYbLS6RsZyyPAFScPQW5WWlge2GO1QAA9QggpfB9xg8UdkPHTt5ff7ul3/HgUJo/ui0ztl4j/nHWEM7/70GaIz5U4J4OdO21CAWadNBihhZk9CLbMwf0+nzXSbp85EjdOG4bcbD8XX34siReLYgtKGJYWWEJndhOnQO2BVjzywTbc89pGbKPdcO0ZQzn/J2D60QPQj19Qo8DhdMIxg3JwPr9qVhKFOdyJQ8meyjOK1iIvpwZaL379Y0b1wR+4IM89bwQq9zfh31/bhCc+2oYm7UQmUEJxFBgYYzqvDASe/VTKy1+V49d/XoP/+abCnh1+ecFIaAfJpCFkyJfDhfH0Sf1RkJfOVM+8vTm6tPbkczuWRBldWoPuYN3awRas28c2rcVzX+zEvgZnvYIaI+YIENkw04WUp0mEnGDyQHM7Pl1Zjf/i7vHq/HLsoVntZg7tnwWdF3zUukvriXjMoFzIHWAozBhjd6LPv9uDB9/dijcW7sL+g9yKbaYYCJ43RA5gbsTY5+HrFtrMobiaFuCiDTVopnHl8xk2uBcG9slETz+9c9Iwhh4vP0dgU0s7PlmxG1+v24t6KSFBZewvcxUKHFSY4egAIVoZBiAd3X0yueCNLMpBGpUSU1Y3iMYYjKIyMliHxOjcozgehLokjFyKCHwDCScKVwZz+Tq6cJGImO2AAKJTRrzXTyUUHoJR4dZXSAtWO4ebjheHmhnAwiIm+KovinxCBOqgCK5Q4ZGg3VrDX6AvrtXdR6syCD63NOAjs/c4HcrpGUy2Q5qnvjROmXT6WuVCEGQwrZGT7vfZU7Taqn6CjyHATcB5Ohjx+yGCjJiPBJ/CA9j1Z5Tg+jNDcMOZQ+HCjGMKkU8bxBVoXCSmxJ4j5tGWOIfnoGvZrussDMO1ZwpKGAuGYtqR/SEFGlutE1rUDagNj24DVDtEyBwRc020zpcqHsOrw6DZHq+recTeXdfCxRNUAU8EtA7rG6OP6uihR4u0XSvY1EYuoqt4Yv56zV7Mt7AH89eG4Ou1e6HFvYk7H9g6eB8qwR5rSPOBnTbGMAoAiSYGdPCIrgrfXVyJd+jPdOFt4ha+rcTC9ftwsNlRADcXVNPwoahD8u6h8vWB1FYd3XfsbsT3ZfUW1jFeR8fxup0NEHzPeOeeJp6AEzWlA3aaxGRRLUEgQoUBjCPAMG2B+cYQM+QitPDgsLX6AE+UOCRPKWU7Pg5WxpfN0EsIJIilVrEzNHTw9dkCLG+MgTEeAPEggBjBRABiPWQiN3VBc/0g9tGvGYurO7TGljbI6dMSGBpOjU5o5bqoG1tiZOAoQVQpQrHPGMOmG+FJoTcXqoF9MpDNVduwFFTWQFFM0NDdyKO8ndvouaeUJ9bNPBepOwaGggWMIl42D36fQR7PLVnpPk+uSjpJVxFKeTkcsZRgjIExEQADnQF+M2ss7rtuAr1RE3D35aMx7aiByMlIpywTBQ1cQL+hRVobw+dJ5i69GhVLNu9HZU0TwDYi4tG2P2ForvWUPXDdeLZzvPWiXUavWrrdi2MrQmKoN1CmscAAcR8DZPp90Ojoy0OSDl9jinNxzemD8eTPJuL+a8bhBHqf+jBPDZIcVbt0037Izc/1V6RugxzPn323m/5RR5RhD3L45UfR2v37C0fihduPwj9fNgZT2JYiGmb9cjOQn+u326rP/raR5dgw74ggxb6+hAqwLKkFct/NPbcE/zJrNM48ogDDB2bb1Zn14kVeAyzZVENnjFKpyYvkUsn1nHJ/+nQHtJUqX/bF8WP7YO55w62LcDKP8DEGi1ipvA4u5h2M5Qy0pKjA51L44WGB0mzsZnQiNsZAX+MaeqRu4oXONPo4+vBQ1cQF76lPt0NfVMO8EyItqzzv327Yhyf+ug0VnB4aeUeN6I2/O3Uwbp0+HEcTT+MIscxxAslot7u+1OoFpwCbDqsMdd6Sgkh87Vm+JIEEDxuQjctOHISfnjMMQwuyoPXj9QW76GcoQ1VN9B1IPJG1B1rw+tcqt9MqIotOopk/Gmit3il09Mj0jlc2ki4VRNLcnmraOPqUEgTiFjW6hFsmVk5cWlaGD5OG9eYQPgxHj+yDhqZ2zKM1eOcL6/DsF2Wo5/1pvMLNtNreX1qFf3h2Pd5dXIWahlY7cueeOwyzTy5Gf96v2C8ZT0Cn6Oo4ODL0GW01JljcyQomA4qIonoYEqOZ3NZ+ef4IzJpSxIXMjyaaz5+sqMatT6zBbU+twX1vbsFr/Pqv02P2n3TQ3PGntbjp0dV4cV45GqQwfjKNtD9wkT5mdB8Yk7i+ruXSAk2tYIdrvqfGHoNLc/ocDu/ZUwehoHe65dA83sPzzArefbxFs/6thRXQ7lO5vxmyYMWkk+jRvDf52XnDMKQgW6Qug767MfrogmgxnpHmfHkn9DDGmzYellRRjZCp4/rhqlOHQA5clVOzXFDaCxwQmMJ71Ku4UA7mFYU3r7O4tmCrBxa0sQ2Y8LweZXiocdDujw/ATz/D5JG98euLRqGP5+cD3iqlHKWnHdUfV5xWjMK+mTDGpSqn86DSUohbUmkKdZM29tlQkyAwJCyTQ4wKdTq95fFVdp7//tWN+DM90Avoe9yx+yBq6X9soMXZyG2UF+pRZb0EbY0ykn7BdSSf3m5vnnDtEBceX2gvjXIz/SJ1Gto4otWWerapnBfdunTitS3lhHpoMY+SqYyAFsgW/YbnaY43cvHbQw+4jskfcxF85MNtuOsv63H702vwj8+vo4e6FB9yF1i1vRZVnPuRPzPw1lHC7ffYsflhH0iG1MUnFOH8yQNhG+stkABvZ14dry827zqAFVtr8del1WzLVvzqmbW487nvrQdfbXH6HpIszBiF4G5CIXHfcF1Yj/QFxw7AhccV8rqvEPrZwRmTCnAkFzh1ooY2wapttXh5fhkeercUz3y2Ax8uq4Z+whRZRyu3zi9W7cFSnjP4EW22TP1LeLN+Fm/gsjLSLC1Z0Eo7fz39Fx8sqcJz88rwMC+4HmTdL361i5fS9bw2aIN8MRqNrizbdxu4FMUmiTIQegzR4r5ZOO9Hhbh4SjEuoUE166RBmHPyYFxH199tM0fgthnDcdHxRdBvLOTk0ejQPcYjH5biMVqP7y+pxFdr90G7xkPvl+JtOoT2cjehaBRxXbh5+jCcyivE7MzkipACtQs9QjlPfrwDry+owDe8QKqiF05XCadM6ItreW76xcxhuO38kTiWWzI8j/oDj0KEcpp4OJKgFfRcNXFBoA/YHo11CsxhwwtyMzCqMAe63tMQv+fKcfjVhaNQwkvmJk6rbdUHea+xD6/Qlnjqk+14g0pYsaUWDU1ttj2T2dA7Lx6FI4bn0nlrm5mwJeV7G3lptQX//V4pFm+uxS6a6Ols1DT6Qe+9ahzuvXocbjhrKM5mWleR44fk8sJaCg6XbVPSQqA2RxkR08HJCycqpeHewIXSyY8OjTHQcJSCdHbQcf9mXv6OpKKy6APRmtPKVaxdAKBvbrq1JjUiZFEaY5vHnNhvHdeEz3hz9m+8513E07Bu+of0y8DltF3uu+5wXH1qMUoGZKEXP5Cf+7LEGWOsK3In3YJEKTi8Difl3+/nZQAABv1JREFUhFG/RFOnAyYnCzqvQwPqqIjNFQ0OMYUwm+a47kU1Si7l1JowNA9ZtEadoh0YxoaPGZQDvz6aQ4wZSonryxrwNA97+hFbPf0jIwbm4Me80L7zktF2sdWuZIzTqUghu+kv3cnRZOmWxQY2qcAt5lPCBbfTNh1IBCJLkpIW8vQYSKQUqSJdFk/nCfYnZw/FLH7F4dxFRP9uWx2e+Xwn3uPiV8OvHkugzigL6GjWYryYi20GlSkXga4nzudCnk//iTHhnYuUs4y7i6ar6PE5TeQCqq4T+IJPIApgTkpb6g7aFSR26lUjBvKG7cxJA3DbzJG4nJ6nDM7z7VUH8e6iKtz/5mbrXdfQdwUL16/4XvyyHDv2NNJq9eNmugYum1qM4Zx6LO6yxo31c4T53+8L5ju9CCbDkODIiLQuQ4VCmEq20gn71rcVMtOU7DT42YPC/Aycf2whfseFdvKYPnS6tGNLZQO06zzKXaeyppH3L2145atyu03XHmzGqKJs3HvlWGhB1E8dkgyGYLukzBo6pdUL7UBwgmC+F7GOMDEGiWGJINXKkBxlyzZYz709lNs1rJjb6a3nDseNZ5Xg8CF59qcF3/Ar3vPaJvzrSxvs9PH7fDjpsH7Wm1XQO7NTFekHK7I/bCE1Pskn5ALK7omRkXgDkS2vNcJmiRigKGrh9voRjSktqEp3B+RXnXJ4X9tZ2S7jBvfCfhpvpZw+mia5WX6ML8ml0znJKhvRiIO8PfuAlnCdXADheVEp9VFEzzRR10VyQO59l8mhhELlrdlZh8WbatBOCzCU0zXMGGO3WS2yN3BNuJKnWi2yalENp8ibPNo/QrP/L1+W0blcY+9iEtWrJq3YUoNFXOx1f6N+JAK31eHTRCOAoM66DExqwHCadIRBHb/eR8uqENyy3ALdiOXzkJV7Js3xu+jhvm3GCJTQh1FNo2plaQ1N+0o8+sFW3PX89/jNi+vx0DtboZ9SfbZiN5ZvroGm7gZO33mr9+CNhZUcYa1sTbAHAZxRnJfThDkBfnaXHVeCNL4WUyC1Mh35bueu8vqC8oTuu8gyqaSlFJ11TqTv4+45h+Eu3tVMHVcAWbrpfh8O0H24tfIAFm7YS5O+AnI2/5Hesru5zmit0Y/a9Ief2M22HYrZDI4MVwVicniEWUFCAuoRGgniXkJL8JX55aipD/yYTMQehAx2fmJJHm7hQvtbKubnPAPpl8Wn8YA4eXQ+fay5GDs41261sjmCbSSiPnghvFlkCCd47AzmuQXZ/wCbFBVAFZHH5gVi8WvufrpyN15dUMZb99S93hLXGaB1jXya73IwX8Bt+XruQD89Z7hV0s3TS3Ap/av9+zjuxHhy1V7b/iCDOhJMUBlMi4lRiBrAOiBTKZgIINGR1pj59Hq/8OUO7HLN3mi2HqMYY+CndnSTphszH9Nfc0veXt2YtI6OBBycJrFzQ4WokFAiNjOpzTTGvuW96oPvbkFpVew/ypCtR199hFKuHQ+8swULeHx3Te6klcTpT3Br9QqI5qVCvAwJcB3Xf//KJi5slbz0aYR+SJKAvUtZrdw7K7nDvL2oAr97ZQO200XQGUHR/XNKW2Uo0wtOVmQohXghMj+UbmhqxWvcZR6jbaD7kZ08V8iACnF0DdN0rqCp/jnXqMdptr/GG7oDNK4caW4PnFSyULIcHrdcB3yW6Kad3OhQOoiiihgfZOys57FbDX78w614/osdWL51Px3HLdZeiRKXgNBMF+EGXjprG5eCtXut21mPtjYVimy80qInB/Vd4HLakeEm7EobT5b6HWRMHTlAb9amioOQ8/hheqbuprH02IelvISutoezOvpIWqg5t1qtA5r7u+l0Xsmj98u8wb+HU+H+tzbjHZ5upeAGynT4nTC63aLHg+i2SyGCcGW4fK4cN61YNMVdhLY2A10llO9ttv85e/KjHbjrufW48eGVuPqB5Zhz31LMJsy5fxmueXA55j6+Gve+vglv0ZJcT493Lf0dUprT8Q5a6gI2hhFD5xXugkOJEboMisOzYyvD5RG/Cy6tK7FkxC2nIRcLPAVU3gWrDSfPJcWMSdTXTgScrxRERitTa0ZYkgpnujOvRCXkT8qQsLQnU4IcI9DBPFldRK0cBq7Cws4mVkEUzHyLemOSo17li+jGwg8NhJRg5avCIBCxvWEOUYZdfjlNJMEFyvGgTOm1EIds8w5lIDWo7rCvYyt0cmxeIG3HtVUMqd7Y5icPqAwvE4XYWr20cNzlUByecwhTEZU5agjVp+yEQMVol4qEkAQHs+a4K8ghKSSFr7BUQexh4CZSFZAinxQRZHXrcONgRmpIpHLCRoZkJhUjpljgLah8phUJiHbptWVt4BQPKkI0gUMOhaIJQpROYf8HAAD//0wbEY0AAAAGSURBVAMAirUsfJeRV3MAAAAASUVORK5CYII=" alt="Mareas del Sur" style="border-radius:50%; object-fit:cover; border:1.5px solid #D4BE7A; background:#1C4252; padding:3px;">
 
     <div class="brand">
       <h1 id="brandTitle">MAREAS DEL SUR <span>• LOTES EN PREVENTA</span></h1>
@@ -1272,6 +1337,107 @@
   </div>
 </div>
 
+<!-- MODAL FORMULARIO OFICIAL DE RESERVA + BAUCHER IA -->
+<div class="modal-overlay" id="reservaModal" role="dialog" aria-modal="true" onclick="if(event.target===this) cerrarModalReserva()">
+  <div class="res-modal-card">
+    <div class="legal-head">
+      <div>
+        <h3 id="resModalTitle">Formulario Oficial de Reserva — Lote</h3>
+        <small id="resModalSub">MAREAS DEL SUR · ENVÍO AUTOMÁTICO DE PDF A SUNSETVENTAS2@GMAIL.COM</small>
+      </div>
+      <button type="button" class="entrada-close-x" style="position:static;" onclick="cerrarModalReserva()" aria-label="Cerrar">✕</button>
+    </div>
+    <div class="res-modal-body">
+      <div class="res-sec-bar">1. Comprobante / Baucher de Depósito <span id="baucherReqLbl">(Obligatorio)</span></div>
+      <div class="baucher-drop">
+        <p style="font-size:11.4px; color:var(--texto-sec); margin-bottom:8px; line-height:1.4;" id="baucherHint">
+          Adjuntá la foto o captura del depósito/transferencia a <b>Alejandro Castillo</b> o <b>José de la Jara</b> (mín. $250 USD). La IA lo verificará automáticamente.
+        </p>
+        <input type="file" id="resBaucherFile" accept="image/*" onchange="procesarArchivoBaucher(this)" style="font-size:11.5px; max-width:100%;">
+        <div id="resBaucherInfo" style="font-size:11px; color:var(--azul); font-weight:700; margin-top:5px;"></div>
+        <img id="resBaucherPreview" class="baucher-preview" alt="Vista previa del baucher">
+      </div>
+
+      <div class="res-sec-bar">2. Información Indispensable del Cliente</div>
+      <div class="res-field">
+        <label for="resNombre">Nombre completo del cliente <span style="color:#B91C1C;">*</span></label>
+        <input type="text" id="resNombre" placeholder="Ej. Carlos Alberto Mendoza">
+      </div>
+      <div class="res-grid-2">
+        <div class="res-field">
+          <label for="resCelular">Celular / WhatsApp <span style="color:#B91C1C;">*</span></label>
+          <input type="tel" id="resCelular" placeholder="Ej. 8888-8888">
+        </div>
+        <div class="res-field">
+          <label for="resTipoDoc">Tipo de documento <span style="color:#B91C1C;">*</span></label>
+          <select id="resTipoDoc">
+            <option value="Cédula">Cédula</option>
+            <option value="Pasaporte">Pasaporte</option>
+          </select>
+        </div>
+      </div>
+      <div class="res-field">
+        <label for="resNumDoc">No. Cédula / Pasaporte <span style="color:#B91C1C;">*</span></label>
+        <input type="text" id="resNumDoc" placeholder="Ej. 001-150490-0012X">
+      </div>
+
+      <div class="res-sec-bar">3. Información del Lote (Autocompletada y editable)</div>
+      <div class="res-grid-2">
+        <div class="res-field"><label for="resFecha">Fecha</label><input type="date" id="resFecha"></div>
+        <div class="res-field"><label for="resPlazo">Plazo</label><input type="text" id="resPlazo"></div>
+        <div class="res-field"><label for="resPrecio">Precio</label><input type="text" id="resPrecio"></div>
+        <div class="res-field"><label for="resPrima">Prima</label><input type="text" id="resPrima"></div>
+        <div class="res-field"><label for="resRestante">Restante</label><input type="text" id="resRestante"></div>
+        <div class="res-field"><label for="resCuota">Cuota Mensual Estimada</label><input type="text" id="resCuota"></div>
+        <div class="res-field"><label for="resMontoReserva">Monto de la Reserva</label><input type="text" id="resMontoReserva" value="$250 USD"></div>
+        <div class="res-field"><label for="resFechaFirma">Fecha Firma Promesa/Venta (Opcional)</label><input type="date" id="resFechaFirma"></div>
+      </div>
+
+      <details class="res-opt-details">
+        <summary><span>+ Campos Opcionales (Cliente, Pagador e Info Comercial)</span><span style="font-size:10.5px; color:var(--dorado-texto);">Opcional</span></summary>
+        <div style="margin-top:10px;">
+          <div class="res-grid-2">
+            <div class="res-field"><label for="resEstadoCivil">Estado Civil</label><input type="text" id="resEstadoCivil" placeholder="Soltero / Casado..."></div>
+            <div class="res-field"><label for="resConyuge">Nombre del Cónyuge (si aplica)</label><input type="text" id="resConyuge"></div>
+            <div class="res-field"><label for="resCiudad">Ciudad</label><input type="text" id="resCiudad"></div>
+            <div class="res-field"><label for="resPais">País de Residencia</label><input type="text" id="resPais"></div>
+            <div class="res-field"><label for="resOcupacion">Ocupación / Profesión</label><input type="text" id="resOcupacion"></div>
+            <div class="res-field"><label for="resCorreo">Correo electrónico</label><input type="email" id="resCorreo"></div>
+          </div>
+          <div class="res-field"><label for="resPagador">Nombre de quien realizará los pagos (si es otra persona)</label><input type="text" id="resPagador" placeholder="Dejar vacío si es el mismo cliente o lo extrae el baucher"></div>
+          <div class="res-grid-2">
+            <div class="res-field"><label for="resCedulaPagador">Cédula del pagador</label><input type="text" id="resCedulaPagador"></div>
+            <div class="res-field"><label for="resNumCuenta">No. de Cuenta</label><input type="text" id="resNumCuenta"></div>
+          </div>
+          <div class="res-grid-2">
+            <div class="res-field">
+              <label for="resOrigen">¿Dónde nos encontró?</label>
+              <select id="resOrigen">
+                <option value="">-- Seleccionar --</option>
+                <option value="Facebook">Facebook</option>
+                <option value="Instagram">Instagram</option>
+                <option value="Tik Tok">Tik Tok</option>
+                <option value="Recomendado">Recomendado</option>
+              </select>
+            </div>
+            <div class="res-field"><label for="resRecomendadoPor">Si es recomendado, ¿quién?</label><input type="text" id="resRecomendadoPor"></div>
+          </div>
+          <div class="res-field"><label for="resComentarios">Comentarios adicionales</label><textarea id="resComentarios" rows="2"></textarea></div>
+        </div>
+      </details>
+
+      <div id="resStatusMsg" class="res-status-msg"></div>
+
+      <div style="display:grid; grid-template-columns:1fr 2fr; gap:8px; margin-top:10px;">
+        <button type="button" class="btn btn-outline" style="padding:11px; justify-content:center;" onclick="cerrarModalReserva()">Cancelar</button>
+        <button type="button" class="btn btn-sand" id="btnEnviarReserva" style="padding:11px; justify-content:center; font-weight:800;" onclick="enviarFormularioReserva()">
+          Verificar y Confirmar Reserva
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
 <!-- MODAL RESPALDO LEGAL Y PROCESO DE COMPRA -->
 <div class="modal-overlay" id="legalModal" role="dialog" aria-modal="true" onclick="if(event.target===this) cerrarModalLegal()">
   <div class="legal-card">
@@ -1417,6 +1583,8 @@ function track(evento, params) {
 let idiomaActual = (navigator.language || 'es').toLowerCase().startsWith('en') ? 'en' : 'es';
 let planSeleccionado = 'm36';
 let primaPctSeleccionada = 15;
+let presupuestoSeleccionado = '$1,500 – $2,000';
+let rolActual = 'public'; // 'public' | 'vendedor' | 'admin'
 
 const textos = {
   es: {
@@ -1597,7 +1765,7 @@ let ASESORES = {
 let asesorActual = ASESORES["oficinacentral"];
 
 let noDisponibles = [];
-let esAdmin = false;
+let esAdmin = false; // true cuando rolActual === 'admin' o 'vendedor' para mostrar mapa 4 colores
 let adminVendMS = [];
 let adminResSP = [];
 let adminVendidos = [];
@@ -1642,7 +1810,7 @@ function calcularPlan(l, plan) {
   if (plan === 'contado') return { contado: true, total: precios.contado };
   const meses = parseInt(plan.replace('m', ''), 10);
   const total = precios[plan];
-  const pct = (primaPctSeleccionada === 20 || primaPctSeleccionada === 30) ? primaPctSeleccionada : 15;
+  const pct = [10, 15, 20, 30].includes(primaPctSeleccionada) ? primaPctSeleccionada : 15;
   const prima = total * (pct / 100);
   return { contado: false, meses, total, prima, primaPct: pct, cuota: (total - prima) / meses };
 }
@@ -2073,13 +2241,54 @@ function seleccionar(id, hacerScroll=false) {
   const colorPill = ekSel === "Disponible" ? "#1B7A4E" : (ekSel === "Reservado S/P" ? "#4F839B" : (ekSel === "Vendido M.S." ? "#9E8340" : "#1E495E"));
 
   let seccionCotizador = "";
-  if (l.est === "Disponible" || l.est === "Available") {
-    if (!usuarioDesbloqueado) {
+  const esStaff = (rolActual === 'admin' || rolActual === 'vendedor');
+  if (obtenerEstatusClave(l.id) === "Disponible") {
+    if (esStaff) {
       seccionCotizador = `
         <div class="calc-box">
-          <h4>${ICO_CALC} ${idiomaActual==='es'?'Cotizador de Lotes en Preventa':'Pre-sale Lot Estimator'}</h4>
+          <div style="background:#FFFFFF; border:1px solid var(--dorado); padding:7px 10px; border-radius:8px; font-size:11px; color:var(--azul); display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+            <span><b>${rolActual==='admin' ? 'MODO ADMIN' : 'MODO VENDEDOR'}</b> · Precios Internos</span>
+            <span style="color:var(--dorado-texto); font-weight:800;">Lote ${l.id}</span>
+          </div>
+          <h4>${ICO_CALC} Calculadora Oficial — Lote ${l.id}</h4>
+          <div class="plan-grid">
+            <button type="button" class="plan-btn ${planSeleccionado==='m36'?'active':''}" id="btnPlan-m36" onclick="seleccionarPlan('m36', ${l.id})">
+              <span class="pop-badge">Popular</span><b>36 Meses</b><small>3 Años</small>
+            </button>
+            <button type="button" class="plan-btn ${planSeleccionado==='m24'?'active':''}" id="btnPlan-m24" onclick="seleccionarPlan('m24', ${l.id})">
+              <b>24 Meses</b><small>2 Años</small>
+            </button>
+            <button type="button" class="plan-btn ${planSeleccionado==='m12'?'active':''}" id="btnPlan-m12" onclick="seleccionarPlan('m12', ${l.id})">
+              <b>12 Meses</b><small>1 Año</small>
+            </button>
+            <button type="button" class="plan-btn ${planSeleccionado==='contado'?'active':''}" id="btnPlan-contado" onclick="seleccionarPlan('contado', ${l.id})">
+              <span class="pop-badge pop-badge-cash">Mejor precio</span><b>Contado</b><small>Directo</small>
+            </button>
+          </div>
+          <div class="prima-row" id="primaRow" style="display:${planSeleccionado==='contado'?'none':'flex'};">
+            <span>Prima:</span>
+            <div class="prima-pills">
+              <button type="button" class="prima-btn ${primaPctSeleccionada===15?'active':''}" id="btnPrima-15" onclick="seleccionarPrima(15, ${l.id})">15%</button>
+              <button type="button" class="prima-btn ${primaPctSeleccionada===10?'active':''}" id="btnPrima-10" onclick="seleccionarPrima(10, ${l.id})" title="Piso negociable privado">10%*</button>
+              <button type="button" class="prima-btn ${primaPctSeleccionada===20?'active':''}" id="btnPrima-20" onclick="seleccionarPrima(20, ${l.id})">20%</button>
+              <button type="button" class="prima-btn ${primaPctSeleccionada===30?'active':''}" id="btnPrima-30" onclick="seleccionarPrima(30, ${l.id})">30%</button>
+            </div>
+          </div>
+          <div class="calc-results" id="calcResults"></div>
+          <button type="button" class="btn-whatsapp-main" id="btnCopiarStaff" style="margin-bottom:8px;" onclick="copiarCotizacionStaff(${l.id})">
+            ${WA_ICON_SVG} <span>Copiar Cotización para WhatsApp</span>
+          </button>
+          <button type="button" class="btn btn-sand" style="width:100%; padding:11px; justify-content:center; font-weight:800; font-size:12.5px;" onclick="abrirModalReserva(${l.id})">
+            📋 Reservar Lote (Formulario PDF + Baucher)
+          </button>
+        </div>
+      `;
+    } else if (!usuarioDesbloqueado) {
+      seccionCotizador = `
+        <div class="calc-box">
+          <h4>${ICO_CALC} ${idiomaActual==='es'?'Cotizá tu Lote en Preventa':'Quote Your Pre-sale Lot'}</h4>
           <p style="font-size:11.2px; color:#526772; margin-bottom:10px; line-height:1.4;">
-            ${idiomaActual==='es'?'Ingresá tus datos para consultar precios, planes de financiamiento y activar el chat de asistencia para el':'Enter your details to view pricing, financing plans and activate quick assistance for'} <b>Lote ${l.id}</b>:
+            ${idiomaActual==='es'?'Ingresá tus datos para preparar tu plan de financiamiento y activar a nuestra asesora para el':'Enter your details to prepare your financing plan and activate quick assistance for'} <b>${idiomaActual==='es'?'Lote':'Lot'} ${l.id}</b>:
           </p>
           <div class="calc-field">
             <label for="clientName"><b>${idiomaActual==='es'?'1. Nombre y Apellido:':'1. Full Name:'}</b> <span style="color:#B91C1C;">*</span></label>
@@ -2096,12 +2305,15 @@ function seleccionar(id, hacerScroll=false) {
           <input type="text" id="clientWeb" class="hp-field" tabindex="-1" autocomplete="off" aria-hidden="true">
           <div class="error-text" id="datosError" style="margin-bottom:8px;">${idiomaActual==='es'?'Completá tu nombre, WhatsApp (mínimo 8 dígitos) y ciudad.':'Please complete your name, WhatsApp (min 8 digits) and city.'}</div>
           <button class="btn btn-sand" id="btnDesbloquear" style="width:100%; padding:11px; font-size:13px; justify-content:center; font-weight:800;" onclick="desbloquearYRegistrar(${l.id})">
-            ${idiomaActual==='es'?'Ver Plan de Pagos y Precios':'View Payment Plan & Pricing'}
+            ${idiomaActual==='es'?'Preparar mi Cotización':'Prepare My Quote'}
           </button>
         </div>
       `;
     } else {
       const hoyStr = new Date().toISOString().split('T')[0];
+      const rangos = idiomaActual === 'es'
+        ? ['$1,500 – $2,000', '$2,000 – $3,000', '$3,000 – $5,000', 'Más de $5,000']
+        : ['$1,500 – $2,000', '$2,000 – $3,000', '$3,000 – $5,000', 'Over $5,000'];
       seccionCotizador = `
         <div class="calc-box">
           <div style="background:#FFFFFF; border:1px solid #E5E0D5; padding:7px 10px; border-radius:8px; font-size:11.2px; color:#0F3D53; display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
@@ -2109,11 +2321,11 @@ function seleccionar(id, hacerScroll=false) {
             <a href="javascript:void(0)" onclick="editarDatos()" style="color:#7C652B; font-weight:700; text-decoration:none;">${idiomaActual==='es'?'Editar':'Edit'}</a>
           </div>
 
-          <h4>${ICO_CALC} ${idiomaActual==='es'?'Elegí tu Plan para Lote':'Choose your Plan for Lot'} ${l.id}</h4>
-          
+          <h4>${ICO_CALC} ${idiomaActual==='es'?'Personalizá tu Plan — Lote':'Customize Your Plan — Lot'} ${l.id}</h4>
+
           <div class="plan-grid">
             <button type="button" class="plan-btn ${planSeleccionado==='m36'?'active':''}" id="btnPlan-m36" onclick="seleccionarPlan('m36', ${l.id})">
-              <span class="pop-badge">${idiomaActual==='es'?'Popular':'Popular'}</span>
+              <span class="pop-badge">Popular</span>
               <b>36 ${idiomaActual==='es'?'Meses':'Mo'}</b>
               <small>${idiomaActual==='es'?'3 Años':'3 Yrs'}</small>
             </button>
@@ -2132,20 +2344,21 @@ function seleccionar(id, hacerScroll=false) {
             </button>
           </div>
 
-          <div class="prima-row" id="primaRow" style="display:${planSeleccionado==='contado'?'none':'flex'};">
-            <span>${idiomaActual==='es'?'Prima a aportar:':'Down Payment:'}</span>
-            <div class="prima-pills">
-              <button type="button" class="prima-btn ${primaPctSeleccionada===15?'active':''}" id="btnPrima-15" onclick="seleccionarPrima(15, ${l.id})">15%</button>
-              <button type="button" class="prima-btn ${primaPctSeleccionada===20?'active':''}" id="btnPrima-20" onclick="seleccionarPrima(20, ${l.id})">20%</button>
-              <button type="button" class="prima-btn ${primaPctSeleccionada===30?'active':''}" id="btnPrima-30" onclick="seleccionarPrima(30, ${l.id})">30%</button>
+          <div id="budgetSection" style="display:${planSeleccionado==='contado'?'none':'block'};">
+            <label style="display:block; font-size:11px; font-weight:700; color:var(--azul); margin-bottom:5px;">
+              ${idiomaActual==='es'?'¿Con qué presupuesto de prima inicial contás?':'What is your initial down payment budget?'}
+              <span style="font-weight:600; color:var(--texto-sec);">(${idiomaActual==='es'?'Estándar: 15%':'Standard: 15%'})</span>
+            </label>
+            <div class="budget-grid">
+              ${rangos.map((r, idx) => `<button type="button" class="budget-btn ${presupuestoSeleccionado===r?'active':''}" id="btnBudget-${idx}" onclick="seleccionarPresupuesto('${r}', ${idx})">${r}</button>`).join('')}
             </div>
           </div>
 
-          <div class="calc-results" id="calcResults"></div>
-          <div class="calc-note">
+          <div class="quote-privacy-box">
+            <b>${ICO_CHECK} ${idiomaActual==='es'?'Cotización Oficial Directo a tu WhatsApp':'Official Quote Straight to Your WhatsApp'}</b><br>
             ${idiomaActual==='es'
-              ? 'Financiamiento directo sin bancos. El valor se ajusta según el plazo elegido para brindarte cuotas más cómodas. ¿Contás con una prima menor al 15%? <b>Consultalo con tu asesor.</b>'
-              : 'Direct financing without banks. Pricing adjusts by term to offer you more comfortable monthly payments. Have less than 15% down? <b>Ask your advisor.</b>'}
+              ? 'La prima estándar es del <b>15%</b> según el lote elegido y podés apartar con <b>$250 USD</b>. Tocá el botón verde para recibir tu tabla oficial de cuotas y condiciones a tu medida.'
+              : 'Standard down payment is <b>15%</b> depending on the lot, with a <b>$250 USD</b> reservation. Tap the green button to receive your official payment plan directly on WhatsApp.'}
           </div>
 
           <div class="cita-opt-box">
@@ -2174,9 +2387,9 @@ function seleccionar(id, hacerScroll=false) {
 
           <button class="btn-whatsapp-main" onclick="enviarCotizacionWhatsApp(${l.id})">
             ${WA_ICON_SVG}
-            <span>${idiomaActual==='es'?'Consultar este lote por WhatsApp':'Inquire about this lot on WhatsApp'}</span>
+            <span>${idiomaActual==='es'?'Recibir Cotización Oficial por WhatsApp':'Receive Official Quote on WhatsApp'}</span>
           </button>
-          <div class="wa-subnote">${idiomaActual==='es'?'Sin compromiso de compra • Te enviamos el plan detallado':'No obligation • We send you the detailed plan'}</div>
+          <div class="wa-subnote">${idiomaActual==='es'?'Sin compromiso • Atención inmediata con tu asesor':'No obligation • Instant attention from your advisor'}</div>
         </div>
       `;
     }
@@ -2237,12 +2450,8 @@ function seleccionar(id, hacerScroll=false) {
 
   actualizarStepper();
 
-  if (obtenerEstatusClave(l.id) === "Disponible" && usuarioDesbloqueado) {
-    if (obtenerPreciosLote(l.id)) {
-      calcularCuota(l.id);
-    } else {
-      cargarPrecioLoteIndividual(l.id);
-    }
+  if (obtenerEstatusClave(l.id) === "Disponible" && (rolActual === 'admin' || rolActual === 'vendedor')) {
+    calcularCuota(l.id);
   }
 
   document.getElementById('admLoteLbl').innerText = "Lote " + l.id;
@@ -2267,18 +2476,61 @@ function seleccionarPlan(plan, id) {
   });
   const pr = document.getElementById('primaRow');
   if (pr) pr.style.display = plan === 'contado' ? 'none' : 'flex';
-  calcularCuota(id);
+  const bs = document.getElementById('budgetSection');
+  if (bs) bs.style.display = plan === 'contado' ? 'none' : 'block';
+  if (rolActual === 'admin' || rolActual === 'vendedor') {
+    calcularCuota(id);
+  }
   actualizarResumenImpresion();
 }
 
 function seleccionarPrima(pct, id) {
   primaPctSeleccionada = pct;
-  [15, 20, 30].forEach(p => {
+  [15, 10, 20, 30].forEach(p => {
     const b = document.getElementById('btnPrima-' + p);
     if (b) b.classList.toggle('active', p === pct);
   });
   calcularCuota(id);
   actualizarResumenImpresion();
+}
+
+function seleccionarPresupuesto(rango, idx) {
+  presupuestoSeleccionado = rango;
+  [0, 1, 2, 3].forEach(i => {
+    const b = document.getElementById('btnBudget-' + i);
+    if (b) b.classList.toggle('active', i === idx);
+  });
+}
+
+function copiarCotizacionStaff(id) {
+  const l = lotes.find(x => x.id == id);
+  const calc = l ? calcularPlan(l, planSeleccionado) : null;
+  if (!l || !calc) return;
+  let txt = `🌴 *COTIZACIÓN OFICIAL — MAREAS DEL SUR*\n` +
+    `📍 San Juan del Sur (700m Costanera · 3 min Playa Remanso)\n\n` +
+    `• *Lote:* LOTE ${l.id} (${l.m2} m² / ${l.vrs2} vrs² · ${l.rawDim}m)\n` +
+    `• *Acceso:* ${l.via}\n`;
+  if (calc.contado) {
+    txt += `• *Modalidad:* Pago de Contado\n• *Precio de Contado:* $${calc.total.toLocaleString()} USD\n`;
+  } else {
+    txt += `• *Modalidad:* Financiamiento Directo a ${calc.meses} meses\n` +
+      `• *Prima (${calc.primaPct}%):* $${calc.prima.toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2})} USD\n` +
+      `• *Cuota Mensual:* $${calc.cuota.toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2})} USD/mes\n`;
+  }
+  txt += `• *Reserva para congelar lote:* $250 USD (100% abonables a la prima)\n` +
+    `• *Certeza Jurídica:* Escritura inscrita, libertad de gravamen y permisos al día.\n` +
+    `• *Servicios (agua y luz):* Entrega proyectada a 31 meses.`;
+
+  const btn = document.getElementById('btnCopiarStaff');
+  const setTxt = (t) => { if (btn && btn.querySelector('span')) btn.querySelector('span').innerText = t; };
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(txt).then(() => {
+      setTxt('Cotización copiada ✓');
+      setTimeout(() => setTxt('Copiar Cotización para WhatsApp'), 2200);
+    }).catch(() => prompt('Copiá esta cotización:', txt));
+  } else {
+    prompt('Copiá esta cotización:', txt);
+  }
 }
 
 function toggleCamposCita() {
@@ -2320,21 +2572,20 @@ function desbloquearYRegistrar(id) {
 
   const telLimpio = telRaw.replace(/^[+=]/, '').trim();
   const textoBtnOriginal = btn ? btn.innerText : "";
-  if (btn) { btn.innerText = idiomaActual==='es' ? "Cargando precios..." : "Loading prices..."; btn.disabled = true; }
+  if (btn) { btn.innerText = idiomaActual==='es' ? "Preparando plan..." : "Preparing plan..."; btn.disabled = true; }
 
   postLead({
     nombre: nom,
     telefono: telLimpio,
     ciudad: ciu,
     lote: id,
-    plan: "contado",
+    plan: "m36",
+    presupuesto: "",
     asesor: asesorActual ? asesorActual.nombre : 'Oficina Central',
-    modalidad: "Desbloqueó Cotizador (" + idiomaActual.toUpperCase() + ")",
+    modalidad: "Registró Datos Paso 1 (" + idiomaActual.toUpperCase() + ")",
     fechaCita: "",
     horaCita: ""
-  }).then(res => {
-    if (!res || !res.precio) throw new Error('sin_precios');
-    tablaPrecios[res.lote || id] = res.precio;
+  }).then(() => {
     nombreClientePersistente = nom;
     telefonoClientePersistente = telLimpio;
     ciudadClientePersistente = ciu;
@@ -2347,7 +2598,7 @@ function desbloquearYRegistrar(id) {
     if (errorText) {
       errorText.innerText = (err && err.message === 'demasiadas_solicitudes')
         ? (idiomaActual==='es' ? 'Demasiadas consultas seguidas. Intentá en unos minutos.' : 'Too many requests. Please try again in a few minutes.')
-        : (idiomaActual==='es' ? 'No pudimos conectar con el servidor para cargar los precios. Revisá tu conexión e intentá de nuevo.' : 'Could not connect to load prices. Check your connection and try again.');
+        : (idiomaActual==='es' ? 'No pudimos conectar con el servidor. Revisá tu conexión e intentá de nuevo.' : 'Could not connect. Check your connection and try again.');
       errorText.style.display = 'block';
     }
   });
@@ -2356,44 +2607,6 @@ function desbloquearYRegistrar(id) {
 function editarDatos() {
   usuarioDesbloqueado = false;
   seleccionar(loteActualId, false);
-}
-
-function cargarPrecioLoteIndividual(id) {
-  const resDiv = document.getElementById('calcResults');
-  if (resDiv) {
-    resDiv.innerHTML = `<div style="justify-content:center; color:var(--texto-sec); font-weight:600;">${idiomaActual==='es'?'Consultando plan del lote...':'Loading lot plan...'}</div>`;
-  }
-  fetch(GOOGLE_SHEETS_URL, {
-    method: "POST",
-    headers: { "Content-Type": "text/plain;charset=utf-8" },
-    body: JSON.stringify({
-      action: "get_lot_price",
-      lote: id,
-      telefono: telefonoClientePersistente
-    })
-  }).then(r => r.json()).then(res => {
-    if (res && res.status === 'success' && res.precio) {
-      tablaPrecios[id] = res.precio;
-      if (loteActualId == id) {
-        calcularCuota(id);
-        actualizarResumenImpresion();
-      }
-    } else if (res && res.error === 'limite_consultas') {
-      if (resDiv && loteActualId == id) {
-        resDiv.innerHTML = `<div style="color:var(--azul); font-weight:600; line-height:1.45;">${idiomaActual==='es'
-          ? 'Para revisar más opciones a detalle, tocá el botón verde de WhatsApp y un asesor te enviará los planes personalizados al instante.'
-          : 'To review more lot options in detail, tap the green WhatsApp button and an advisor will send you tailored plans right away.'}</div>`;
-      }
-    } else {
-      if (resDiv && loteActualId == id) {
-        resDiv.innerHTML = `<div style="color:var(--texto-sec);">${idiomaActual==='es'?'No pudimos cargar el plan. Tocá WhatsApp para consultarlo directo.':'Could not load plan. Tap WhatsApp to inquire directly.'}</div>`;
-      }
-    }
-  }).catch(() => {
-    if (resDiv && loteActualId == id) {
-      resDiv.innerHTML = `<div style="color:var(--texto-sec);">${idiomaActual==='es'?'Sin conexión temporal. Tocá WhatsApp para consultar este lote.':'Temporary connection issue. Tap WhatsApp to inquire.'}</div>`;
-    }
-  });
 }
 
 function calcularCuota(id) {
@@ -2432,32 +2645,29 @@ function enviarCotizacionWhatsApp(id) {
   const l = lotes.find(x => x.id == id);
   if (!l) return;
   const plan = planSeleccionado || "m36";
-  const calc = calcularPlan(l, plan);
+  const presup = plan === 'contado' ? '' : (presupuestoSeleccionado || '$1,500 – $2,000');
 
   const checkCita = document.getElementById('checkAgendarVisita');
   const fechaCita = document.getElementById('citaFecha') ? document.getElementById('citaFecha').value : "";
   const horaCita = document.getElementById('citaHora') ? document.getElementById('citaHora').value : "";
 
   let detallePlan = "";
-  if (!calc) {
-    detallePlan = idiomaActual === 'es' ?
-      `*Modalidad de interés:* ${plan === 'contado' ? 'Pago de Contado' : 'Financiamiento (' + plan.replace('m','') + ' meses)'}\n` :
-      `*Preferred Plan:* ${plan === 'contado' ? 'Cash Payment' : 'Financing (' + plan.replace('m','') + ' months)'}\n`;
-  } else if (calc.contado) {
-    detallePlan = idiomaActual === 'es' ?
-      `*Modalidad:* Pago de Contado\n*Precio de Contado:* $${calc.total.toLocaleString()} USD\n` :
-      `*Plan:* Cash Payment\n*Cash Price:* $${calc.total.toLocaleString()} USD\n`;
+  if (plan === 'contado') {
+    detallePlan = idiomaActual === 'es'
+      ? `*Modalidad:* Pago de Contado\n`
+      : `*Plan:* Direct Cash Payment\n`;
   } else {
-    detallePlan = idiomaActual === 'es' ?
-      `*Modalidad:* Financiamiento a ${calc.meses} Meses\n*Cuota Estimada:* $${calc.cuota.toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2})}/mes\n*Prima:* ${calc.primaPct}% ($${calc.prima.toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2})} USD)\n` :
-      `*Plan:* ${calc.meses}-Month Financing\n*Estimated Payment:* $${calc.cuota.toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2})}/mo\n*Down Payment:* ${calc.primaPct}% ($${calc.prima.toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2})} USD)\n`;
+    const meses = parseInt(plan.replace('m', ''), 10);
+    detallePlan = idiomaActual === 'es'
+      ? `*Modalidad:* Financiamiento a ${meses} Meses\n*Presupuesto de prima inicial:* ${presup}\n`
+      : `*Plan:* ${meses}-Month Financing\n*Initial down payment budget:* ${presup}\n`;
   }
 
   let textoCitaMensaje = "";
   if (checkCita && checkCita.checked && fechaCita) {
-    textoCitaMensaje = idiomaActual === 'es' ?
-      `\n*Solicitud de Visita:* ${fechaCita} a las ${horaCita}\n` :
-      `\n*Site Visit Request:* ${fechaCita} at ${horaCita}\n`;
+    textoCitaMensaje = idiomaActual === 'es'
+      ? `\n*Solicitud de Visita:* ${fechaCita} a las ${horaCita}\n`
+      : `\n*Site Visit Request:* ${fechaCita} at ${horaCita}\n`;
   }
 
   enviarLead({
@@ -2466,27 +2676,25 @@ function enviarCotizacionWhatsApp(id) {
     ciudad: ciudadClientePersistente,
     lote: id,
     plan: plan,
-    primaPct: primaPctSeleccionada,
+    presupuesto: presup,
     asesor: asesorActual ? asesorActual.nombre : 'Oficina Central',
-    modalidad: "WhatsApp (" + plan + ")",
+    modalidad: "Solicitó Cotización WhatsApp (" + plan + ")",
     fechaCita: (checkCita && checkCita.checked) ? fechaCita : "",
     horaCita: (checkCita && checkCita.checked) ? horaCita : ""
   });
   track('click_whatsapp', { lote: id, plan: plan });
 
   let mensaje = idiomaActual === 'es' ?
-    `Hola, mi nombre es *${nombreClientePersistente}* de *${ciudadClientePersistente}*. Estuve revisando los lotes en Mareas del Sur (https://mareas-del-sur.vercel.app/):\n\n` +
+    `Hola, mi nombre es *${nombreClientePersistente}* de *${ciudadClientePersistente}*. Estuve revisando el mapa interactivo de Mareas del Sur:\n\n` +
     `*Lote Seleccionado:* LOTE ${l.id} (${l.m2} m² - ${l.rawDim}m)\n` +
-    `*Ubicación:* 700m Costanera • 3 min Playa Remanso • 7 min Centro de San Juan del Sur\n` +
     detallePlan +
     textoCitaMensaje +
-    `\nMe gustaría consultar este lote y revisar las opciones disponibles.` :
-    `Hello, my name is *${nombreClientePersistente}* from *${ciudadClientePersistente}*. I was reviewing the lots at Mareas del Sur (https://mareas-del-sur.vercel.app/):\n\n` +
+    `\nMe gustaría recibir la cotización oficial y revisar las opciones disponibles para este lote.` :
+    `Hello, my name is *${nombreClientePersistente}* from *${ciudadClientePersistente}*. I was exploring the interactive map of Mareas del Sur:\n\n` +
     `*Selected Lot:* LOT ${l.id} (${l.m2} m² - ${l.rawDim}m)\n` +
-    `*Location:* 700m Coastal Hwy • 3 min Remanso Beach • 7 min San Juan del Sur Center\n` +
     detallePlan +
     textoCitaMensaje +
-    `\nI would like to inquire about this lot and review the available options.`;
+    `\nI would like to receive the official quote and review available options for this lot.`;
 
   window.open(`https://wa.me/${asesorActual.tel}?text=${encodeURIComponent(mensaje)}`, '_blank');
 }
@@ -2679,7 +2887,11 @@ let adminToken = "";
 function cambiarEstatusAdminNube() {
   const id = loteActualId;
   const nuevoEst = document.getElementById('admSelect').value;
-  if (!id || !adminToken) return;
+  if (!id || !adminToken || rolActual !== 'admin') return;
+  if (nuevoEst === "Reservado S/P") {
+    abrirModalReserva(id);
+    return;
+  }
 
   const btn = document.getElementById('btnGuardarAdmin');
   const originalText = btn.innerText;
@@ -2811,35 +3023,242 @@ function cerrarModalEntrada() {
 function abrirGuia() { document.getElementById('guideModal').classList.add('open'); }
 try { if (!localStorage.getItem('mds_guia_vista')) abrirGuia(); } catch (e) { abrirGuia(); }
 function cerrarGuia() { document.getElementById('guideModal').classList.remove('open'); try { localStorage.setItem('mds_guia_vista', '1'); } catch (e) {} }
+let _logoTaps = 0, _logoTapTimer = null;
+function manejarToqueLogo() {
+  _logoTaps++;
+  clearTimeout(_logoTapTimer);
+  if (_logoTaps >= 3) {
+    _logoTaps = 0;
+    activarAdmin();
+  } else {
+    _logoTapTimer = setTimeout(() => { _logoTaps = 0; }, 1400);
+  }
+}
+
 function activarAdmin() {
-  const pin = prompt(idiomaActual==='es' ? "Ingresa el PIN de Administrador:" : "Enter Admin PIN:");
-  if (pin === null) return;
+  const pin = prompt(idiomaActual==='es' ? "Clave de Vendedor o Administrador:" : "Sales Agent or Admin Password:");
+  if (pin === null || !pin.trim()) return;
   fetch(GOOGLE_SHEETS_URL, {
     method: "POST",
     headers: { "Content-Type": "text/plain;charset=utf-8" },
-    body: JSON.stringify({ action: "check_admin", token: pin })
+    body: JSON.stringify({ action: "check_role", token: pin.trim() })
   }).then(r => r.json()).then(res => {
-    if (res && res.status === 'success') {
-      adminToken = pin;
-      esAdmin = true;
+    if (res && res.status === 'success' && (res.role === 'admin' || res.role === 'vendedor')) {
+      adminToken = pin.trim();
+      rolActual = res.role;
+      esAdmin = true; // activa 4 colores reales en mapa para staff
+      if (res.precios) tablaPrecios = res.precios;
       if (res.inventarioAdmin) {
         adminVendMS = res.inventarioAdmin.vendMS || [];
         adminResSP = res.inventarioAdmin.resSP || [];
         adminVendidos = res.inventarioAdmin.vendidosCerrados || [];
         noDisponibles = Array.from(new Set([...adminVendMS, ...adminResSP, ...adminVendidos]));
       }
-      document.body.classList.add('admin-mode');
-      document.getElementById('adminBox').style.display = "block";
+      document.body.classList.add('staff-mode');
+      if (rolActual === 'admin') {
+        document.body.classList.add('admin-mode');
+        document.getElementById('adminBox').style.display = "block";
+      } else {
+        document.body.classList.remove('admin-mode');
+        document.getElementById('adminBox').style.display = "none";
+      }
       filtroActual = 'todos';
       renderizarMapa();
       if (loteActualId) seleccionar(loteActualId, false);
+      alert(rolActual === 'admin'
+        ? "✓ Modo Administrador activado (acceso total, precios y estadísticas)."
+        : "✓ Modo Vendedor activado (precios, calculadora 15%/10% y reservas con baucher).");
     } else if (res && res.error === 'locked') {
       alert(idiomaActual==='es' ? "Demasiados intentos. Probá más tarde." : "Too many attempts. Try later.");
     } else {
-      alert(idiomaActual==='es' ? "PIN incorrecto." : "Incorrect PIN.");
+      alert(idiomaActual==='es' ? "Contraseña incorrecta." : "Incorrect password.");
     }
-  }).catch(() => alert(idiomaActual==='es' ? "No se pudo verificar el PIN." : "Could not verify PIN."));
+  }).catch(() => alert(idiomaActual==='es' ? "No se pudo verificar la clave." : "Could not verify password."));
 }
+
+// ==================== FORMULARIO OFICIAL DE RESERVA + BAUCHER IA ====================
+let reservaLoteId = null;
+let baucherBase64Data = "";
+let baucherMimeType = "image/jpeg";
+
+function abrirModalReserva(id) {
+  if (rolActual !== 'admin' && rolActual !== 'vendedor') return;
+  const l = lotes.find(x => x.id == id);
+  if (!l) return;
+  reservaLoteId = l.id;
+  baucherBase64Data = "";
+  baucherMimeType = "image/jpeg";
+
+  document.getElementById('resModalTitle').innerText = `Formulario Oficial de Reserva — Lote ${l.id}`;
+  document.getElementById('baucherReqLbl').innerText = rolActual === 'admin' ? '(Opcional para Admin)' : '(Obligatorio)';
+  document.getElementById('resFecha').value = new Date().toISOString().split('T')[0];
+
+  const calc = calcularPlan(l, planSeleccionado);
+  if (calc) {
+    if (calc.contado) {
+      document.getElementById('resPlazo').value = 'Contado';
+      document.getElementById('resPrecio').value = '$' + calc.total.toLocaleString() + ' USD';
+      document.getElementById('resPrima').value = 'Contado';
+      document.getElementById('resRestante').value = '$0 USD';
+      document.getElementById('resCuota').value = 'N/A';
+    } else {
+      const rest = calc.total - calc.prima;
+      document.getElementById('resPlazo').value = calc.meses + ' meses';
+      document.getElementById('resPrecio').value = '$' + calc.total.toLocaleString() + ' USD';
+      document.getElementById('resPrima').value = '$' + calc.prima.toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2}) + ' (' + calc.primaPct + '%)';
+      document.getElementById('resRestante').value = '$' + rest.toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2}) + ' USD';
+      document.getElementById('resCuota').value = '$' + calc.cuota.toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2}) + ' / mes';
+    }
+  }
+  document.getElementById('resMontoReserva').value = '$250 USD';
+  document.getElementById('resBaucherFile').value = '';
+  document.getElementById('resBaucherInfo').innerText = '';
+  const prev = document.getElementById('resBaucherPreview');
+  if (prev) { prev.style.display = 'none'; prev.src = ''; }
+  const st = document.getElementById('resStatusMsg');
+  if (st) { st.className = 'res-status-msg'; st.innerText = ''; }
+  const btn = document.getElementById('btnEnviarReserva');
+  if (btn) { btn.disabled = false; btn.innerText = 'Verificar y Confirmar Reserva'; }
+
+  document.getElementById('reservaModal').classList.add('open');
+}
+
+function cerrarModalReserva() {
+  const m = document.getElementById('reservaModal');
+  if (m) m.classList.remove('open');
+}
+
+function procesarArchivoBaucher(input) {
+  const file = input && input.files && input.files[0];
+  const info = document.getElementById('resBaucherInfo');
+  const prev = document.getElementById('resBaucherPreview');
+  baucherBase64Data = "";
+  if (!file) {
+    if (info) info.innerText = '';
+    if (prev) prev.style.display = 'none';
+    return;
+  }
+  if (info) info.innerText = 'Procesando imagen...';
+  const reader = new FileReader();
+  reader.onload = (e) => {
+    const img = new Image();
+    img.onload = () => {
+      const maxDim = 1150;
+      let w = img.width, h = img.height;
+      if (w > maxDim || h > maxDim) {
+        if (w >= h) { h = Math.round(h * (maxDim / w)); w = maxDim; }
+        else { w = Math.round(w * (maxDim / h)); h = maxDim; }
+      }
+      const canvas = document.createElement('canvas');
+      canvas.width = w; canvas.height = h;
+      const ctx = canvas.getContext('2d');
+      ctx.drawImage(img, 0, 0, w, h);
+      const dataUrl = canvas.toDataURL('image/jpeg', 0.82);
+      baucherBase64Data = dataUrl.split(',')[1];
+      baucherMimeType = 'image/jpeg';
+      if (prev) { prev.src = dataUrl; prev.style.display = 'inline-block'; }
+      if (info) info.innerText = `✓ Comprobante listo (${Math.round(baucherBase64Data.length * 0.75 / 1024)} KB)`;
+    };
+    img.src = e.target.result;
+  };
+  reader.readAsDataURL(file);
+}
+
+function enviarFormularioReserva() {
+  const st = document.getElementById('resStatusMsg');
+  const btn = document.getElementById('btnEnviarReserva');
+  const val = (id) => (document.getElementById(id) ? document.getElementById(id).value.trim() : '');
+
+  const nombre = val('resNombre');
+  const celular = val('resCelular');
+  const tipoDoc = val('resTipoDoc');
+  const numDoc = val('resNumDoc');
+
+  if (nombre.length < 3 || celular.replace(/\D/g, '').length < 8 || numDoc.length < 4) {
+    st.className = 'res-status-msg err';
+    st.innerText = 'Completá los campos obligatorios: Nombre completo, Celular (mín. 8 dígitos) y No. de Cédula/Pasaporte.';
+    return;
+  }
+  if (rolActual !== 'admin' && !baucherBase64Data) {
+    st.className = 'res-status-msg err';
+    st.innerText = 'Debés adjuntar la foto o captura del baucher de depósito/transferencia para reservar.';
+    return;
+  }
+
+  btn.disabled = true;
+  btn.innerText = baucherBase64Data ? 'Verificando baucher con IA...' : 'Generando PDF y reservando...';
+  st.className = 'res-status-msg info';
+  st.innerText = baucherBase64Data
+    ? 'Analizando comprobante con Gemini Visión (verificando cuenta de Alejandro Castillo / José de la Jara, monto y duplicados)...'
+    : 'Generando Formulario Oficial en PDF y enviando a sunsetventas2@gmail.com...';
+
+  fetch(GOOGLE_SHEETS_URL, {
+    method: "POST",
+    headers: { "Content-Type": "text/plain;charset=utf-8" },
+    body: JSON.stringify({
+      action: "submit_reserva",
+      token: adminToken,
+      lote: reservaLoteId,
+      fecha: val('resFecha'),
+      nombre: nombre,
+      celular: celular,
+      tipoDoc: tipoDoc,
+      numDoc: numDoc,
+      estadoCivil: val('resEstadoCivil'),
+      conyuge: val('resConyuge'),
+      ciudad: val('resCiudad'),
+      pais: val('resPais'),
+      ocupacion: val('resOcupacion'),
+      correo: val('resCorreo'),
+      precio: val('resPrecio'),
+      prima: val('resPrima'),
+      restante: val('resRestante'),
+      plazo: val('resPlazo'),
+      cuotaMensual: val('resCuota'),
+      montoReserva: val('resMontoReserva'),
+      fechaFirma: val('resFechaFirma'),
+      pagador: val('resPagador'),
+      cedulaPagador: val('resCedulaPagador'),
+      numCuenta: val('resNumCuenta'),
+      origen: val('resOrigen'),
+      recomendadoPor: val('resRecomendadoPor'),
+      comentarios: val('resComentarios'),
+      baucherBase64: baucherBase64Data,
+      baucherMime: baucherMimeType
+    })
+  }).then(r => r.json()).then(res => {
+    if (res && res.status === 'success') {
+      const id = reservaLoteId;
+      noDisponibles = noDisponibles.filter(x => x !== id);
+      adminVendMS = adminVendMS.filter(x => x !== id);
+      adminResSP = adminResSP.filter(x => x !== id);
+      adminVendidos = adminVendidos.filter(x => x !== id);
+      noDisponibles.push(id);
+      adminResSP.push(id);
+      renderizarMapa();
+      seleccionar(id, false);
+
+      const iaTxt = res.verificacionIA
+        ? ` (${res.verificacionIA.banco} · ${res.verificacionIA.monto} · Receptor: ${res.verificacionIA.receptor})`
+        : '';
+      st.className = 'res-status-msg ok';
+      st.innerText = `✓ ¡Lote ${id} reservado con éxito! PDF oficial enviado a sunsetventas2@gmail.com.${iaTxt}`;
+      btn.innerText = 'Reserva Confirmada ✓';
+      setTimeout(() => cerrarModalReserva(), 2600);
+    } else {
+      st.className = 'res-status-msg err';
+      st.innerText = (res && res.reason) ? ('Rechazado: ' + res.reason) : 'No se pudo completar la reserva. Verificá los datos o tu conexión.';
+      btn.disabled = false;
+      btn.innerText = 'Reintentar Verificación';
+    }
+  }).catch(() => {
+    st.className = 'res-status-msg err';
+    st.innerText = 'Error de conexión al verificar el baucher. Intentá de nuevo.';
+    btn.disabled = false;
+    btn.innerText = 'Reintentar Verificación';
+  });
+}
+
 function filtrar(tipo) {
   filtroActual = (filtroActual === tipo && tipo !== 'todos') ? 'todos' : tipo;
   document.querySelectorAll('.lote').forEach(el => {
@@ -2872,7 +3291,7 @@ function mostrarPreviewMovil(l) {
     </div>
     <div class="mlp-actions">
       ${disp
-        ? `<button type="button" class="mlp-cta" onclick="abrirSheetMovil()">${idiomaActual==='es' ? `Ver precios y cotizar Lote ${l.id} →` : `View pricing & quote Lot ${l.id} →`}</button>`
+        ? `<button type="button" class="mlp-cta" onclick="abrirSheetMovil()">${idiomaActual==='es' ? `${(rolActual==='admin'||rolActual==='vendedor') ? 'Precios / Reservar' : 'Cotizar'} Lote ${l.id} →` : `${(rolActual==='admin'||rolActual==='vendedor') ? 'Pricing / Reserve' : 'Quote'} Lot ${l.id} →`}</button>`
         : `<div class="mlp-cta-disabled">${idiomaActual==='es' ? 'No disponible · Tocá otro lote crema en el mapa' : 'Unavailable · Tap another cream lot on the map'}</div>`
       }
     </div>
@@ -2907,7 +3326,7 @@ function actualizarContadores() {
   const btnAvail = document.getElementById('btnAvail');
   const statsBar = document.getElementById('adminStatsBar');
 
-  if (esAdmin) {
+  if (rolActual === 'admin') {
     const total = 125;
     const nMS = adminVendMS.length;
     const nSP = adminResSP.length;
@@ -2928,6 +3347,12 @@ function actualizarContadores() {
         <span>Vendidos: <b>${nVend}</b></span>
         <span>Total colocado: <b>${ocupados}/${total} (${pctCol}%)</b></span>
       `;
+    }
+  } else if (rolActual === 'vendedor') {
+    if (btnAll) btnAll.innerText = idiomaActual === 'es' ? 'Todos' : 'All';
+    if (btnAvail) btnAvail.innerText = idiomaActual === 'es' ? 'Disponibles' : 'Available';
+    if (statsBar) {
+      statsBar.innerHTML = `<span><b>MODO VENDEDOR</b> · Precios, Calculadora (15% / 10%) y Reservas con Baucher activos</span>`;
     }
   } else {
     if (btnAll) btnAll.innerText = idiomaActual === 'es' ? 'Todos' : 'All';
@@ -2997,7 +3422,7 @@ function actualizarResumenImpresion() {
   if (!l) { box.className = 'print-quote-summary'; box.innerHTML = ''; return; }
 
   let planHtml = '';
-  if (usuarioDesbloqueado && obtenerEstatusClave(l.id) === 'Disponible') {
+  if ((rolActual === 'admin' || rolActual === 'vendedor') && obtenerEstatusClave(l.id) === 'Disponible') {
     const calc = calcularPlan(l, planSeleccionado);
     if (calc) {
       if (calc.contado) {
