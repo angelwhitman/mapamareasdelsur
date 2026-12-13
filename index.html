@@ -2023,6 +2023,7 @@ function toggleIdioma() {
 function toggleIdiomaModal() { toggleIdioma(); }
 
 function actualizarTextosInterfaz() {
+  const es = idiomaActual === 'es';
   document.getElementById('pageTitle').innerText = t('pageTitle');
   document.getElementById('topTag').innerText = t('topTag');
   document.getElementById('topText').innerHTML = t('topText') + ` <a href="tel:${asesorActual.tel}" id="top-phone-link"><span id="top-phone-text">${asesorActual.display}</span></a>`;
@@ -2064,8 +2065,7 @@ function actualizarTextosInterfaz() {
   document.getElementById('stepLabel2').innerText = t('step2');
   document.getElementById('stepLabel3').innerText = t('step3');
   document.getElementById('agentTitleLbl').innerText = t('agentTitle');
-  const bl = document.getElementById('btnLegal'); if (bl) bl.innerText = idiomaActual==='es' ? 'Respaldo Legal' : 'Legal Info';
-  const es = idiomaActual === 'es';
+  const bl = document.getElementById('btnLegal'); if (bl) bl.innerText = es ? 'Respaldo Legal' : 'Legal Info';
   const t1 = document.getElementById('tr1t'); if (t1) t1.innerText = es ? 'Certeza Jurídica' : 'Legal Certainty';
   const s1 = document.getElementById('tr1s'); if (s1) s1.innerText = es ? 'Escritura y permisos al día' : 'Registered title & permits';
   const t2 = document.getElementById('tr2t'); if (t2) t2.innerText = es ? 'Crédito Directo' : 'Direct Financing';
