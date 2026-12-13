@@ -2,7 +2,7 @@ import crypto from 'node:crypto';
 
 const BOT_UA_RE = /(curl|wget|python|requests|httpx|aiohttp|scrapy|httpclient|axios|node-fetch|undici|go-http-client|java\/|okhttp|libwww|headlesschrome|playwright|puppeteer|phantomjs|selenium|webdriver|gptbot|oai-searchbot|chatgpt-user|claudebot|anthropic|perplexity|bytespider|ccbot|ahrefs|semrush|mj12bot|dotbot|petalbot|postman|insomnia|httpie)/i;
 const SESSION_TTL_MS = 2 * 60 * 60 * 1000; // 2 horas
-const MIN_QUOTE_AGE_MS = 1200; // 1.2s desde carga inicial (imperceptible para humanos, bloquea ráfagas de scripts)
+const MIN_QUOTE_AGE_MS = 2000; // 2s desde que el mapa terminó de cargar (imperceptible para humanos, bloquea ráfagas de scripts)
 const MAX_BODY_BYTES = 6 * 1024 * 1024; // 6 MB (suficiente para baucher comprimido en reservas)
 
 function getClientIp(request) {
@@ -112,7 +112,6 @@ export async function GET(request) {
   const ip = getClientIp(request);
   const ipHash = hmacHex(`ip:${ip}`, proxySecret, 16);
   const uaHash = hmacHex(`ua:${ua}`, proxySecret, 12);
-  const token = createSessionToken(ipHash, uaHash, proxySecret);
 
   try {
     const upstream = await fetch(appsScriptUrl, {
@@ -127,6 +126,7 @@ export async function GET(request) {
     }
 
     const data = await upstream.json();
+    const token = createSessionToken(ipHash, uaHash, proxySecret);
     data._st = token;
 
     return jsonResponse(data, 200, {
