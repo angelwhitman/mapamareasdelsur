@@ -1,4 +1,5 @@
 import crypto from 'node:crypto';
+import { TABLA_PRECIOS_F2 } from '../lib/precios-fase2.js';
 
 const BOT_UA_RE = /(curl|wget|python|requests|httpx|aiohttp|scrapy|httpclient|axios|node-fetch|undici|go-http-client|java\/|okhttp|libwww|headlesschrome|playwright|puppeteer|phantomjs|selenium|webdriver|gptbot|oai-searchbot|chatgpt-user|claudebot|anthropic|perplexity|bytespider|ccbot|ahrefs|semrush|mj12bot|dotbot|petalbot|postman|insomnia|httpie)/i;
 const SESSION_TTL_MS = 2 * 60 * 60 * 1000; // 2 horas
@@ -220,6 +221,16 @@ export async function POST(request) {
     } catch {
       console.error('[proxy POST] Non-JSON upstream response:', text.slice(0, 200));
       return jsonResponse({ status: 'error', error: 'upstream_invalid_response' }, 502);
+    }
+
+    if (parsed && typeof parsed === 'object') {
+      const reqLote = parseInt(bodyObj.lote || bodyObj.loteId || '', 10);
+      if (parsed.preciosLote && Number.isFinite(reqLote) && TABLA_PRECIOS_F2[reqLote]) {
+        parsed.preciosLote = TABLA_PRECIOS_F2[reqLote];
+      }
+      if (parsed.precios && typeof parsed.precios === 'object') {
+        parsed.precios = TABLA_PRECIOS_F2;
+      }
     }
 
     return jsonResponse(parsed, 200);
